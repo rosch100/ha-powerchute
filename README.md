@@ -89,7 +89,7 @@ Replace `notify.mobile_app_phone` with your own notification service.
 
 ## Requirements
 
-- Home Assistant 2026.1.0 or newer
+- Home Assistant 2026.11.0 or newer
 - PowerChute Serial Shutdown reachable from Home Assistant (default port `6547`)
 - A PowerChute user account
 

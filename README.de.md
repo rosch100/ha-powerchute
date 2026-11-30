@@ -86,7 +86,7 @@ Ersetze `notify.mobile_app_handy` durch deinen eigenen Benachrichtigungsdienst.
 
 ## Voraussetzungen
 
-- Home Assistant 2026.1.0 oder neuer
+- Home Assistant 2026.11.0 oder neuer
 - PowerChute Serial Shutdown ist von Home Assistant aus erreichbar (Standardport `6547`)
 - Ein PowerChute-Benutzerkonto
 

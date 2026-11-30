@@ -18,10 +18,8 @@ DATA_TO_REDACT = {"serial"}
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: PowerChuteConfigEntry
 ) -> dict[str, Any]:
-    """Return the entry settings and the last values read from PowerChute."""
-    coordinator = entry.runtime_data
+    """Return the entry configuration and the last data read from PowerChute."""
     return {
-        "entry": async_redact_data(entry.data, ENTRY_TO_REDACT),
-        "last_update_success": coordinator.last_update_success,
-        "values": async_redact_data(coordinator.data, DATA_TO_REDACT),
+        "entry": async_redact_data(dict(entry.data), ENTRY_TO_REDACT),
+        "data": async_redact_data(entry.runtime_data.data, DATA_TO_REDACT),
     }

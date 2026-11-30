@@ -9,8 +9,8 @@ rules:
     status: done
     comment: Polls every 60 seconds (const.py SCAN_INTERVAL, coordinator.py).
   brands:
-    status: todo
-    comment: Needs brand/icon.png (and brand assets in the home-assistant/brands repository).
+    status: done
+    comment: Square brand icon in brand/icon.png (256 px) and brand/icon@2x.png (512 px), used by HACS validation. Logo accepted by the maintainer.
   common-modules:
     status: exempt
     comment: Only one entity class exists, so no shared entity.py is needed. The coordinator lives in coordinator.py.
@@ -53,6 +53,12 @@ rules:
   runtime-data:
     status: done
     comment: Coordinator stored in PowerChuteConfigEntry.runtime_data.
+  # Home Assistant 2026.11 changes
+  # - Entry functions return None (async_setup_entry, async_unload_entry).
+  # - DeviceInfo is used with keyword arguments and attributes only (no dict access).
+  # - RestoreStateData.last_states is not used (no state restoration).
+  # - No entity class implements async_added_to_hass or async_will_remove_from_hass,
+  #   so entity_id changes are applied in place.
   test-before-configure:
     status: done
     comment: The config flow validates the login before it creates or updates the entry.
@@ -98,10 +104,10 @@ rules:
   # Gold
   devices:
     status: done
-    comment: One device per config entry with identifiers, manufacturer, name, and configuration URL.
+    comment: One device per config entry with identifiers, manufacturer, name, model, and configuration URL.
   diagnostics:
     status: done
-    comment: diagnostics.py redacts host, user name, password, and serial number.
+    comment: diagnostics.py downloads the entry and the last data; host, user name, password, and serial number are redacted.
   discovery:
     status: exempt
     comment: PowerChute Serial Shutdown does not announce itself on the network, so no discovery is possible.
@@ -140,7 +146,7 @@ rules:
     comment: Voltage, battery, and duration sensors use device classes. Text and percentage values have no matching device class.
   entity-disabled-by-default:
     status: done
-    comment: Diagnostic sensors are disabled by default.
+    comment: Diagnostic sensors and battery voltage and runtime are disabled by default, as in the NUT integration.
   entity-translations:
     status: done
     comment: Sensor names come from strings.json and translations.
@@ -148,11 +154,11 @@ rules:
     status: done
     comment: User-facing errors come from strings.json. Coordinator messages are log entries only.
   icon-translations:
-    status: done
-    comment: icons.json.
+    status: exempt
+    comment: No custom icons; entities use the icons of their device class.
   reconfiguration-flow:
     status: done
-    comment: async_step_reconfigure updates address, port, account, and certificate setting.
+    comment: Port, username, password, and the certificate setting can be changed; the host stays fixed because it is part of the entity IDs.
   repair-issues:
     status: exempt
     comment: Problems are handled by the reauthentication flow and by log messages. No separate repair flow is needed.

@@ -15,31 +15,34 @@ pages.
 
 ## Sensors
 
-The UPS state and the battery values are enabled by default. The device information and the
-settings are diagnostic sensors and are disabled by default. Enable them under the device's
+Names follow the Home Assistant NUT integration where a value has an equivalent there.
+
+The status, the battery charge, and the battery status are enabled by default. Battery voltage and battery runtime
+are disabled by default, as in the NUT integration. The device information and the settings are diagnostic sensors
+and are disabled by default. Enable them under the device's
 entity settings if you need them.
 
 | Sensor | Unit | Default |
 |---|---|---|
-| UPS state (text) | | enabled |
+| Status (text) | | enabled |
 | Input voltage | V | enabled |
-| Output load | % | enabled |
-| Battery capacity | % | enabled |
-| Battery voltage | V | enabled |
-| Battery runtime | min | enabled |
+| Load | % | enabled |
+| Battery charge | % | enabled |
+| Battery voltage | V | disabled |
+| Battery runtime | s | disabled |
 | Battery status | | enabled |
 | UPS model | | disabled |
 | Firmware | | disabled |
 | Serial number | | disabled |
 | Manufacture date | | disabled |
-| Battery installation date | | disabled |
-| Last self-test status | | disabled |
-| Input sensitivity | | disabled |
-| Audible alarm | | disabled |
-| High transfer voltage | V | disabled |
-| Low transfer voltage | V | disabled |
-| Output load threshold | % | disabled |
-| Low runtime threshold | s | disabled |
+| Battery date | | disabled |
+| Self-test result | | disabled |
+| Input power sensitivity | | disabled |
+| Beeper status | | disabled |
+| High voltage transfer | V | disabled |
+| Low voltage transfer | V | disabled |
+| Overload setting | % | disabled |
+| Low battery runtime | s | disabled |
 | Time on battery threshold | s | disabled |
 | OS shutdown time | s | disabled |
 
@@ -60,8 +63,9 @@ successful update.
    PowerChute uses a self-signed certificate by default, so the option usually has to be disabled.
 
 If the login fails later (for example after a password change), Home Assistant asks for the new password.
-To change the address, the port, the account, or the certificate setting later, open the entry and
-choose **Reconfigure**. You do not need to remove and add the integration again.
+To change the port, the account, or the certificate setting later, open the entry and choose
+**Reconfigure**. The host cannot be changed there; for another host, set up a new entry. You do not
+need to remove and add the integration again.
 
 ## Automation example
 
@@ -72,7 +76,9 @@ automation:
   - alias: "UPS battery low"
     triggers:
       - trigger: numeric_state
-        entity_id: sensor.powerchute_battery_capacity
+        # Replace with the entity ID of the battery charge sensor of your UPS
+        # (Settings → Devices & services → Entities).
+        entity_id: sensor.your_ups_battery_charge
         below: 50
     actions:
       - action: notify.mobile_app_phone
@@ -89,7 +95,7 @@ Replace `notify.mobile_app_phone` with your own notification service.
 
 ## Requirements
 
-- Home Assistant 2026.1.0 or newer
+- Home Assistant 2026.11.0 or newer
 - PowerChute Serial Shutdown reachable from Home Assistant (default port `6547`)
 - A PowerChute user account
 

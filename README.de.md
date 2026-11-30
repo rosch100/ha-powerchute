@@ -7,37 +7,40 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 
 ## Anwendungsfälle
 
-- Batterieladung und Laufzeit der USV in Home Assistant sehen.
+- Batterie-Ladung und Laufzeit der USV in Home Assistant sehen.
 - Eine Benachrichtigung erhalten, wenn die USV auf Batteriebetrieb umschaltet oder die Batterie schwach wird.
 - Das Einbaudatum der Batterie und das Ergebnis des letzten Selbsttests im Blick behalten.
 - Eine Diagnosedatei für eine Support-Anfrage herunterladen, aus der Passwörter und die Seriennummer entfernt sind.
 
 ## Sensoren
 
-Die Sensoren für USV-Status und Batterie sind standardmäßig aktiv. Die Gerätedaten und Einstellungen sind
+Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt.
+
+Die Sensoren für USV-Status, Batterie-Ladung und Batteriestatus sind standardmäßig aktiv. Batteriespannung und
+Batterielaufzeit sind wie bei der NUT-Integration standardmäßig deaktiviert. Die Gerätedaten und Einstellungen sind
 Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
 
 | Sensor | Einheit | Standard |
 |---|---|---|
-| USV-Status (Text) | | aktiv |
+| Status (Text) | | aktiv |
 | Eingangsspannung | V | aktiv |
-| USV-Last | % | aktiv |
-| Batterieladung | % | aktiv |
-| Batteriespannung | V | aktiv |
-| Verbleibende Laufzeit | min | aktiv |
+| Last | % | aktiv |
+| Batterie-Ladung | % | aktiv |
+| Batteriespannung | V | deaktiviert |
+| Batterielaufzeit | s | deaktiviert |
 | Batteriestatus | | aktiv |
 | USV-Modell | | deaktiviert |
 | Firmware | | deaktiviert |
 | Seriennummer | | deaktiviert |
 | Herstellungsdatum | | deaktiviert |
-| Batterie-Einbaudatum | | deaktiviert |
-| Letzter Selbsttest | | deaktiviert |
-| Eingangsempfindlichkeit | | deaktiviert |
-| Akustischer Alarm | | deaktiviert |
-| Obere Umschaltspannung | V | deaktiviert |
-| Untere Umschaltspannung | V | deaktiviert |
-| Schwelle Ausgangslast | % | deaktiviert |
-| Schwelle niedrige Laufzeit | s | deaktiviert |
+| Batteriedatum | | deaktiviert |
+| Ergebnis des Selbsttests | | deaktiviert |
+| Empfindlichkeit für Eingangsleistung | | deaktiviert |
+| Piepser-Status | | deaktiviert |
+| Obere Umschaltschwelle | V | deaktiviert |
+| Untere Umschaltschwelle | V | deaktiviert |
+| Überlasteinstellung | % | deaktiviert |
+| Niedrige Batterielaufzeit | s | deaktiviert |
 | Schwelle Batteriebetrieb | s | deaktiviert |
 | Zeit bis Systemabschaltung | s | deaktiviert |
 
@@ -57,19 +60,22 @@ erreichbar, zeigen die Sensoren bis zur nächsten erfolgreichen Aktualisierung �
    PowerChute nutzt standardmäßig ein selbstsigniertes Zertifikat, deshalb muss die Option meist deaktiviert werden.
 
 Schlägt die Anmeldung später fehl (zum Beispiel nach einer Passwortänderung), fragt Home Assistant nach dem neuen Passwort.
-Um Adresse, Port, Konto oder die Zertifikatsprüfung später zu ändern, öffne den Eintrag und wähle **Neu konfigurieren**.
-Die Integration muss dafür nicht entfernt und neu hinzugefügt werden.
+Um Port, Konto oder die Zertifikatsprüfung später zu ändern, öffne den Eintrag und wähle **Neu konfigurieren**.
+Der Host lässt sich dort nicht ändern; für einen anderen Host richte einen neuen Eintrag ein. Die Integration muss
+dafür nicht entfernt und neu hinzugefügt werden.
 
 ## Automatisierungsbeispiel
 
-Benachrichtigung, wenn die Batterieladung unter 50 % fällt:
+Benachrichtigung, wenn die Batterie-Ladung unter 50 % fällt:
 
 ```yaml
 automation:
   - alias: "USV-Akku niedrig"
     triggers:
       - trigger: numeric_state
-        entity_id: sensor.powerchute_battery_capacity
+        # Ersetze durch die Entitäts-ID des Sensors „Batterie-Ladung“ deiner USV
+        # (Einstellungen → Geräte & Dienste → Entitäten).
+        entity_id: sensor.your_ups_battery_charge
         below: 50
     actions:
       - action: notify.mobile_app_handy
@@ -86,7 +92,7 @@ Ersetze `notify.mobile_app_handy` durch deinen eigenen Benachrichtigungsdienst.
 
 ## Voraussetzungen
 
-- Home Assistant 2026.1.0 oder neuer
+- Home Assistant 2026.11.0 oder neuer
 - PowerChute Serial Shutdown ist von Home Assistant aus erreichbar (Standardport `6547`)
 - Ein PowerChute-Benutzerkonto
 

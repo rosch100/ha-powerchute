@@ -1,5 +1,6 @@
 # Test dependencies (see .github/workflows/ci.yml, Python 3.14)
-# pytest-homeassistant-custom-component pins the matching Home Assistant, pytest,
-# pytest-asyncio and pytest-cov releases itself; keep these two lines in sync.
-homeassistant==2026.10.4
-pytest-homeassistant-custom-component==0.13.375
+# pytest-homeassistant provides the Home Assistant test fixtures. Both lines must
+# use the same Home Assistant release; upgrade them together.
+homeassistant==2026.11.3
+pytest-homeassistant==2026.11.3
+pytest-cov==7.1.0

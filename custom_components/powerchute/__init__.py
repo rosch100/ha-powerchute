@@ -33,11 +33,10 @@ def create_session(hass: HomeAssistant, verify_ssl: bool) -> aiohttp.ClientSessi
     )
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:
     """Set up PowerChute from a config entry.
 
     Failures raise ConfigEntryNotReady (retry) or ConfigEntryAuthFailed (reauth).
-    Returns True, which Home Assistant accepts for custom integrations (2026.11 too).
     """
     session = create_session(hass, entry.data[CONF_VERIFY_SSL])
     client = PowerChuteClient(
@@ -50,14 +49,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:
     """Unload a PowerChute config entry; a failed unload is reported with a reason."""
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         raise ConfigEntryError(
             translation_domain=DOMAIN,
             translation_key="unload_failed",
         )
-    return True

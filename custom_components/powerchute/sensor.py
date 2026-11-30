@@ -38,6 +38,8 @@ class PCSensorDescription(SensorEntityDescription):
     """Sensor description; `key` is the id suffix of the value on the status page."""
 
     numeric: bool = True
+    # Factor from the unit shown on the status page to the unit of the sensor.
+    scale: float = 1.0
 
 
 SENSORS: tuple[PCSensorDescription, ...] = (
@@ -72,13 +74,17 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="RuntimeRemaining",
         translation_key="battery_runtime",
-        native_unit_of_measurement=UnitOfTime.MINUTES,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
+        # The status page shows minutes; the sensor reports seconds like PowerMaster+.
+        scale=60,
+        entity_registry_enabled_default=False,
     ),
 )
 
@@ -193,15 +199,32 @@ async def async_setup_entry(
     """Create one sensor per value."""
     coordinator = entry.runtime_data
     host = entry.data[CONF_HOST]
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        manufacturer="APC",
-        name="PowerChute",
-        configuration_url=base_url(host, entry.data[CONF_PORT]),
-    )
+    device_info = _device_info(entry, coordinator.data)
     async_add_entities(
         PowerChuteSensor(coordinator, description, host, device_info)
         for description in (*SENSORS, *SETTINGS_SENSORS)
+    )
+
+
+def _text_or_none(value: Any) -> str | None:
+    """Return the text value; placeholders such as '---' or empty strings become None."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text if text and text != "---" else None
+
+
+def _device_info(entry: PowerChuteConfigEntry, data: dict[str, Any]) -> DeviceInfo:
+    """Device page information from the UPS model reported by PowerChute."""
+    host = entry.data[CONF_HOST]
+    model = _text_or_none(data.get("ups_model"))
+    return DeviceInfo(
+        identifiers={(DOMAIN, host)},
+        manufacturer="APC",
+        # Same pattern as PowerMaster+: product name followed by the UPS model.
+        name=f"PowerChute {model}" if model else "PowerChute",
+        model=model,
+        configuration_url=base_url(host, entry.data[CONF_PORT]),
     )
 
 
@@ -222,7 +245,10 @@ class PowerChuteSensor(CoordinatorEntity[PowerChuteCoordinator], SensorEntity):
         self._attr_has_entity_name = True
         self._attr_unique_id = f"powerchute_{host}_{description.key}"
         # Diagnostic values are disabled by default, as in the PowerMaster+ integration.
-        self._attr_entity_registry_enabled_default = description.entity_category is None
+        self._attr_entity_registry_enabled_default = (
+            description.entity_registry_enabled_default
+            and description.entity_category is None
+        )
         self._attr_device_info = device_info
 
     @property
@@ -230,5 +256,6 @@ class PowerChuteSensor(CoordinatorEntity[PowerChuteCoordinator], SensorEntity):
         """Return the value; numeric values are parsed from German or English format."""
         raw = self.coordinator.data.get(self.entity_description.key)
         if self.entity_description.numeric:
-            return parse_number(raw)
+            value = parse_number(raw)
+            return None if value is None else value * self.entity_description.scale
         return raw

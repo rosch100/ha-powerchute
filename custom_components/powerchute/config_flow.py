@@ -28,6 +28,16 @@ USER_SCHEMA = vol.Schema(
 
 REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): cv.string})
 
+# The host is part of every entity ID and unique ID, so it cannot be changed here.
+RECONFIGURE_SCHEMA = vol.Schema(
+    {
+        vol.Optional(CONF_PORT, default=DEFAULT_PORT): cv.port,
+        vol.Required(CONF_USERNAME): cv.string,
+        vol.Required(CONF_PASSWORD): cv.string,
+        vol.Optional(CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL): cv.boolean,
+    }
+)
+
 
 async def _async_validate(
     hass: HomeAssistant, data: Mapping[str, Any]
@@ -79,22 +89,19 @@ class PowerChuteConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Change address, account or certificate setting of this entry."""
+        """Change port, account or certificate setting of this entry."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            new_id = user_input[CONF_HOST].lower()
-            await self.async_set_unique_id(new_id)
-            if new_id != entry.unique_id:
-                self._abort_if_unique_id_configured()
-            errors = await _async_validate(self.hass, user_input)
+            data = {**entry.data, **user_input}
+            errors = await _async_validate(self.hass, data)
             if not errors:
-                return self.async_update_reload_and_abort(
-                    entry, unique_id=new_id, data=user_input
-                )
+                return self.async_update_reload_and_abort(entry, data=data)
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, entry.data),
+            data_schema=self.add_suggested_values_to_schema(
+                RECONFIGURE_SCHEMA, entry.data
+            ),
             errors=errors,
         )
 

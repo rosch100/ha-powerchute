@@ -10,7 +10,7 @@ from custom_components.powerchute.diagnostics import (
 )
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 ENTRY_DATA: dict[str, Any] = {
     CONF_HOST: "pc.example",
@@ -42,6 +42,5 @@ async def test_diagnostics_redact_login_and_serial(
     assert result["entry"][CONF_USERNAME] == "**REDACTED**"
     assert result["entry"][CONF_HOST] == "**REDACTED**"
     assert result["entry"][CONF_VERIFY_SSL] is False
-    assert result["values"]["serial"] == "**REDACTED**"
-    assert result["values"]["InputVoltage"] == "228,0"
-    assert result["last_update_success"] is True
+    assert result["data"]["serial"] == "**REDACTED**"
+    assert result["data"]["InputVoltage"] == "228,0"

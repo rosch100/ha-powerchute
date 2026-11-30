@@ -50,16 +50,16 @@
   "entity": {
     "sensor": {
       "ups_state": {
-        "name": "USV-Zustand"
+        "name": "Status"
       },
       "input_voltage": {
         "name": "Eingangsspannung"
       },
       "output_load": {
-        "name": "Ausgangslast"
+        "name": "Last"
       },
       "battery_capacity": {
-        "name": "Batteriestand"
+        "name": "Batterie-Ladung"
       },
       "battery_voltage": {
         "name": "Batteriespannung"
@@ -80,31 +80,31 @@
         "name": "Herstellungsdatum"
       },
       "battery_install_date": {
-        "name": "Batterie-Einbaudatum"
+        "name": "Batteriedatum"
       },
       "battery_status": {
         "name": "Batteriestatus"
       },
       "last_test_status": {
-        "name": "Letzter Selbsttest"
+        "name": "Ergebnis des Selbsttests"
       },
       "sensitivity": {
-        "name": "Eingangsempfindlichkeit"
+        "name": "Empfindlichkeit für Eingangsleistung"
       },
       "audible_alarm": {
-        "name": "Akustischer Alarm"
+        "name": "Piepser-Status"
       },
       "high_transfer_voltage": {
-        "name": "Obere Umschaltspannung"
+        "name": "Obere Umschaltschwelle"
       },
       "low_transfer_voltage": {
-        "name": "Untere Umschaltspannung"
+        "name": "Untere Umschaltschwelle"
       },
       "output_load_threshold": {
-        "name": "Schwelle Ausgangslast"
+        "name": "Überlasteinstellung"
       },
       "low_runtime_threshold": {
-        "name": "Schwelle niedrige Laufzeit"
+        "name": "Niedrige Batterielaufzeit"
       },
       "time_on_battery_threshold": {
         "name": "Schwelle Batteriebetrieb"

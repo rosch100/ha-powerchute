@@ -7,22 +7,24 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 
 ## Anwendungsfälle
 
-- Batteriestand und Laufzeit der USV in Home Assistant sehen.
+- Batterie-Ladung und Laufzeit der USV in Home Assistant sehen.
 - Eine Benachrichtigung erhalten, wenn die USV auf Batteriebetrieb umschaltet oder die Batterie schwach wird.
 - Das Einbaudatum der Batterie und das Ergebnis des letzten Selbsttests im Blick behalten.
 - Eine Diagnosedatei für eine Support-Anfrage herunterladen, aus der Passwörter und die Seriennummer entfernt sind.
 
 ## Sensoren
 
+Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt.
+
 Die Sensoren für USV-Status und Batterie sind standardmäßig aktiv. Die Gerätedaten und Einstellungen sind
 Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
 
 | Sensor | Einheit | Standard |
 |---|---|---|
-| USV-Zustand (Text) | | aktiv |
+| Status (Text) | | aktiv |
 | Eingangsspannung | V | aktiv |
-| Ausgangslast | % | aktiv |
-| Batteriestand | % | aktiv |
+| Last | % | aktiv |
+| Batterie-Ladung | % | aktiv |
 | Batteriespannung | V | aktiv |
 | Batterielaufzeit | s | aktiv |
 | Batteriestatus | | aktiv |
@@ -30,14 +32,14 @@ Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in de
 | Firmware | | deaktiviert |
 | Seriennummer | | deaktiviert |
 | Herstellungsdatum | | deaktiviert |
-| Batterie-Einbaudatum | | deaktiviert |
-| Letzter Selbsttest | | deaktiviert |
-| Eingangsempfindlichkeit | | deaktiviert |
-| Akustischer Alarm | | deaktiviert |
-| Obere Umschaltspannung | V | deaktiviert |
-| Untere Umschaltspannung | V | deaktiviert |
-| Schwelle Ausgangslast | % | deaktiviert |
-| Schwelle niedrige Laufzeit | s | deaktiviert |
+| Batteriedatum | | deaktiviert |
+| Ergebnis des Selbsttests | | deaktiviert |
+| Empfindlichkeit für Eingangsleistung | | deaktiviert |
+| Piepser-Status | | deaktiviert |
+| Obere Umschaltschwelle | V | deaktiviert |
+| Untere Umschaltschwelle | V | deaktiviert |
+| Überlasteinstellung | % | deaktiviert |
+| Niedrige Batterielaufzeit | s | deaktiviert |
 | Schwelle Batteriebetrieb | s | deaktiviert |
 | Zeit bis Systemabschaltung | s | deaktiviert |
 
@@ -63,14 +65,14 @@ dafür nicht entfernt und neu hinzugefügt werden.
 
 ## Automatisierungsbeispiel
 
-Benachrichtigung, wenn der Batteriestand unter 50 % fällt:
+Benachrichtigung, wenn die Batterie-Ladung unter 50 % fällt:
 
 ```yaml
 automation:
   - alias: "USV-Akku niedrig"
     triggers:
       - trigger: numeric_state
-        # Ersetze durch die Entitäts-ID des Batteriestand-Sensors deiner USV
+        # Ersetze durch die Entitäts-ID des Sensors „Batterie-Ladung“ deiner USV
         # (Einstellungen → Geräte & Dienste → Entitäten).
         entity_id: sensor.your_ups_battery_charge
         below: 50

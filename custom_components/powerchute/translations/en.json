@@ -50,13 +50,13 @@
   "entity": {
     "sensor": {
       "ups_state": {
-        "name": "UPS state"
+        "name": "Status"
       },
       "input_voltage": {
         "name": "Input voltage"
       },
       "output_load": {
-        "name": "Output load"
+        "name": "Load"
       },
       "battery_capacity": {
         "name": "Battery charge"
@@ -80,31 +80,31 @@
         "name": "Manufacture date"
       },
       "battery_install_date": {
-        "name": "Battery installation date"
+        "name": "Battery date"
       },
       "battery_status": {
         "name": "Battery status"
       },
       "last_test_status": {
-        "name": "Last self-test status"
+        "name": "Self-test result"
       },
       "sensitivity": {
-        "name": "Input sensitivity"
+        "name": "Input power sensitivity"
       },
       "audible_alarm": {
-        "name": "Audible alarm"
+        "name": "Beeper status"
       },
       "high_transfer_voltage": {
-        "name": "High transfer voltage"
+        "name": "High voltage transfer"
       },
       "low_transfer_voltage": {
-        "name": "Low transfer voltage"
+        "name": "Low voltage transfer"
       },
       "output_load_threshold": {
-        "name": "Output load threshold"
+        "name": "Overload setting"
       },
       "low_runtime_threshold": {
-        "name": "Low runtime threshold"
+        "name": "Low battery runtime"
       },
       "time_on_battery_threshold": {
         "name": "Time on battery threshold"

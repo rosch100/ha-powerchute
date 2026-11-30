@@ -15,15 +15,17 @@ pages.
 
 ## Sensors
 
-The UPS state and the battery values are enabled by default. The device information and the
+Names follow the Home Assistant NUT integration where a value has an equivalent there.
+
+The status and the battery values are enabled by default. The device information and the
 settings are diagnostic sensors and are disabled by default. Enable them under the device's
 entity settings if you need them.
 
 | Sensor | Unit | Default |
 |---|---|---|
-| UPS state (text) | | enabled |
+| Status (text) | | enabled |
 | Input voltage | V | enabled |
-| Output load | % | enabled |
+| Load | % | enabled |
 | Battery charge | % | enabled |
 | Battery voltage | V | enabled |
 | Battery runtime | s | enabled |
@@ -32,14 +34,14 @@ entity settings if you need them.
 | Firmware | | disabled |
 | Serial number | | disabled |
 | Manufacture date | | disabled |
-| Battery installation date | | disabled |
-| Last self-test status | | disabled |
-| Input sensitivity | | disabled |
-| Audible alarm | | disabled |
-| High transfer voltage | V | disabled |
-| Low transfer voltage | V | disabled |
-| Output load threshold | % | disabled |
-| Low runtime threshold | s | disabled |
+| Battery date | | disabled |
+| Self-test result | | disabled |
+| Input power sensitivity | | disabled |
+| Beeper status | | disabled |
+| High voltage transfer | V | disabled |
+| Low voltage transfer | V | disabled |
+| Overload setting | % | disabled |
+| Low battery runtime | s | disabled |
 | Time on battery threshold | s | disabled |
 | OS shutdown time | s | disabled |
 

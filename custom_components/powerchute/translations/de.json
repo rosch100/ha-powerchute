@@ -38,7 +38,8 @@
     },
     "error": {
       "cannot_connect": "PowerChute ist nicht erreichbar. Prüfe Host, Port und die Zertifikat-Einstellung.",
-      "invalid_auth": "Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort."
+      "invalid_auth": "Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.",
+      "already_logged_in": "Im PowerChute-Webinterface ist bereits ein Benutzer angemeldet. Melden Sie diesen Benutzer ab oder warten Sie, bis die Sitzung endet, und versuchen Sie es dann erneut."
     },
     "abort": {
       "already_configured": "Dieses PowerChute ist bereits eingerichtet.",

@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 from custom_components.powerchute.client import (
     PowerChuteAuthError,
+    PowerChuteBusyError,
     PowerChuteClient,
     PowerChuteError,
 )
@@ -206,3 +207,19 @@ async def test_reconfigure_shows_errors_for_rejected_login(
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_auth"}
     assert entry.data[CONF_PASSWORD] == "secret"
+
+
+async def test_user_flow_reports_another_logged_in_user(
+    hass: HomeAssistant,
+    enable_custom_integrations: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _fail_validate(monkeypatch, PowerChuteBusyError("another user is logged in"))
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], USER_INPUT
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "already_logged_in"}

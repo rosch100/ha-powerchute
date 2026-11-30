@@ -13,7 +13,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
 from . import create_session
-from .client import PowerChuteAuthError, PowerChuteClient, PowerChuteError, base_url
+from .client import (
+    PowerChuteAuthError,
+    PowerChuteBusyError,
+    PowerChuteClient,
+    PowerChuteError,
+    base_url,
+)
 from .const import CONF_VERIFY_SSL, DEFAULT_PORT, DEFAULT_VERIFY_SSL, DOMAIN
 
 USER_SCHEMA = vol.Schema(
@@ -54,6 +60,8 @@ async def _async_validate(
         await client.async_validate()
     except PowerChuteAuthError:
         return {"base": "invalid_auth"}
+    except PowerChuteBusyError:
+        return {"base": "already_logged_in"}
     except (PowerChuteError, aiohttp.ClientError, TimeoutError):
         return {"base": "cannot_connect"}
     finally:

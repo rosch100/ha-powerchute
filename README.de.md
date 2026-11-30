@@ -7,7 +7,7 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 
 ## Anwendungsfälle
 
-- Batterieladung und Laufzeit der USV in Home Assistant sehen.
+- Batteriestand und Laufzeit der USV in Home Assistant sehen.
 - Eine Benachrichtigung erhalten, wenn die USV auf Batteriebetrieb umschaltet oder die Batterie schwach wird.
 - Das Einbaudatum der Batterie und das Ergebnis des letzten Selbsttests im Blick behalten.
 - Eine Diagnosedatei für eine Support-Anfrage herunterladen, aus der Passwörter und die Seriennummer entfernt sind.
@@ -19,12 +19,12 @@ Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in de
 
 | Sensor | Einheit | Standard |
 |---|---|---|
-| USV-Status (Text) | | aktiv |
+| USV-Zustand (Text) | | aktiv |
 | Eingangsspannung | V | aktiv |
-| USV-Last | % | aktiv |
-| Batterieladung | % | aktiv |
+| Ausgangslast | % | aktiv |
+| Batteriestand | % | aktiv |
 | Batteriespannung | V | aktiv |
-| Verbleibende Laufzeit | min | aktiv |
+| Batterielaufzeit | s | aktiv |
 | Batteriestatus | | aktiv |
 | USV-Modell | | deaktiviert |
 | Firmware | | deaktiviert |
@@ -57,19 +57,21 @@ erreichbar, zeigen die Sensoren bis zur nächsten erfolgreichen Aktualisierung �
    PowerChute nutzt standardmäßig ein selbstsigniertes Zertifikat, deshalb muss die Option meist deaktiviert werden.
 
 Schlägt die Anmeldung später fehl (zum Beispiel nach einer Passwortänderung), fragt Home Assistant nach dem neuen Passwort.
-Um Adresse, Port, Konto oder die Zertifikatsprüfung später zu ändern, öffne den Eintrag und wähle **Neu konfigurieren**.
-Die Integration muss dafür nicht entfernt und neu hinzugefügt werden.
+Um Port, Konto oder die Zertifikatsprüfung später zu ändern, öffne den Eintrag und wähle **Neu konfigurieren**.
+Der Host lässt sich dort nicht ändern; für einen anderen Host richte einen neuen Eintrag ein. Die Integration muss
+dafür nicht entfernt und neu hinzugefügt werden.
 
 ## Automatisierungsbeispiel
 
-Benachrichtigung, wenn die Batterieladung unter 50 % fällt:
+Benachrichtigung, wenn der Batteriestand unter 50 % fällt:
 
 ```yaml
 automation:
   - alias: "USV-Akku niedrig"
     triggers:
       - trigger: numeric_state
-        entity_id: sensor.powerchute_battery_capacity
+        # Verwende die Entitäts-ID des Batteriestand-Sensors deiner USV.
+        entity_id: sensor.powerchute_back_ups_xs_700u_battery_charge
         below: 50
     actions:
       - action: notify.mobile_app_handy

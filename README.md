@@ -24,9 +24,9 @@ entity settings if you need them.
 | UPS state (text) | | enabled |
 | Input voltage | V | enabled |
 | Output load | % | enabled |
-| Battery capacity | % | enabled |
+| Battery charge | % | enabled |
 | Battery voltage | V | enabled |
-| Battery runtime | min | enabled |
+| Battery runtime | s | enabled |
 | Battery status | | enabled |
 | UPS model | | disabled |
 | Firmware | | disabled |
@@ -60,8 +60,9 @@ successful update.
    PowerChute uses a self-signed certificate by default, so the option usually has to be disabled.
 
 If the login fails later (for example after a password change), Home Assistant asks for the new password.
-To change the address, the port, the account, or the certificate setting later, open the entry and
-choose **Reconfigure**. You do not need to remove and add the integration again.
+To change the port, the account, or the certificate setting later, open the entry and choose
+**Reconfigure**. The host cannot be changed there; for another host, set up a new entry. You do not
+need to remove and add the integration again.
 
 ## Automation example
 
@@ -72,7 +73,8 @@ automation:
   - alias: "UPS battery low"
     triggers:
       - trigger: numeric_state
-        entity_id: sensor.powerchute_battery_capacity
+        # Use the entity ID of the battery charge sensor of your UPS.
+        entity_id: sensor.powerchute_back_ups_xs_700u_battery_charge
         below: 50
     actions:
       - action: notify.mobile_app_phone

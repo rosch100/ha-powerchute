@@ -23,10 +23,9 @@
         }
       },
       "reconfigure": {
-        "title": "PowerChute-Einstellungen ändern",
-        "description": "Ändere Adresse oder Konto dieser PowerChute-Installation. Die Integration wird danach neu geladen.",
+        "title": "PowerChute neu konfigurieren",
+        "description": "Ändere Port, Konto oder die Zertifikat-Einstellung. Der Host lässt sich hier nicht ändern; für einen anderen Host richte einen neuen Eintrag ein.",
         "data": {
-          "host": "Host",
           "port": "Port",
           "username": "Benutzername",
           "password": "Passwort",
@@ -45,7 +44,7 @@
       "already_configured": "Dieses PowerChute ist bereits eingerichtet.",
       "invalid_auth": "Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.",
       "reauth_successful": "Die erneute Anmeldung war erfolgreich.",
-      "reconfigure_successful": "Einstellungen geändert. Die Integration wird neu geladen."
+      "reconfigure_successful": "Die Konfiguration wurde aktualisiert."
     }
   },
   "entity": {

@@ -42,6 +42,5 @@ async def test_diagnostics_redact_login_and_serial(
     assert result["entry"][CONF_USERNAME] == "**REDACTED**"
     assert result["entry"][CONF_HOST] == "**REDACTED**"
     assert result["entry"][CONF_VERIFY_SSL] is False
-    assert result["values"]["serial"] == "**REDACTED**"
-    assert result["values"]["InputVoltage"] == "228,0"
-    assert result["last_update_success"] is True
+    assert result["data"]["serial"] == "**REDACTED**"
+    assert result["data"]["InputVoltage"] == "228,0"

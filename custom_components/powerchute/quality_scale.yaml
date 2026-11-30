@@ -104,10 +104,10 @@ rules:
   # Gold
   devices:
     status: done
-    comment: One device per config entry with identifiers, manufacturer, name, and configuration URL.
+    comment: One device per config entry with identifiers, manufacturer, name, model, and configuration URL.
   diagnostics:
     status: done
-    comment: diagnostics.py redacts host, user name, password, and serial number.
+    comment: diagnostics.py downloads the entry and the last data; host, user name, password, and serial number are redacted.
   discovery:
     status: exempt
     comment: PowerChute Serial Shutdown does not announce itself on the network, so no discovery is possible.
@@ -154,11 +154,11 @@ rules:
     status: done
     comment: User-facing errors come from strings.json. Coordinator messages are log entries only.
   icon-translations:
-    status: done
-    comment: icons.json.
+    status: exempt
+    comment: No custom icons; entities use the icons of their device class.
   reconfiguration-flow:
     status: done
-    comment: async_step_reconfigure updates address, port, account, and certificate setting.
+    comment: Port, username, password, and the certificate setting can be changed; the host stays fixed because it is part of the entity IDs.
   repair-issues:
     status: exempt
     comment: Problems are handled by the reauthentication flow and by log messages. No separate repair flow is needed.

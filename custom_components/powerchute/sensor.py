@@ -38,6 +38,8 @@ class PCSensorDescription(SensorEntityDescription):
     """Sensor description; `key` is the id suffix of the value on the status page."""
 
     numeric: bool = True
+    # Factor from the unit shown on the status page to the unit of the sensor.
+    scale: float = 1.0
 
 
 SENSORS: tuple[PCSensorDescription, ...] = (
@@ -76,9 +78,11 @@ SENSORS: tuple[PCSensorDescription, ...] = (
     PCSensorDescription(
         key="RuntimeRemaining",
         translation_key="battery_runtime",
-        native_unit_of_measurement=UnitOfTime.MINUTES,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
+        # The status page shows minutes; the sensor reports seconds like PowerMaster+.
+        scale=60,
     ),
 )
 
@@ -193,10 +197,13 @@ async def async_setup_entry(
     """Create one sensor per value."""
     coordinator = entry.runtime_data
     host = entry.data[CONF_HOST]
+    model = coordinator.data.get("ups_model")
     device_info = DeviceInfo(
         identifiers={(DOMAIN, host)},
         manufacturer="APC",
-        name="PowerChute",
+        # Same pattern as PowerMaster+: product name followed by the UPS model.
+        name=f"PowerChute {model}" if model else "PowerChute",
+        model=model,
         configuration_url=base_url(host, entry.data[CONF_PORT]),
     )
     async_add_entities(
@@ -230,5 +237,6 @@ class PowerChuteSensor(CoordinatorEntity[PowerChuteCoordinator], SensorEntity):
         """Return the value; numeric values are parsed from German or English format."""
         raw = self.coordinator.data.get(self.entity_description.key)
         if self.entity_description.numeric:
-            return parse_number(raw)
+            value = parse_number(raw)
+            return None if value is None else value * self.entity_description.scale
         return raw

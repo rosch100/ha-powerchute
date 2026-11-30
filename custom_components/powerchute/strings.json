@@ -23,10 +23,9 @@
         }
       },
       "reconfigure": {
-        "title": "Change PowerChute settings",
-        "description": "Change the address or account of this PowerChute. The integration reloads afterwards.",
+        "title": "Reconfigure PowerChute",
+        "description": "Change the port, the account, or the certificate setting. The host cannot be changed here; set up a new entry for another host.",
         "data": {
-          "host": "Host",
           "port": "Port",
           "username": "Username",
           "password": "Password",
@@ -45,7 +44,7 @@
       "already_configured": "This PowerChute is already configured.",
       "invalid_auth": "Login failed. Check the username and password.",
       "reauth_successful": "Re-authentication was successful.",
-      "reconfigure_successful": "Settings changed. The integration is reloaded."
+      "reconfigure_successful": "The configuration was updated."
     }
   },
   "entity": {
@@ -60,7 +59,7 @@
         "name": "Output load"
       },
       "battery_capacity": {
-        "name": "Battery capacity"
+        "name": "Battery charge"
       },
       "battery_voltage": {
         "name": "Battery voltage"

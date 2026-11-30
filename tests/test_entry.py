@@ -12,6 +12,7 @@ from custom_components.powerchute.const import CONF_VERIFY_SSL, DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -21,7 +22,7 @@ SAMPLE_DATA: dict[str, str] = {
     "RealPowerPct": "1,0",
     "BatteryCharge": "0,0",
     "VoltageDC": "3,5",
-    "RuntimeRemaining": "0",
+    "RuntimeRemaining": "2",
     "ups_model": "Back-UPS XS 700U",
     "battery_install_date": "2023-04",
     "high_transfer_voltage": "300",
@@ -52,19 +53,35 @@ async def test_setup_creates_sensors(hass: HomeAssistant, fake_status: None) -> 
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert hass.states.get("sensor.powerchute_input_voltage").state == "228.0"
-    assert hass.states.get("sensor.powerchute_output_load").state == "1.0"
-    assert hass.states.get("sensor.powerchute_battery_capacity").state == "0.0"
-    assert hass.states.get("sensor.powerchute_battery_runtime").state == "0.0"
-    assert (
-        hass.states.get("sensor.powerchute_ups_state").state == "Unbekannt, Überlastet"
-    )
-    # Diagnostic values are disabled by default: registered, but without a state.
     registry = er.async_get(hass)
-    model = registry.async_get("sensor.powerchute_ups_model")
-    assert model is not None
-    assert model.disabled_by is not None
-    assert hass.states.get("sensor.powerchute_ups_model") is None
+
+    def entity_id(key: str) -> str:
+        found = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"powerchute_{ENTRY_DATA[CONF_HOST]}_{key}"
+        )
+        assert found is not None, key
+        return found
+
+    assert hass.states.get(entity_id("InputVoltage")).state == "228.0"
+    assert hass.states.get(entity_id("RealPowerPct")).state == "1.0"
+    assert hass.states.get(entity_id("BatteryCharge")).state == "0.0"
+    # The status page shows minutes; the sensor reports seconds.
+    runtime = hass.states.get(entity_id("RuntimeRemaining"))
+    assert runtime.state == "120.0"
+    assert runtime.attributes["unit_of_measurement"] == "s"
+    assert hass.states.get(entity_id("DeviceStatus")).state == "Unbekannt, Überlastet"
+    # Diagnostic values are disabled by default: registered, but without a state.
+    model_id = entity_id("ups_model")
+    assert registry.async_get(model_id).disabled_by is not None
+    assert hass.states.get(model_id) is None
+
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, ENTRY_DATA[CONF_HOST]), entry.entry_id
+    )
+    assert device is not None
+    assert device.name == "PowerChute Back-UPS XS 700U"
+    assert device.model == "Back-UPS XS 700U"
+    assert device.manufacturer == "APC"
 
 
 async def test_failed_unload_is_reported_with_reason(

@@ -27,6 +27,9 @@ USER_INPUT: dict[str, Any] = {
     CONF_VERIFY_SSL: DEFAULT_VERIFY_SSL,
 }
 
+# The host cannot be changed in the reconfigure step.
+RECONFIGURE_INPUT = {k: v for k, v in USER_INPUT.items() if k != CONF_HOST}
+
 
 def _fail_validate(monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
     async def _validate(self: PowerChuteClient) -> None:
@@ -168,13 +171,15 @@ async def test_reconfigure_changes_settings_and_reloads(
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "reconfigure"
 
-    changed = {**USER_INPUT, CONF_HOST: "pc2.example", CONF_VERIFY_SSL: False}
+    changed = {**RECONFIGURE_INPUT, CONF_PORT: 6548, CONF_VERIFY_SSL: False}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], changed)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
-    assert entry.data[CONF_HOST] == "pc2.example"
+    assert entry.data[CONF_PORT] == 6548
     assert entry.data[CONF_VERIFY_SSL] is False
-    assert entry.unique_id == "pc2.example"
+    # The host is part of the entity IDs and stays fixed.
+    assert entry.data[CONF_HOST] == "pc.example"
+    assert entry.unique_id == "pc.example"
 
 
 async def test_reconfigure_shows_errors_for_rejected_login(
@@ -196,40 +201,8 @@ async def test_reconfigure_shows_errors_for_rejected_login(
         },
     )
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {**USER_INPUT, CONF_PASSWORD: "wrong"}
+        result["flow_id"], {**RECONFIGURE_INPUT, CONF_PASSWORD: "wrong"}
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_auth"}
     assert entry.data[CONF_PASSWORD] == "secret"
-
-
-async def test_reconfigure_to_host_of_other_entry_aborts(
-    hass: HomeAssistant,
-    enable_custom_integrations: None,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _succeed_validate(monkeypatch)
-    entry = MockConfigEntry(
-        domain=DOMAIN, unique_id="pc.example", title="PowerChute", data=USER_INPUT
-    )
-    entry.add_to_hass(hass)
-    other = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id="pc2.example",
-        title="PowerChute 2",
-        data={**USER_INPUT, CONF_HOST: "pc2.example"},
-    )
-    other.add_to_hass(hass)
-
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN,
-        context={
-            "source": config_entries.SOURCE_RECONFIGURE,
-            "entry_id": entry.entry_id,
-        },
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {**USER_INPUT, CONF_HOST: "pc2.example"}
-    )
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "already_configured"

@@ -9,8 +9,8 @@ rules:
     status: done
     comment: Polls every 60 seconds (const.py SCAN_INTERVAL, coordinator.py).
   brands:
-    status: todo
-    comment: Square icon in brand/icon.png (256 px) and brand/icon@2x.png (512 px) exists, but the rights to the Schneider Electric emblem are not verified. Mark done after the rights are confirmed and documented.
+    status: done
+    comment: Square brand icon in brand/icon.png (256 px) and brand/icon@2x.png (512 px), used by HACS validation. Logo accepted by the maintainer.
   common-modules:
     status: exempt
     comment: Only one entity class exists, so no shared entity.py is needed. The coordinator lives in coordinator.py.

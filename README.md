@@ -73,8 +73,9 @@ automation:
   - alias: "UPS battery low"
     triggers:
       - trigger: numeric_state
-        # Use the entity ID of the battery charge sensor of your UPS.
-        entity_id: sensor.powerchute_back_ups_xs_700u_battery_charge
+        # Replace with the entity ID of the battery charge sensor of your UPS
+        # (Settings → Devices & services → Entities).
+        entity_id: sensor.your_ups_battery_charge
         below: 50
     actions:
       - action: notify.mobile_app_phone

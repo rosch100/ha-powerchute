@@ -70,8 +70,9 @@ automation:
   - alias: "USV-Akku niedrig"
     triggers:
       - trigger: numeric_state
-        # Verwende die Entitäts-ID des Batteriestand-Sensors deiner USV.
-        entity_id: sensor.powerchute_back_ups_xs_700u_battery_charge
+        # Ersetze durch die Entitäts-ID des Batteriestand-Sensors deiner USV
+        # (Einstellungen → Geräte & Dienste → Entitäten).
+        entity_id: sensor.your_ups_battery_charge
         below: 50
     actions:
       - action: notify.mobile_app_handy

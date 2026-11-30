@@ -1,0 +1,43 @@
+# Thin caller of the shared CI in rosch100/ha-integration-common.
+name: CI
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch'
+      && format('CI: {0}', github.ref_name)
+      || '' }}
+
+# yamllint disable-line rule:truthy
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    # Nightly HACS/hassfest even without code changes
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      lint-only:
+        description: Skip pytest (lint + validate only)
+        default: false
+        type: boolean
+      skip-coverage:
+        description: Skip coverage reporting/fail-under
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  ci:
+    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@56c74ef13443f37507c0bc050664755dda40b824 # v1.0.0
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      domain: powerchute
+      lint-only: ${{ github.event.inputs.lint-only == 'true' }}
+      skip-coverage: ${{ github.event.inputs.skip-coverage == 'true' }}

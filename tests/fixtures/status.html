@@ -1,0 +1,208 @@
+<html lang="de"><head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta http-equiv="Expires" content="-1">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <link type="text/css" rel="stylesheet" href="/styles/cupertino/jquery-ui-1.8.14.custom.min.css">
+  <link type="text/css" rel="stylesheet" href="/styles/common.min.css?1.6.1.301">
+  <link type="text/css" rel="stylesheet" href="/styles/status.min.css?1.6.1.301">
+  <script type="text/javascript" src="/js/jquery-1.5.2.min.js"></script>
+  <script type="text/javascript" src="/js/jquery-ui-1.8.14.custom.min.js"></script>
+  <script type="text/javascript" src="/js/common.js?1.6.1.301"></script>
+  
+  
+  
+  
+  
+  <title>USV-Status</title>
+</head>
+<body>
+  <noscript>
+  <div id="errorjavascript">
+    <div id="errorjavascriptimg">
+      <a href="/status">
+        <img width="133" height="55" border="0" title="Startseite" alt="Startseite" src="/images/apc.png?1.6.1.301">
+      </a>
+    </div>
+    <div id="errorjavascriptwarnimg">
+      <img width="18" height="18" border="0" title="Warnung" alt="Warnung" src="/images/warning16.gif?1.6.1.301">
+    </div>
+    <div id="errorjavascripttext">
+      JavaScript scheint in diesem Browser deaktiviert zu sein. Bitte beachten Sie, dass JavaScript für die Anzeige der Benutzeroberfläche benötigt wird.</div>
+  </div>
+  </noscript>
+  <header id="bannercontainer" style="display: block;">
+    
+  <div id="bannerlogo">
+    <a href="/status" aria-label="Startseite" data-cursor-ref="e0">
+    <img width="178" height="74" border="0" title="Startseite" alt="Startseite" src="/images/apc.png?1.6.1.301">
+
+    </a>
+    </div>
+
+    <div id="bannertitle">
+        <h2 data-cursor-ref="e8">UPS-HOST</h2>
+        <input type="text" id="PCBEDesc" title="PowerChute-Serverbeschreibung" maxlength="127" aria-label="PowerChute-Serverbeschreibung" value="" data-cursor-ref="e1">
+      </div>
+      <div id="bannerlinks">
+        <div>
+          <span title="Hier klicken, um den Alarm zu deaktivieren" id="audibleAlarmContainer">
+          <img width="18" height="18" border="0" title="Akustischer Alarm aktiviert" alt="Akustischer Alarm aktiviert" src="/images/speakerGreen.png" id="audibleAlarmImage">
+          </span>
+          <a title="Schnellstatus" href="/quickstatus?openInDialog=true" target="_blank" class="openInDialog ajaxrefresh" id="currentStatusContainer" data-cursor-ref="e2">
+            <img width="18" height="18" border="0" title="Unbekannt, Überlastet" alt="Unbekannt, Überlastet" src="/images/warning.png" id="currentStatusImage">
+          </a>
+          &nbsp;<a title="Schnellstatus" href="/quickstatus" target="_blank" class="openInDialog ajaxrefresh" id="quickStatusLink" data-cursor-ref="e3">Schnellstatus</a>
+        </div>
+        <div>
+          <a href="https://www.se.com" title="www.se.com" id="apcHomePageLink" target="_blank" data-cursor-ref="e4">www.se.com</a> | 
+          <a href="/logoff" title="Abmelden" id="logOffLink" data-cursor-ref="e5">Abmelden</a> | <a href="/helpabout?openInDialog=true" title="Info" target="_blank" class="openInDialog" id="aboutLink" data-cursor-ref="e6">Info</a> |
+          <a href="/contexthelp?index.html#context/PCSS/NameOfUPSDevice_UPSStatus" title="Hilfe" target="_blank" id="helpLink" data-cursor-ref="e7">Hilfe</a>
+        </div>
+
+        <div id="selectLanguage">       	
+            <form action="setLocale" title="Ändern der Anzeigesprache der Benutzeroberfläche" method="POST" name="localeForm" id="localeForm">
+                <div id="languagepickerdropdown">
+                    <img width="30" height="28" alt="Ändern der Anzeigesprache der Benutzeroberfläche" title="Ändern der Anzeigesprache der Benutzeroberfläche" src="../images/earth_arrow30.png?1.6.1.301">
+                    <ul id="localeList" class="languagepicker roundborders"><li lang="de" data-cursor-ref="e9">Deutsch</li><li lang="en" data-cursor-ref="e10">English</li><li lang="zh_CN" data-cursor-ref="e11">中文</li><li lang="es" data-cursor-ref="e12">Español</li><li lang="fr" data-cursor-ref="e13">Français</li><li lang="it" data-cursor-ref="e14">Italiano</li><li lang="pt_BR" data-cursor-ref="e15">Português</li></ul>
+                </div>
+                <input type="hidden" name="newLocale" id="newLocale" value="">
+                <input type="hidden" name="targetURL" value="/status">
+            </form>
+        </div>
+      </div>
+      
+
+      
+      <div id="bannerMeta" data-form-token="TOKEN" data-form-token-id="/status_formtoken">
+      </div>
+      <div id="smartConnectMeta" data-required="" data-login-url="">
+      </div>
+      <div id="smartConnectDialogContent" class="hidden">
+        <div>
+          <div id="alertMessageIconDiv"><img src="/images/warning.png?1.6.1.301" width="18" height="16" alt="Warning"></div>
+          <div id="alertMessageDialogDiv">
+            <div><strong id="smartConnectAccountRequiredLead"></strong></div>
+            <div id="smartConnectAccountSecurityInfo" class="smartConnectInfoBox">
+              <img src="/images/info.png?1.6.1.301" alt="Info" width="16" height="16" class="smartConnectInfoIcon">
+              <div id="smartConnectAccountSecurityInfoText" class="smartConnectInfoText"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sessiontimeout" class="hidden">900</div>
+      <div id="toggleAlarmURL" class="hidden">/toggleAudibleAlarm</div>
+      <div id="ajaxUpdateURL" class="hidden">/ajaxbanner</div>
+      <div id="ajaxCheckForUpdateURL" class="hidden">/ajaxcheckforupdate</div>
+      <div id="ajaxSessionInvalidateURL" class="hidden">/ajaxinvalidate</div>
+
+      <div class="hidden">
+        <span id="resButtonOK">OK</span>
+        <span id="resButtonCancel">Abbrechen</span>
+        <span id="resButtonDelete">Löschen</span>
+        <span id="resClose">Schließen</span>
+        <span id="resErrorLoadingMsg">Beim Abrufen von Informationen für dieses Dialogfeld ist ein Problem aufgetreten.  Schließen Sie diesen Dialog und versuchen Sie es erneut.</span>
+        <span id="resUpdateCheckTitle">Auf Updates prüfen</span>
+        <span id="resUpdateCheckFailed">Prüfung auf Updates fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</span>
+        <span id="resSmartConnectAccountRequiredTitle">Account Required</span>
+        <span id="resSmartConnectAccountRequiredLead">Set up a PowerChute user account to enable SmartConnect access.</span>
+        <span id="resSmartConnectAccountRequiredSecurityInfo">A user account helps to secure your data and prevent unauthorized access.</span>
+        <span id="resSmartConnectEnableLoginButton">Create Account</span>
+        <span id="resSmartConnectDismissButton">Abbrechen</span>
+      </div>
+      <script src="/js/banner.js?1.6.1.301" nonce=""></script>
+    <div id="pageId" class="hidden">/status</div>
+  </header>
+<nav id="menucontainer" style="display: block;">
+  <ul id="menu">
+    <li class="menuheadercontainer" id="menuheadercontainer_ups" data-cursor-ref="e16"><span class="menuheader" id="ups">Back-UPS XS 700U</span> <ul class="submenu" id="upsmenu">
+          <li class="submenuheader" data-cursor-ref="e17">Back-UPS XS 700U</li>
+          <li data-cursor-ref="e18"><a href="/status" class="submenuitem" id="UPS.Status">USV-Status</a></li>
+              <li data-cursor-ref="e19"><a href="/batterymanagement" class="submenuitem" id="UPS.BatteryManagement">Batteriemanagement</a></li>
+              <li data-cursor-ref="e20"><a href="/diagnostics" class="submenuitem" id="UPS.Diagnostics">Diagnose</a></li>
+              <li data-cursor-ref="e21"><a href="/upspowersettings" class="submenuitem" id="UPS.UPSSettings">USV-Einstellungen</a></li>
+              <li data-cursor-ref="e22"><a href="/smartconnectsetupwizard" class="submenuitem" id="SmartConnect">SmartConnect</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_powerchute" data-cursor-ref="e23"><span class="menuheader" id="powerchute">PowerChute</span> <ul class="submenu" id="powerchutemenu">
+          <li class="submenuheader" data-cursor-ref="e24">PowerChute</li>
+          <li data-cursor-ref="e25"><a href="/eventactionscfg" class="submenuitem" id="PowerChute.Events">Ereigniskonfiguration</a></li>
+              <li data-cursor-ref="e26"><a href="/emailsettings" class="submenuitem" id="PowerChute.EmailSettings">E-Mail-Einstellungen</a></li>
+              <li data-cursor-ref="e27"><a href="/preferences" class="submenuitem" id="PowerChute.Preferences">Voreinstellungen</a></li>
+              <li data-cursor-ref="e28"><a href="about:blank" class="submenuitem" id="PowerChute.UpdateCheck">Auf Updates prüfen</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_shutdown" data-cursor-ref="e29"><span class="menuheader" id="shutdown">Abschaltung</span> <ul class="submenu" id="shutdownmenu">
+          <li class="submenuheader" data-cursor-ref="e30">Abschaltung</li>
+          <li data-cursor-ref="e31"><a href="/config" class="submenuitem" id="Shutdown.SetUpWizard">Ersteinrichtung</a></li>
+              <li data-cursor-ref="e32"><a href="/shutdownsettings" class="submenuitem" id="Shutdown.ShutdownSettings">Einstellungen für die Abschaltung</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_energy" data-cursor-ref="e33"><span class="menuheader" id="energy">Energiemanagement</span> <ul class="submenu" id="energymenu">
+          <li class="submenuheader" data-cursor-ref="e34">Energiemanagement</li>
+          <li data-cursor-ref="e35"><a href="/energyreporting" class="submenuitem" id="Energy.Reporting">Energieberichterstattung</a></li>
+              <li data-cursor-ref="e36"><a href="/energysettings" class="submenuitem" id="Energy.Settings">Energieeinstellungen</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer lastmenuheadercontainer" id="menuheadercontainer_logging" data-cursor-ref="e37"><span class="menuheader" id="logging">Protokollierung</span> <ul class="submenu" id="loggingmenu">
+          <li class="submenuheader" data-cursor-ref="e38">Protokollierung</li>
+          <li data-cursor-ref="e39"><a href="/eventlog" class="submenuitem" id="Log.ViewEventLog">Ereignisprotokoll</a></li>
+              <li data-cursor-ref="e40"><a href="/datalog" class="submenuitem" id="Log.ViewDataLog">Datenprotokoll</a></li>
+              <li data-cursor-ref="e41"><a href="/logsettings" class="submenuitem" id="LogSettings">Protokolleinstellungen</a></li>
+              </ul>  
+      </li>
+    </ul>                                        
+</nav>
+<main id="contentcontainer" style="display: block;">
+  
+
+    <h1 id="pageHeader" data-cursor-ref="e42">USV-Status</h1>
+    <div id="mainbox">
+  
+      <h2 class="expandable " data-cursor-ref="e43">- Systemzustand</h2>
+          <div class="label-value-group ui-corner-all">
+        <div class="label-value-pair">
+          <label data-cursor-ref="e44">Gerätestatus</label>
+          <div class="value" id="value_DeviceStatus">Unbekannt, Überlastet</div>
+					</div>
+        
+        <div class="label-value-pair">
+          <label data-cursor-ref="e45">USV-Last</label>
+          <div class="value" id="value_RealPowerPct">1,0</div>
+					<div class="unit">%</div></div>
+        
+        <div class="label-value-pair">
+          <label data-cursor-ref="e46">Verbleibende Laufzeit</label>
+          <div class="value" id="value_RuntimeRemaining">0</div>
+					<div class="unit">Minuten</div></div>
+        
+        </div><h2 class="expandable minimized " data-cursor-ref="e47">+ Status der Stromversorgung</h2>
+          <div class="label-value-group ui-corner-all" style="display: none;">
+        <div class="label-value-pair">
+          <label data-cursor-ref="e48">Eingangsspannung</label>
+          <div class="value" id="value_InputVoltage">228,0</div>
+					<div class="unit">VAC</div></div>
+        
+        </div><h2 class="expandable minimized " data-cursor-ref="e49">+ Batteriestatus</h2>
+          <div class="label-value-group ui-corner-all" style="display: none;">
+        <div class="label-value-pair">
+          <label data-cursor-ref="e50">Batterieladung</label>
+          <div class="value" id="value_BatteryCharge">0,0</div>
+					<div class="unit">%</div></div>
+        
+        <div class="label-value-pair">
+          <label data-cursor-ref="e51">Batteriespannung</label>
+          <div class="value" id="value_VoltageDC">3,5</div>
+					<div class="unit">VDC</div></div>
+        
+        </div></div>
+  </main>
+  <div id="res">
+    <span id="images"><img src="styles/cupertino/images/ui-icons_ffffff_256x240.png?1.6.1.301"><img src="styles/cupertino/images/ui-icons_222222_256x240.png?1.6.1.301"></span>
+  </div>
+
+<div class="ui-dialog ui-widget ui-widget-content ui-corner-all " tabindex="-1" role="dialog" aria-labelledby="ui-dialog-title-sessionTimeoutDialog" style="display: none; z-index: 1000; outline: 0px;"><div class="ui-dialog-titlebar ui-widget-header ui-corner-all ui-helper-clearfix"><span class="ui-dialog-title" id="ui-dialog-title-sessionTimeoutDialog">Zeitüberschreitung der Sitzung</span><a href="#" class="ui-dialog-titlebar-close ui-corner-all" role="button"><span class="ui-icon ui-icon-closethick">close</span></a></div><div id="sessionTimeoutDialog" class="ui-dialog-content ui-widget-content">
+        <div class="dialogMessage">Ihre Anmeldesitzung ist aufgrund von Inaktivität abgelaufen.</div>
+        <div class="dialogLink"><a href="/">Zurück zur Anmeldeseite</a></div>
+      </div></div><div class="ui-dialog ui-widget ui-widget-content ui-corner-all" tabindex="-1" role="dialog" aria-labelledby="ui-dialog-title-alertMessageDialog" style="display: none; z-index: 1000; outline: 0px; position: absolute;"><div class="ui-dialog-titlebar ui-widget-header ui-corner-all ui-helper-clearfix"><span class="ui-dialog-title" id="ui-dialog-title-alertMessageDialog">&nbsp;</span><a href="#" class="ui-dialog-titlebar-close ui-corner-all" role="button"><span class="ui-icon ui-icon-closethick">close</span></a></div><div id="alertMessageDialog" class="dialog ui-dialog-content ui-widget-content"></div></div></body></html>

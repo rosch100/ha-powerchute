@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PowerChute verbinden",
+        "description": "Gib die Adresse der Weboberfläche von PowerChute Serial Shutdown und ein PowerChute-Benutzerkonto ein.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "verify_ssl": "HTTPS-Zertifikat prüfen"
+        },
+        "data_description": {
+          "verify_ssl": "PowerChute nutzt standardmäßig ein selbstsigniertes Zertifikat. Deaktiviere diese Option, wenn du kein vertrauenswürdiges Zertifikat installiert hast."
+        }
+      },
+      "reauth_confirm": {
+        "title": "PowerChute erneut anmelden",
+        "description": "Das Passwort für {host} wurde abgelehnt. Gib das aktuelle Passwort ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "PowerChute-Einstellungen ändern",
+        "description": "Ändere Adresse oder Konto dieser PowerChute-Installation. Die Integration wird danach neu geladen.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "verify_ssl": "HTTPS-Zertifikat prüfen"
+        },
+        "data_description": {
+          "verify_ssl": "PowerChute nutzt standardmäßig ein selbstsigniertes Zertifikat. Deaktiviere diese Option, wenn du kein vertrauenswürdiges Zertifikat installiert hast."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "PowerChute ist nicht erreichbar. Prüfe Host, Port und die Zertifikat-Einstellung.",
+      "invalid_auth": "Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort."
+    },
+    "abort": {
+      "already_configured": "Dieses PowerChute ist bereits eingerichtet.",
+      "invalid_auth": "Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.",
+      "reauth_successful": "Die erneute Anmeldung war erfolgreich.",
+      "reconfigure_successful": "Einstellungen geändert. Die Integration wird neu geladen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ups_state": {
+        "name": "USV-Zustand"
+      },
+      "input_voltage": {
+        "name": "Eingangsspannung"
+      },
+      "output_load": {
+        "name": "Ausgangslast"
+      },
+      "battery_capacity": {
+        "name": "Batteriestand"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "battery_runtime": {
+        "name": "Batterielaufzeit"
+      },
+      "ups_model": {
+        "name": "USV-Modell"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "serial": {
+        "name": "Seriennummer"
+      },
+      "manufacture_date": {
+        "name": "Herstellungsdatum"
+      },
+      "battery_install_date": {
+        "name": "Batterie-Einbaudatum"
+      },
+      "battery_status": {
+        "name": "Batteriestatus"
+      },
+      "last_test_status": {
+        "name": "Letzter Selbsttest"
+      },
+      "sensitivity": {
+        "name": "Eingangsempfindlichkeit"
+      },
+      "audible_alarm": {
+        "name": "Akustischer Alarm"
+      },
+      "high_transfer_voltage": {
+        "name": "Obere Umschaltspannung"
+      },
+      "low_transfer_voltage": {
+        "name": "Untere Umschaltspannung"
+      },
+      "output_load_threshold": {
+        "name": "Schwelle Ausgangslast"
+      },
+      "low_runtime_threshold": {
+        "name": "Schwelle niedrige Laufzeit"
+      },
+      "time_on_battery_threshold": {
+        "name": "Schwelle Batteriebetrieb"
+      },
+      "os_shutdown_countdown": {
+        "name": "Zeit bis Systemabschaltung"
+      }
+    }
+  },
+  "exceptions": {
+    "unload_failed": {
+      "message": "PowerChute konnte nicht entladen werden. Details stehen im Home-Assistant-Protokoll."
+    }
+  }
+}

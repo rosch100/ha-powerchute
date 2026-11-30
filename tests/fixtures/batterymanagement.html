@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta http-equiv="Expires" content="-1">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <link type="text/css" rel="stylesheet" href="/styles/cupertino/jquery-ui-1.8.14.custom.min.css">
+  <link type="text/css" rel="stylesheet" href="/styles/jquery.cluetip.min.css?1.6.1.301">
+  <link type="text/css" rel="stylesheet" href="/styles/common.min.css?1.6.1.301">
+  <link type="text/css" rel="stylesheet" href="/styles/batteryframemanagement.min.css?1.6.1.301">
+  <script type="text/javascript" src="/js/jquery-1.5.2.min.js"></script>
+  <script type="text/javascript" src="/js/jquery.validate.min.js?1.6.1.301"></script>
+  <script type="text/javascript" src="/js/jquery-ui-1.8.14.custom.min.js"></script>  
+  <script type="text/javascript" src="/js/common.js?1.6.1.301"></script>
+  <script type="text/javascript" src="/js/batteryframemanagement.js?1.6.1.301"></script>
+  <script type="text/javascript" src="/js/jquery.cluetip.js?1.6.1.301"></script>
+  <script type="text/javascript" src="/js/messages_de.js?1.6.1.301"></script>
+  <title>Batteriemanagement</title>
+</head>
+<body>
+  <noscript>
+  <div id="errorjavascript">
+    <div id="errorjavascriptimg">
+      <a href="/status">
+        <img width="133" height="55" border="0" title="Startseite" alt="Startseite" src="/images/apc.png?1.6.1.301">
+      </a>
+    </div>
+    <div id="errorjavascriptwarnimg">
+      <img width="18" height="18" border="0" title="Warnung" alt="Warnung" src="/images/warning16.gif?1.6.1.301">
+    </div>
+    <div id="errorjavascripttext">
+      JavaScript scheint in diesem Browser deaktiviert zu sein. Bitte beachten Sie, dass JavaScript für die Anzeige der Benutzeroberfläche benötigt wird.</div>
+  </div>
+  </noscript>
+  <header id="bannercontainer">
+    
+  <div id="bannerlogo">
+    <a href="/status" aria-label="Startseite">
+    <img width="178" height="74" border="0"
+        title="Startseite"
+        alt="Startseite"
+        src="/images/apc.png?1.6.1.301" />
+
+    </a>
+    </div>
+
+    <div id="bannertitle">
+        <h2>UPS-HOST</h2>
+        <input type="text" id="PCBEDesc" title="PowerChute-Serverbeschreibung" maxlength="127"
+          aria-label="PowerChute-Serverbeschreibung"
+          value="" />
+      </div>
+      <div id="bannerlinks">
+        <div>
+          <span title="Hier klicken, um den Alarm zu deaktivieren" id="audibleAlarmContainer">
+          <img width="18" height="18" border="0" title="Akustischer Alarm aktiviert" alt="Akustischer Alarm aktiviert" src="/images/speakerGreen.png?1.6.1.301" id="audibleAlarmImage">
+          </span>
+          <a title="Schnellstatus" href="/quickstatus?openInDialog=true" target="_blank" class="openInDialog ajaxrefresh" id="currentStatusContainer">
+            <img width="18" height="18" border="0" title="Unbekannt, Überlastet" alt="Unbekannt, Überlastet" src="/images/warning.png?1.6.1.301" id="currentStatusImage">
+          </a>
+          &nbsp;<a title="Schnellstatus" href="/quickstatus" target="_blank" class="openInDialog ajaxrefresh" id="quickStatusLink">Schnellstatus</a>
+        </div>
+        <div>
+          <a href="https://www.se.com" title="www.se.com" id="apcHomePageLink" target="_blank">www.se.com</a> | 
+          <a href="/logoff" title="Abmelden" id="logOffLink">Abmelden</a> | <a href="/helpabout?openInDialog=true" title="Info" target="_blank" class="openInDialog" id="aboutLink">Info</a> |
+          <a href="/contexthelp?index.html#context/PCSS/NameOfUPSDevice_BattMgmt" title="Hilfe" target="_blank" id="helpLink">Hilfe</a>
+        </div>
+
+        <div id="selectLanguage">       	
+            <form action="setLocale" title="Ändern der Anzeigesprache der Benutzeroberfläche" method="POST" name="localeForm" id="localeForm" >
+                <div id="languagepickerdropdown">
+                    <img width="30" height="28" alt="Ändern der Anzeigesprache der Benutzeroberfläche" title="Ändern der Anzeigesprache der Benutzeroberfläche" src="../images/earth_arrow30.png?1.6.1.301">
+                    <ul id="localeList" class="languagepicker roundborders">
+                        <li lang="en">English</li>
+                        <li lang="zh_CN">中文</li>
+                           <li lang="de">Deutsch</li>
+                           <li lang="es">Español</li>
+                           <li lang="fr">Français</li>
+                           <li lang="it">Italiano</li>
+                           <li lang="pt_BR">Português</li>
+                        </ul>
+                </div>
+                <input type="hidden" name="newLocale" id="newLocale" value="">
+                <input type="hidden" name="targetURL" value="/batterymanagement">
+            </form>
+        </div>
+      </div>
+      <div id="sessionTimeoutDialog" title="Zeitüberschreitung der Sitzung">
+        <div class="dialogMessage">Ihre Anmeldesitzung ist aufgrund von Inaktivität abgelaufen.</div>
+        <div class="dialogLink"><a href="/">Zurück zur Anmeldeseite</a></div>
+      </div>
+
+      <div id="alertMessageDialog" class="dialog"></div>
+      <div id="bannerMeta"
+        data-form-token="TOKEN"
+        data-form-token-id="/batterymanagement_formtoken">
+      </div>
+      <div id="smartConnectMeta"
+        data-required=""
+        data-login-url="">
+      </div>
+      <div id="smartConnectDialogContent" class="hidden">
+        <div>
+          <div id="alertMessageIconDiv"><img src="/images/warning.png?1.6.1.301" width="18" height="16" alt="Warning"/></div>
+          <div id="alertMessageDialogDiv">
+            <div><strong id="smartConnectAccountRequiredLead"></strong></div>
+            <div id="smartConnectAccountSecurityInfo" class="smartConnectInfoBox">
+              <img src="/images/info.png?1.6.1.301" alt="Info" width="16" height="16" class="smartConnectInfoIcon"/>
+              <div id="smartConnectAccountSecurityInfoText" class="smartConnectInfoText"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sessiontimeout" class="hidden">900</div>
+      <div id="toggleAlarmURL" class="hidden">/toggleAudibleAlarm</div>
+      <div id="ajaxUpdateURL" class="hidden">/ajaxbanner</div>
+      <div id="ajaxCheckForUpdateURL" class="hidden">/ajaxcheckforupdate</div>
+      <div id="ajaxSessionInvalidateURL" class="hidden">/ajaxinvalidate</div>
+
+      <div class="hidden">
+        <span id="resButtonOK">OK</span>
+        <span id="resButtonCancel">Abbrechen</span>
+        <span id="resButtonDelete">Löschen</span>
+        <span id="resClose">Schließen</span>
+        <span id="resErrorLoadingMsg">Beim Abrufen von Informationen für dieses Dialogfeld ist ein Problem aufgetreten.  Schließen Sie diesen Dialog und versuchen Sie es erneut.</span>
+        <span id="resUpdateCheckTitle">Auf Updates prüfen</span>
+        <span id="resUpdateCheckFailed">Prüfung auf Updates fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</span>
+        <span id="resSmartConnectAccountRequiredTitle">Account Required</span>
+        <span id="resSmartConnectAccountRequiredLead">Set up a PowerChute user account to enable SmartConnect access.</span>
+        <span id="resSmartConnectAccountRequiredSecurityInfo">A user account helps to secure your data and prevent unauthorized access.</span>
+        <span id="resSmartConnectEnableLoginButton">Create Account</span>
+        <span id="resSmartConnectDismissButton">Abbrechen</span>
+      </div>
+      <script src="/js/banner.js?1.6.1.301" nonce="Ug+IkarOnKJmLTZaScrBTw=="></script>
+    <div id="pageId" class="hidden">/batterymanagement</div>
+  </header>
+<nav id="menucontainer">
+  <ul id="menu">
+    <li class="menuheadercontainer" id="menuheadercontainer_ups"><span class="menuheader" id="ups">Back-UPS XS 700U</span> <ul class="submenu" id="upsmenu">
+          <li class="submenuheader">Back-UPS XS 700U</li>
+          <li><a href="/status" class="submenuitem" id="UPS.Status">USV-Status</a></li>
+              <li><a href="/batterymanagement" class="submenuitem" id="UPS.BatteryManagement">Batteriemanagement</a></li>
+              <li><a href="/diagnostics" class="submenuitem" id="UPS.Diagnostics">Diagnose</a></li>
+              <li><a href="/upspowersettings" class="submenuitem" id="UPS.UPSSettings">USV-Einstellungen</a></li>
+              <li><a href="/smartconnectsetupwizard" class="submenuitem" id="SmartConnect">SmartConnect</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_powerchute"><span class="menuheader" id="powerchute">PowerChute</span> <ul class="submenu" id="powerchutemenu">
+          <li class="submenuheader">PowerChute</li>
+          <li><a href="/eventactionscfg" class="submenuitem" id="PowerChute.Events">Ereigniskonfiguration</a></li>
+              <li><a href="/emailsettings" class="submenuitem" id="PowerChute.EmailSettings">E-Mail-Einstellungen</a></li>
+              <li><a href="/preferences" class="submenuitem" id="PowerChute.Preferences">Voreinstellungen</a></li>
+              <li><a href="about:blank" class="submenuitem" id="PowerChute.UpdateCheck">Auf Updates prüfen</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_shutdown"><span class="menuheader" id="shutdown">Abschaltung</span> <ul class="submenu" id="shutdownmenu">
+          <li class="submenuheader">Abschaltung</li>
+          <li><a href="/config" class="submenuitem" id="Shutdown.SetUpWizard">Ersteinrichtung</a></li>
+              <li><a href="/shutdownsettings" class="submenuitem" id="Shutdown.ShutdownSettings">Einstellungen für die Abschaltung</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_energy"><span class="menuheader" id="energy">Energiemanagement</span> <ul class="submenu" id="energymenu">
+          <li class="submenuheader">Energiemanagement</li>
+          <li><a href="/energyreporting" class="submenuitem" id="Energy.Reporting">Energieberichterstattung</a></li>
+              <li><a href="/energysettings" class="submenuitem" id="Energy.Settings">Energieeinstellungen</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer lastmenuheadercontainer" id="menuheadercontainer_logging"><span class="menuheader" id="logging">Protokollierung</span> <ul class="submenu" id="loggingmenu">
+          <li class="submenuheader">Protokollierung</li>
+          <li><a href="/eventlog" class="submenuitem" id="Log.ViewEventLog">Ereignisprotokoll</a></li>
+              <li><a href="/datalog" class="submenuitem" id="Log.ViewDataLog">Datenprotokoll</a></li>
+              <li><a href="/logsettings" class="submenuitem" id="LogSettings">Protokolleinstellungen</a></li>
+              </ul>  
+      </li>
+    </ul>                                        
+</nav>
+<main id="contentcontainer">
+    <h1 id="pageHeader">Batteriemanagement</h1>
+    
+    <div class="ui-corner-all" id="errorcontainer">
+        Im untenstehenden Formular sind Fehler vorhanden. Korrigieren Sie alle rot markierten Fehler, bevor Sie auf die Schaltfläche „Übernehmen“ klicken.</div>
+
+    <form id="formpageform" action="/batterymanagement" name="batterymanagementform" method="post">
+      
+    <div id="mainbox">
+      
+        <h2 class="expandable">Batteriestatus</h2>
+          
+        <div class="label-value-group">
+            <div class="label-value-pair">
+                    
+                    <label>Batteriestatus</label>
+                    
+                    <div id="value_BatteryStatus" class="value ">Normal</div>
+    
+                       </div>
+            <div class="label-value-pair">
+                    
+                    <label>Batterieladung</label>
+                    
+                    <div id="value_BatteryCharge" class="value ">0,0</div>
+    
+                       <div class="unit">%</div>
+                       </div>
+            <div class="label-value-pair">
+                    
+                    <label>Batteriespannung</label>
+                    
+                    <div id="value_VoltageDC" class="value ">3,5</div>
+    
+                       <div class="unit">VDC</div>
+                       </div>
+            <div class="label-value-pair">
+                    
+                    <label>Verbleibende Laufzeit</label>
+                    
+                    <div id="value_RuntimeRemaining" class="value ">0</div>
+    
+                       <div class="unit">Minuten</div>
+                       </div>
+            </div> 
+        <h2 class="expandable">
+                 Batterieaustausch</h2>
+            
+            <div class="label-value-group">
+            
+                <div class="label-value-pair">
+                      
+   <label>Batterieinstallationsdatum</label>
+   
+   <input type="text" 
+           id="new_value_BatteryInstallationMonth"
+           name="new_value_BatteryInstallationMonth"
+           maxlength="2"
+           minlength="1"
+           max="12"
+           min="1"
+           size="4"
+           
+           class="textinput ui-corner-all required editable"
+           value="4"/>
+           
+       <div class="unit paddedValueRight">(MM)</div>
+   <input type="text" 
+           id="new_value_BatteryInstallationYear"
+           name="new_value_BatteryInstallationYear"
+           maxlength="4"
+           minlength="4"
+           max="2026"
+           min="2000"
+           size="4"
+           
+           class="textinput ui-corner-all required editable"
+           value="2023"/>
+           
+       <div class="unit paddedValueRight">(JJJJ)</div>
+   </div><input type="hidden" id="old_value_BatteryInstallationMonth" name="old_value_BatteryInstallationMonth" value="4" />
+                    <input type="hidden" id="old_value_BatteryInstallationYear" name="old_value_BatteryInstallationYear" value="2023" />
+                    <div class="label-value-pair">
+                         <label>Ersatzbatterie</label>
+        
+                          <div class="value "><a href="https://upgrade.apc.com" target="_new">Batterie nachbestellen</a></div>           
+                    </div>
+
+                </div>
+
+        </div>  <input type="hidden" name="formtoken" id="formtoken" value="TOKEN"/>
+      <input type="hidden" name="formtokenid" id="formtokenid" value="TOKEN"/>
+      <div id="button-bar">
+      <input type="submit"
+          value="Übernehmen"
+          
+          class="button"
+          id="apply"
+          name="apply"/>
+      </div>
+  </form>
+    <div id="submitdialog" title="Bitte warten">
+        <p>Bitte warten, während Ihre Änderungen gespeichert werden.</p>
+        <p class="waitimg"><img src="/styles/images/wait.gif?1.6.1.301"/></p>
+    </div>
+   
+  </main>  <div id="res">
+    <span id="manufactureMonth">10</span>
+    <span id="manufactureYear">2017</span>    
+    <span id="yearNow">2026</span>
+    <span id="monthNow">11</span>
+    <span id="resNavigateAwayMsg">Zum Speichern Ihrer Änderungen müssen Sie auf dieser Seite auf die Schaltfläche „Übernehmen“ klicken.</span>
+    <span id="images"><img src="styles/cupertino/images/ui-icons_ffffff_256x240.png?1.6.1.301"><img src="styles/cupertino/images/ui-icons_222222_256x240.png?1.6.1.301"></span>
+  </div>
+</body>
+</html>

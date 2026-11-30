@@ -1,0 +1,21 @@
+# Thin caller of the shared HACS release in rosch100/ha-integration-common.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release:
+    uses: rosch100/ha-integration-common/.github/workflows/ha-release.yml@56c74ef13443f37507c0bc050664755dda40b824 # v1.0.0
+    permissions:
+      contents: write
+    with:
+      domain: powerchute

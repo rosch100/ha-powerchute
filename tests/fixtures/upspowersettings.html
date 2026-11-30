@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta http-equiv="Expires" content="-1">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <link type="text/css" rel="stylesheet" href="/styles/cupertino/jquery-ui-1.8.14.custom.min.css">
+  <link type="text/css" rel="stylesheet" href="/styles/common.min.css?1.6.1.301">
+  <link type="text/css" rel="stylesheet" href="/styles/jquery.cluetip.min.css?1.6.1.301">
+  <script type="text/javascript" src="/js/jquery-1.5.2.min.js"></script>
+  <script type="text/javascript" src="/js/jquery.validate.min.js?1.6.1.301"></script>
+  <script type="text/javascript" src="/js/jquery-ui-1.8.14.custom.min.js"></script>
+  <script type="text/javascript" src="/js/common.js?1.6.1.301"></script>
+  <script type="text/javascript" src="/js/jquery.cluetip.js?1.6.1.301"></script>
+  <script type="text/javascript" src="/js/messages_de.js?1.6.1.301"></script>
+  <script type="text/javascript" src="/js/upssettings.js?1.6.1.301"></script>
+  <title>USV-Einstellungen</title>
+</head>
+<body>
+  <noscript>
+  <div id="errorjavascript">
+    <div id="errorjavascriptimg">
+      <a href="/status">
+        <img width="133" height="55" border="0" title="Startseite" alt="Startseite" src="/images/apc.png?1.6.1.301">
+      </a>
+    </div>
+    <div id="errorjavascriptwarnimg">
+      <img width="18" height="18" border="0" title="Warnung" alt="Warnung" src="/images/warning16.gif?1.6.1.301">
+    </div>
+    <div id="errorjavascripttext">
+      JavaScript scheint in diesem Browser deaktiviert zu sein. Bitte beachten Sie, dass JavaScript für die Anzeige der Benutzeroberfläche benötigt wird.</div>
+  </div>
+  </noscript>
+  <header id="bannercontainer">
+    
+  <div id="bannerlogo">
+    <a href="/status" aria-label="Startseite">
+    <img width="178" height="74" border="0"
+        title="Startseite"
+        alt="Startseite"
+        src="/images/apc.png?1.6.1.301" />
+
+    </a>
+    </div>
+
+    <div id="bannertitle">
+        <h2>UPS-HOST</h2>
+        <input type="text" id="PCBEDesc" title="PowerChute-Serverbeschreibung" maxlength="127"
+          aria-label="PowerChute-Serverbeschreibung"
+          value="" />
+      </div>
+      <div id="bannerlinks">
+        <div>
+          <span title="Hier klicken, um den Alarm zu deaktivieren" id="audibleAlarmContainer">
+          <img width="18" height="18" border="0" title="Akustischer Alarm aktiviert" alt="Akustischer Alarm aktiviert" src="/images/speakerGreen.png?1.6.1.301" id="audibleAlarmImage">
+          </span>
+          <a title="Schnellstatus" href="/quickstatus?openInDialog=true" target="_blank" class="openInDialog ajaxrefresh" id="currentStatusContainer">
+            <img width="18" height="18" border="0" title="Unbekannt, Überlastet" alt="Unbekannt, Überlastet" src="/images/warning.png?1.6.1.301" id="currentStatusImage">
+          </a>
+          &nbsp;<a title="Schnellstatus" href="/quickstatus" target="_blank" class="openInDialog ajaxrefresh" id="quickStatusLink">Schnellstatus</a>
+        </div>
+        <div>
+          <a href="https://www.se.com" title="www.se.com" id="apcHomePageLink" target="_blank">www.se.com</a> | 
+          <a href="/logoff" title="Abmelden" id="logOffLink">Abmelden</a> | <a href="/helpabout?openInDialog=true" title="Info" target="_blank" class="openInDialog" id="aboutLink">Info</a> |
+          <a href="/contexthelp?index.html#context/PCSS/NameOfUPSDevice_UPSSettings" title="Hilfe" target="_blank" id="helpLink">Hilfe</a>
+        </div>
+
+        <div id="selectLanguage">       	
+            <form action="setLocale" title="Ändern der Anzeigesprache der Benutzeroberfläche" method="POST" name="localeForm" id="localeForm" >
+                <div id="languagepickerdropdown">
+                    <img width="30" height="28" alt="Ändern der Anzeigesprache der Benutzeroberfläche" title="Ändern der Anzeigesprache der Benutzeroberfläche" src="../images/earth_arrow30.png?1.6.1.301">
+                    <ul id="localeList" class="languagepicker roundborders">
+                        <li lang="en">English</li>
+                        <li lang="zh_CN">中文</li>
+                           <li lang="de">Deutsch</li>
+                           <li lang="es">Español</li>
+                           <li lang="fr">Français</li>
+                           <li lang="it">Italiano</li>
+                           <li lang="pt_BR">Português</li>
+                        </ul>
+                </div>
+                <input type="hidden" name="newLocale" id="newLocale" value="">
+                <input type="hidden" name="targetURL" value="/upspowersettings">
+            </form>
+        </div>
+      </div>
+      <div id="sessionTimeoutDialog" title="Zeitüberschreitung der Sitzung">
+        <div class="dialogMessage">Ihre Anmeldesitzung ist aufgrund von Inaktivität abgelaufen.</div>
+        <div class="dialogLink"><a href="/">Zurück zur Anmeldeseite</a></div>
+      </div>
+
+      <div id="alertMessageDialog" class="dialog"></div>
+      <div id="bannerMeta"
+        data-form-token="TOKEN"
+        data-form-token-id="/upspowersettings_formtoken">
+      </div>
+      <div id="smartConnectMeta"
+        data-required=""
+        data-login-url="">
+      </div>
+      <div id="smartConnectDialogContent" class="hidden">
+        <div>
+          <div id="alertMessageIconDiv"><img src="/images/warning.png?1.6.1.301" width="18" height="16" alt="Warning"/></div>
+          <div id="alertMessageDialogDiv">
+            <div><strong id="smartConnectAccountRequiredLead"></strong></div>
+            <div id="smartConnectAccountSecurityInfo" class="smartConnectInfoBox">
+              <img src="/images/info.png?1.6.1.301" alt="Info" width="16" height="16" class="smartConnectInfoIcon"/>
+              <div id="smartConnectAccountSecurityInfoText" class="smartConnectInfoText"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sessiontimeout" class="hidden">900</div>
+      <div id="toggleAlarmURL" class="hidden">/toggleAudibleAlarm</div>
+      <div id="ajaxUpdateURL" class="hidden">/ajaxbanner</div>
+      <div id="ajaxCheckForUpdateURL" class="hidden">/ajaxcheckforupdate</div>
+      <div id="ajaxSessionInvalidateURL" class="hidden">/ajaxinvalidate</div>
+
+      <div class="hidden">
+        <span id="resButtonOK">OK</span>
+        <span id="resButtonCancel">Abbrechen</span>
+        <span id="resButtonDelete">Löschen</span>
+        <span id="resClose">Schließen</span>
+        <span id="resErrorLoadingMsg">Beim Abrufen von Informationen für dieses Dialogfeld ist ein Problem aufgetreten.  Schließen Sie diesen Dialog und versuchen Sie es erneut.</span>
+        <span id="resUpdateCheckTitle">Auf Updates prüfen</span>
+        <span id="resUpdateCheckFailed">Prüfung auf Updates fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</span>
+        <span id="resSmartConnectAccountRequiredTitle">Account Required</span>
+        <span id="resSmartConnectAccountRequiredLead">Set up a PowerChute user account to enable SmartConnect access.</span>
+        <span id="resSmartConnectAccountRequiredSecurityInfo">A user account helps to secure your data and prevent unauthorized access.</span>
+        <span id="resSmartConnectEnableLoginButton">Create Account</span>
+        <span id="resSmartConnectDismissButton">Abbrechen</span>
+      </div>
+      <script src="/js/banner.js?1.6.1.301" nonce="SDtN79uj3HsCN6zN5HxM8Q=="></script>
+    <div id="pageId" class="hidden">/upspowersettings</div>
+  </header>
+<nav id="menucontainer">
+  <ul id="menu">
+    <li class="menuheadercontainer" id="menuheadercontainer_ups"><span class="menuheader" id="ups">Back-UPS XS 700U</span> <ul class="submenu" id="upsmenu">
+          <li class="submenuheader">Back-UPS XS 700U</li>
+          <li><a href="/status" class="submenuitem" id="UPS.Status">USV-Status</a></li>
+              <li><a href="/batterymanagement" class="submenuitem" id="UPS.BatteryManagement">Batteriemanagement</a></li>
+              <li><a href="/diagnostics" class="submenuitem" id="UPS.Diagnostics">Diagnose</a></li>
+              <li><a href="/upspowersettings" class="submenuitem" id="UPS.UPSSettings">USV-Einstellungen</a></li>
+              <li><a href="/smartconnectsetupwizard" class="submenuitem" id="SmartConnect">SmartConnect</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_powerchute"><span class="menuheader" id="powerchute">PowerChute</span> <ul class="submenu" id="powerchutemenu">
+          <li class="submenuheader">PowerChute</li>
+          <li><a href="/eventactionscfg" class="submenuitem" id="PowerChute.Events">Ereigniskonfiguration</a></li>
+              <li><a href="/emailsettings" class="submenuitem" id="PowerChute.EmailSettings">E-Mail-Einstellungen</a></li>
+              <li><a href="/preferences" class="submenuitem" id="PowerChute.Preferences">Voreinstellungen</a></li>
+              <li><a href="about:blank" class="submenuitem" id="PowerChute.UpdateCheck">Auf Updates prüfen</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_shutdown"><span class="menuheader" id="shutdown">Abschaltung</span> <ul class="submenu" id="shutdownmenu">
+          <li class="submenuheader">Abschaltung</li>
+          <li><a href="/config" class="submenuitem" id="Shutdown.SetUpWizard">Ersteinrichtung</a></li>
+              <li><a href="/shutdownsettings" class="submenuitem" id="Shutdown.ShutdownSettings">Einstellungen für die Abschaltung</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_energy"><span class="menuheader" id="energy">Energiemanagement</span> <ul class="submenu" id="energymenu">
+          <li class="submenuheader">Energiemanagement</li>
+          <li><a href="/energyreporting" class="submenuitem" id="Energy.Reporting">Energieberichterstattung</a></li>
+              <li><a href="/energysettings" class="submenuitem" id="Energy.Settings">Energieeinstellungen</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer lastmenuheadercontainer" id="menuheadercontainer_logging"><span class="menuheader" id="logging">Protokollierung</span> <ul class="submenu" id="loggingmenu">
+          <li class="submenuheader">Protokollierung</li>
+          <li><a href="/eventlog" class="submenuitem" id="Log.ViewEventLog">Ereignisprotokoll</a></li>
+              <li><a href="/datalog" class="submenuitem" id="Log.ViewDataLog">Datenprotokoll</a></li>
+              <li><a href="/logsettings" class="submenuitem" id="LogSettings">Protokolleinstellungen</a></li>
+              </ul>  
+      </li>
+    </ul>                                        
+</nav>
+<main id="contentcontainer">
+    <h1 id="pageHeader">USV-Einstellungen</h1>
+    
+    <div class="ui-corner-all" id="errorcontainer">
+        Im untenstehenden Formular sind Fehler vorhanden. Korrigieren Sie alle rot markierten Fehler, bevor Sie auf die Schaltfläche „Übernehmen“ klicken.</div>
+    
+    <form id="formpageform" action="/upspowersettings" name="configureform" method="post">
+      <div id="mainbox">
+      
+        <h2>Stromversorgungseinstellungen</h2>
+            <div class="label-value-group ui-corner-all">
+          <div class="label-value-pair">
+            <label>Hohe Übergangsspannung</label><div class="valueEntry">
+                <input type="text"
+                      id="new_value_HighTransferVoltage"
+                      name="new_value_HighTransferVoltage"
+                      maxlength="4"
+                      minlength="0"
+                      max="300"min="290"size="4"title="|Zulässige Werte:	290-300"
+                      class="textinput ui-corner-all required posint editable tooltip"
+                      value="300"/>
+                  <div class="unit">VAC</div>
+                </div>
+            </div>
+          
+          <div class="label-value-pair">
+            <label>Niedrige Übergangsspannung</label><div class="valueEntry">
+                <input type="text"
+                      id="new_value_LowTransferVoltage"
+                      name="new_value_LowTransferVoltage"
+                      maxlength="4"
+                      minlength="0"
+                      max="150"min="140"size="4"title="|Zulässige Werte:	140-150"
+                      class="textinput ui-corner-all required posint editable tooltip"
+                      value="140"/>
+                  <div class="unit">VAC</div>
+                </div>
+            </div>
+          
+          </div><h2>Allgemeine Einstellungen</h2>
+            <div class="label-value-group ui-corner-all">
+          <div class="label-value-pair">
+            <label>Empfindlichkeit</label><div class="valueEntry">
+                <select id="new_value_SupportedSensitivitySettings" 
+                        name="new_value_SupportedSensitivitySettings" 
+                        size="1"
+                         
+                        class="dropdown ui-corner-all editable">
+                      <option value="High" selected="selected">Hoch</option>
+  	                          <option value="Medium">Mittel</option>
+                                <option value="Low">Niedrig</option>
+                                </select>
+					</div>
+            </div>
+          
+          <div class="label-value-pair">
+            <label>Schwellenwert für die USV-Ausgangslast</label><div class="valueEntry">
+                <select id="new_value_UpsOutputLoadThreshold" 
+                        name="new_value_UpsOutputLoadThreshold" 
+                        size="1"
+                         
+                        class="dropdown ui-corner-all editable">
+                      <option value="20">20</option>
+                                <option value="25">25</option>
+                                <option value="30">30</option>
+                                <option value="35">35</option>
+                                <option value="40">40</option>
+                                <option value="45">45</option>
+                                <option value="50">50</option>
+                                <option value="55">55</option>
+                                <option value="60">60</option>
+                                <option value="65">65</option>
+                                <option value="70">70</option>
+                                <option value="75">75</option>
+                                <option value="80">80</option>
+                                <option value="85">85</option>
+                                <option value="90">90</option>
+                                <option value="95">95</option>
+                                <option value="100" selected="selected">100</option>
+  	                          </select>
+					<div class="unit">%</div>
+                </div>
+            </div>
+          
+          </div><h2>Alarmeinstellungen</h2>
+            <div class="label-value-group ui-corner-all">
+          <div class="label-value-pair">
+            <label>Akustischer Alarm</label><div class="valueEntry">
+                <select id="new_value_AudibleAlarm" 
+                        name="new_value_AudibleAlarm" 
+                        size="1"
+                         
+                        class="dropdown ui-corner-all editable">
+                      <option value="AudibleEnabled" selected="selected">Akustischer Alarm aktiviert</option>
+  	                          <option value="AudibleDisabled">Akustischer Alarm deaktiviert</option>
+                                </select>
+					</div>
+            </div>
+          
+          <div class="label-value-pair">
+            <label>Alarm jeden Tag deaktivieren</label><div class="valueEntry">
+                <input type="checkbox"
+                      id="new_value_AlarmScheduleEnabled"
+                      name="new_value_AlarmScheduleEnabled"
+                      
+                      class="checkbox ui-corner-all editable"
+                      value="value_AlarmScheduleEnabled" />
+                  </div>
+            <div class="valueEntry">
+                <div id="value_AlarmScheduleStartText" class="value">Von</div>
+                  </div>
+            <div class="valueEntry">
+                <select id="new_value_AlarmScheduleStart" 
+                        name="new_value_AlarmScheduleStart" 
+                        size="1"
+                         
+                        class="dropdown ui-corner-all editable">
+                      <option value="00:00">00:00</option>
+                                <option value="01:00">01:00</option>
+                                <option value="02:00">02:00</option>
+                                <option value="03:00">03:00</option>
+                                <option value="04:00">04:00</option>
+                                <option value="05:00">05:00</option>
+                                <option value="06:00">06:00</option>
+                                <option value="07:00">07:00</option>
+                                <option value="08:00">08:00</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                                <option value="20:00">20:00</option>
+                                <option value="21:00">21:00</option>
+                                <option value="22:00" selected="selected">22:00</option>
+  	                          <option value="23:00">23:00</option>
+                                </select>
+					</div>
+            <div class="valueEntry">
+                <div id="value_AlarmScheduleEndText" class="value">Bis</div>
+                  </div>
+            <div class="valueEntry">
+                <select id="new_value_AlarmScheduleEnd" 
+                        name="new_value_AlarmScheduleEnd" 
+                        size="1"
+                         
+                        class="dropdown ui-corner-all editable  validateDisableAlarmTimesDiffer">
+                      <option value="00:00">00:00</option>
+                                <option value="01:00">01:00</option>
+                                <option value="02:00">02:00</option>
+                                <option value="03:00">03:00</option>
+                                <option value="04:00">04:00</option>
+                                <option value="05:00">05:00</option>
+                                <option value="06:00">06:00</option>
+                                <option value="07:00">07:00</option>
+                                <option value="08:00">08:00</option>
+                                <option value="09:00" selected="selected">09:00</option>
+  	                          <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                                <option value="19:00">19:00</option>
+                                <option value="20:00">20:00</option>
+                                <option value="21:00">21:00</option>
+                                <option value="22:00">22:00</option>
+                                <option value="23:00">23:00</option>
+                                </select>
+					</div>
+            </div>
+          
+          <div class="label-value-pair">
+            <label>Alarm deaktivieren, wenn der PC ausgeschaltet oder im Ruhezustand ist</label><div class="valueEntry">
+                <input type="checkbox"
+                      id="new_value_AlarmOffDuringHibernation"
+                      name="new_value_AlarmOffDuringHibernation"
+                      
+                      class="checkbox ui-corner-all editable"
+                      value="value_AlarmOffDuringHibernation" />
+                  </div>
+            </div>
+          
+          </div><input type="hidden" id="old_value_HighTransferVoltage" name="old_value_HighTransferVoltage" value="300"  class="disabled"/>
+        <input type="hidden" id="old_value_LowTransferVoltage" name="old_value_LowTransferVoltage" value="140"  class="disabled"/>
+        <input type="hidden" id="old_value_SupportedSensitivitySettings" name="old_value_SupportedSensitivitySettings" value="High"  class="disabled"/>
+        <input type="hidden" id="old_value_UpsOutputLoadThreshold" name="old_value_UpsOutputLoadThreshold" value="100"  class="disabled"/>
+        <input type="hidden" id="old_value_AudibleAlarm" name="old_value_AudibleAlarm" value="AudibleEnabled"  class="disabled"/>
+        <input type="hidden" id="old_value_AlarmScheduleEnabled" name="old_value_AlarmScheduleEnabled" value="false"  class="disabled"/>
+        <input type="hidden" id="old_value_AlarmScheduleStart" name="old_value_AlarmScheduleStart" value="22:00"  class="disabled"/>
+        <input type="hidden" id="old_value_AlarmScheduleEnd" name="old_value_AlarmScheduleEnd" value="09:00"  class="disabled"/>
+        <input type="hidden" id="old_value_AlarmOffDuringHibernation" name="old_value_AlarmOffDuringHibernation" value="false"  class="disabled"/>
+        <input type="hidden" id="value_IsVoltageSettingReadOnly" name="value_IsVoltageSettingReadOnly" value="false"  class="disabled"/>
+        <input type="hidden" id="value_DefaultBypassLimit" name="value_DefaultBypassLimit" value="Standard"  class="disabled"/>
+        <input type="hidden" name="formtoken" id="formtoken" value="TOKEN"/>
+        <input type="hidden" name="formtokenid" id="formtokenid" value="TOKEN"/>
+        <div id="button-bar">
+      <input type="submit"
+          value="Übernehmen"
+          
+          class="button"
+          id="apply"
+          name="apply"/>
+      </div>
+  </div>
+    </form>
+    
+    <div id="submitdialog" title="Bitte warten">
+	      <p>Bitte warten, während Ihre Änderungen gespeichert werden.</p>
+	      <p class="waitimg"><img src="/styles/images/wait.gif?1.6.1.301" /></p>
+	    </div>
+    </main><div id="res">
+    <span id="resRequiredError">Dies ist ein Pflichtfeld.</span>
+    <span id="resNotANumberError">Keine gültige Zahl.</span>
+    <span id="resNotADecimalNumberError">Keine gültige Dezimalzahl.</span>
+    <span id="resMicroLinkInvalidAlphaNumCharacter">Verwenden Sie nur alphanumerische Zeichen und die folgenden Sonderzeichen - @:._Leerzeichen.</span>   
+    <span id="resMicroLinkInvalidUSASCIICharacter">Es werden nur US-ASCII-Zeichen unterstützt.</span>
+    <span id="resErrorCrossSiteScripting">Ungültiges Zeichen. Verwenden Sie nur lateinische, griechische, russische, chinesische, japanische Schriftzeichen und die folgenden Sonderzeichen - @:._Leerzeichen.</span>
+    <span id="resInvalidTimeFormat">Zeitwerte müssen im folgenden Format eingegeben werden: hh:mm.</span>
+    <span id="resStartEndTimesSame">Die Endzeit muss sich von der Startzeit unterscheiden.</span>
+    <span id="resInvalidMinsFormat">Eingabe der Minuten erforderlich. Zulässige Werte: 0−59</span>
+    <span id="resInvalidSecsFormat">Eingabe der Sekunden erforderlich. Zulässige Werte: 0−59</span>
+    <span id="resNavigateAwayMsg">Zum Speichern Ihrer Änderungen müssen Sie auf dieser Seite auf die Schaltfläche „Übernehmen“ klicken.</span>
+    <span id="resErrorBoxMsg">Im untenstehenden Formular sind Fehler vorhanden. Korrigieren Sie alle rot markierten Fehler, bevor Sie auf die Schaltfläche „Übernehmen“ klicken.</span>
+    <span id="resYes">Ja</span>
+    <span id="resNo">Nein</span>
+    <span id="images"><img src="styles/cupertino/images/ui-icons_ffffff_256x240.png"><img src="styles/cupertino/images/ui-icons_222222_256x240.png"></span>
+
+    <span id="resLCDReadOnlyText1">Während Ihre USV-LCD-Anzeige auf den schreibgeschützten Modus eingestellt ist, können Sie über die LCD-Anzeige keine Änderungen an den USV-Einstellungen vornehmen.</span>
+  	<span id="resLCDReadOnlyText2">Weitere Informationen zu dieser Funktion finden Sie in der Hilfe.</span>
+  	<span id="resLCDReadOnlyText3">Möchten Sie fortfahren und Ihre USV-LCD-Anzeige auf schreibgeschützt setzen?</span>
+  	<span id="resLCDReadOnlyTitle">USV-LCD schreibgeschützt</span>
+  	<span id="resNoButtonText">Nein</span>
+  	<span id="resYesButtonText">Ja</span>
+  	</div>
+</body>
+</html>

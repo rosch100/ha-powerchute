@@ -1,0 +1,139 @@
+# PowerChute für Home Assistant
+
+Nur-Lese-Sensoren für USV-Geräte, die über **PowerChute Serial Shutdown** (APC / Schneider Electric) verwaltet werden.
+Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfläche an und liest deren Seiten aus.
+
+> English version: [README.md](README.md)
+
+## Anwendungsfälle
+
+- Batterieladung und Laufzeit der USV in Home Assistant sehen.
+- Eine Benachrichtigung erhalten, wenn die USV auf Batteriebetrieb umschaltet oder die Batterie schwach wird.
+- Das Einbaudatum der Batterie und das Ergebnis des letzten Selbsttests im Blick behalten.
+- Eine Diagnosedatei für eine Support-Anfrage herunterladen, aus der Passwörter und die Seriennummer entfernt sind.
+
+## Sensoren
+
+Die Sensoren für USV-Status und Batterie sind standardmäßig aktiv. Die Gerätedaten und Einstellungen sind
+Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
+
+| Sensor | Einheit | Standard |
+|---|---|---|
+| USV-Status (Text) | | aktiv |
+| Eingangsspannung | V | aktiv |
+| USV-Last | % | aktiv |
+| Batterieladung | % | aktiv |
+| Batteriespannung | V | aktiv |
+| Verbleibende Laufzeit | min | aktiv |
+| Batteriestatus | | aktiv |
+| USV-Modell | | deaktiviert |
+| Firmware | | deaktiviert |
+| Seriennummer | | deaktiviert |
+| Herstellungsdatum | | deaktiviert |
+| Batterie-Einbaudatum | | deaktiviert |
+| Letzter Selbsttest | | deaktiviert |
+| Eingangsempfindlichkeit | | deaktiviert |
+| Akustischer Alarm | | deaktiviert |
+| Obere Umschaltspannung | V | deaktiviert |
+| Untere Umschaltspannung | V | deaktiviert |
+| Schwelle Ausgangslast | % | deaktiviert |
+| Schwelle niedrige Laufzeit | s | deaktiviert |
+| Schwelle Batteriebetrieb | s | deaktiviert |
+| Zeit bis Systemabschaltung | s | deaktiviert |
+
+Nicht enthalten: Änderung von USV-Einstellungen oder Steuerung der Abschaltung. Die Integration liest nur Werte aus.
+
+## Datenaktualisierung
+
+Die Integration liest die PowerChute-Seiten alle 60 Sekunden. Durch diese Anfragen bleibt die eigene Anmeldesitzung
+aktiv. Beendet PowerChute die Sitzung, meldet sich die Integration automatisch erneut an. Ist PowerChute nicht
+erreichbar, zeigen die Sensoren bis zur nächsten erfolgreichen Aktualisierung „nicht verfügbar“ an.
+
+## Einrichtung
+
+1. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **PowerChute**.
+2. Gib den Host (zum Beispiel `192.168.1.10`), den Port (`6547`) und ein PowerChute-Benutzerkonto ein.
+3. Lass **HTTPS-Zertifikat prüfen** nur aktiviert, wenn PowerChute ein vertrauenswürdiges Zertifikat hat.
+   PowerChute nutzt standardmäßig ein selbstsigniertes Zertifikat, deshalb muss die Option meist deaktiviert werden.
+
+Schlägt die Anmeldung später fehl (zum Beispiel nach einer Passwortänderung), fragt Home Assistant nach dem neuen Passwort.
+Um Adresse, Port, Konto oder die Zertifikatsprüfung später zu ändern, öffne den Eintrag und wähle **Neu konfigurieren**.
+Die Integration muss dafür nicht entfernt und neu hinzugefügt werden.
+
+## Automatisierungsbeispiel
+
+Benachrichtigung, wenn die Batterieladung unter 50 % fällt:
+
+```yaml
+automation:
+  - alias: "USV-Akku niedrig"
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.powerchute_battery_capacity
+        below: 50
+    actions:
+      - action: notify.mobile_app_handy
+        data:
+          message: "USV-Akku unter 50 %"
+```
+
+Ersetze `notify.mobile_app_handy` durch deinen eigenen Benachrichtigungsdienst.
+
+## Unterstützte Geräte
+
+- USV-Geräte, die von PowerChute Serial Shutdown 1.6.x verwaltet werden.
+- Getestet: APC Back-UPS XS 700U. Andere Modelle sind nicht getestet.
+
+## Voraussetzungen
+
+- Home Assistant 2026.1.0 oder neuer
+- PowerChute Serial Shutdown ist von Home Assistant aus erreichbar (Standardport `6547`)
+- Ein PowerChute-Benutzerkonto
+
+## Installation
+
+1. Füge dieses Repository in HACS als benutzerdefiniertes Repository hinzu (Kategorie: Integration).
+2. Installiere **PowerChute** und starte Home Assistant neu.
+3. Richte die Integration über die Oberfläche ein, wie oben beschrieben.
+
+## Diagnose
+
+Die Diagnosedatei lädst du auf der Seite der Integration herunter. Sie enthält die Einstellungen des Eintrags und die
+zuletzt von PowerChute gelesenen Werte. Host, Benutzername, Passwort und Seriennummer werden vor dem Speichern entfernt.
+
+## Fehlerbehebung
+
+| Problem | Was du prüfen solltest |
+|---|---|
+| Keine Verbindung | Host und Port stimmen, PowerChute läuft und die Firewall lässt Port 6547 zu. |
+| Anmeldung fehlgeschlagen | Benutzername und Passwort stimmen. Melde dich mit demselben Konto an der PowerChute-Weboberfläche an. |
+| Zertifikatsfehler | Deaktiviere **HTTPS-Zertifikat prüfen** unter „Neu konfigurieren“, außer PowerChute hat ein vertrauenswürdiges Zertifikat. |
+| Sensoren nicht verfügbar | Home Assistant protokolliert einen Hinweis, sobald die Verbindung verloren geht. Prüfe, ob PowerChute erreichbar ist. |
+| Ein Wert fehlt | Die USV meldet diesen Wert nicht an PowerChute. |
+| Werte fehlen nach einem PowerChute-Update | Der Seitenaufbau der Weboberfläche hat sich möglicherweise geändert. Melde das mit der Diagnosedatei. |
+
+## Entfernen
+
+1. Öffne **Einstellungen → Geräte & Dienste → PowerChute**, wähle den Eintrag und dann **Löschen**.
+2. Optional: Deinstalliere die Integration in HACS und starte Home Assistant neu.
+
+Beim Löschen des Eintrags werden das Gerät und seine Sensoren entfernt. Das gespeicherte Passwort wird ebenfalls gelöscht.
+
+## Sicherheitshinweise
+
+- Die Integration speichert das Passwort im Konfigurationseintrag von Home Assistant. Passwörter werden nie protokolliert.
+- Nutze ein eigenes PowerChute-Konto mit einem starken Passwort.
+- Wenn du die Zertifikatsprüfung deaktivierst, fällt der Schutz gegen Man-in-the-Middle-Angriffe weg. Tu das nur in deinem eigenen Netzwerk.
+
+## Einschränkungen
+
+- Nur Sensoren, keine Steuerbefehle.
+- Die Statustexte (zum Beispiel „Unbekannt, Überlastet“) richten sich nach der Sprache der PowerChute-Weboberfläche.
+- Die Integration liest die HTML-Seiten der Weboberfläche. Ein PowerChute-Update kann den Seitenaufbau ändern.
+- Gerätedaten werden über die deutschen und englischen Bezeichnungen der Weboberfläche erkannt. Andere Sprachen werden nicht erkannt.
+- Nicht lesbar über PowerChute (Back-UPS XS 700U): Batterie-Grenzwerte (10 %/50 %), Batterietyp, Batterie-Nennspannung, Netz-Nennspannung, Nennleistung, Alarmtext, Timer und USB-Kennungen. PowerChute zeigt nur Werte, die die USV meldet. SNMP ist für Back-UPS nicht verfügbar. Diese Werte sind nur über USB-HID erreichbar.
+- Keine automatische Erkennung: Die Integration wird über die Host-Adresse hinzugefügt.
+
+## Lizenz
+
+Apache License 2.0, siehe [LICENSE](LICENSE).

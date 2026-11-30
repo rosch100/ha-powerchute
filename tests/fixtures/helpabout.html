@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta http-equiv="Expires" content="-1">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <link type="text/css" rel="stylesheet" href="/styles/cupertino/jquery-ui-1.8.14.custom.min.css">
+  <link type="text/css" rel="stylesheet" href="/styles/common.min.css?1.6.1.301">
+  <script type="text/javascript" src="/js/jquery-1.5.2.min.js"></script>
+  <script type="text/javascript" src="/js/jquery-ui-1.8.14.custom.min.js"></script>
+  <script type="text/javascript" src="/js/common.js?1.6.1.301"></script>
+  <title>Hilfe und Informationen</title>
+</head>
+<body>
+  <noscript>
+  <div id="errorjavascript">
+    <div id="errorjavascriptimg">
+      <a href="/status">
+        <img width="133" height="55" border="0" title="Startseite" alt="Startseite" src="/images/apc.png?1.6.1.301">
+      </a>
+    </div>
+    <div id="errorjavascriptwarnimg">
+      <img width="18" height="18" border="0" title="Warnung" alt="Warnung" src="/images/warning16.gif?1.6.1.301">
+    </div>
+    <div id="errorjavascripttext">
+      JavaScript scheint in diesem Browser deaktiviert zu sein. Bitte beachten Sie, dass JavaScript für die Anzeige der Benutzeroberfläche benötigt wird.</div>
+  </div>
+  </noscript>
+  <header id="bannercontainer">
+    
+  <div id="bannerlogo">
+    <a href="/status" aria-label="Startseite">
+    <img width="178" height="74" border="0"
+        title="Startseite"
+        alt="Startseite"
+        src="/images/apc.png?1.6.1.301" />
+
+    </a>
+    </div>
+
+    <div id="bannertitle">
+        <h2>UPS-HOST</h2>
+        <input type="text" id="PCBEDesc" title="PowerChute-Serverbeschreibung" maxlength="127"
+          aria-label="PowerChute-Serverbeschreibung"
+          value="" />
+      </div>
+      <div id="bannerlinks">
+        <div>
+          <span title="Hier klicken, um den Alarm zu deaktivieren" id="audibleAlarmContainer">
+          </span>
+          <a title="Schnellstatus" href="/quickstatus?openInDialog=true" target="_blank" class="openInDialog ajaxrefresh" id="currentStatusContainer">
+            <img width="18" height="18" border="0" title="Unbekannt, Überlastet" alt="Unbekannt, Überlastet" src="/images/warning.png?1.6.1.301" id="currentStatusImage">
+          </a>
+          &nbsp;<a title="Schnellstatus" href="/quickstatus" target="_blank" class="openInDialog ajaxrefresh" id="quickStatusLink">Schnellstatus</a>
+        </div>
+        <div>
+          <a href="https://www.se.com" title="www.se.com" id="apcHomePageLink" target="_blank">www.se.com</a> | 
+          <a href="/logoff" title="Abmelden" id="logOffLink">Abmelden</a> | <a href="/helpabout?openInDialog=true" title="Info" target="_blank" class="openInDialog" id="aboutLink">Info</a> |
+          <a href="/contexthelp?page=index.html" title="Hilfe" target="_blank" id="helpLink">Hilfe</a>
+        </div>
+
+        <div id="selectLanguage">       	
+            <form action="setLocale" title="Ändern der Anzeigesprache der Benutzeroberfläche" method="POST" name="localeForm" id="localeForm" >
+                <div id="languagepickerdropdown">
+                    <img width="30" height="28" alt="Ändern der Anzeigesprache der Benutzeroberfläche" title="Ändern der Anzeigesprache der Benutzeroberfläche" src="../images/earth_arrow30.png?1.6.1.301">
+                    <ul id="localeList" class="languagepicker roundborders">
+                        <li lang="en">English</li>
+                        <li lang="zh_CN">中文</li>
+                           <li lang="de">Deutsch</li>
+                           <li lang="es">Español</li>
+                           <li lang="fr">Français</li>
+                           <li lang="it">Italiano</li>
+                           <li lang="pt_BR">Português</li>
+                        </ul>
+                </div>
+                <input type="hidden" name="newLocale" id="newLocale" value="">
+                <input type="hidden" name="targetURL" value="/helpabout">
+            </form>
+        </div>
+      </div>
+      <div id="sessionTimeoutDialog" title="Zeitüberschreitung der Sitzung">
+        <div class="dialogMessage">Ihre Anmeldesitzung ist aufgrund von Inaktivität abgelaufen.</div>
+        <div class="dialogLink"><a href="/">Zurück zur Anmeldeseite</a></div>
+      </div>
+
+      <div id="alertMessageDialog" class="dialog"></div>
+      <div id="bannerMeta"
+        data-form-token="TOKEN"
+        data-form-token-id="/helpabout_formtoken">
+      </div>
+      <div id="smartConnectMeta"
+        data-required=""
+        data-login-url="">
+      </div>
+      <div id="smartConnectDialogContent" class="hidden">
+        <div>
+          <div id="alertMessageIconDiv"><img src="/images/warning.png?1.6.1.301" width="18" height="16" alt="Warning"/></div>
+          <div id="alertMessageDialogDiv">
+            <div><strong id="smartConnectAccountRequiredLead"></strong></div>
+            <div id="smartConnectAccountSecurityInfo" class="smartConnectInfoBox">
+              <img src="/images/info.png?1.6.1.301" alt="Info" width="16" height="16" class="smartConnectInfoIcon"/>
+              <div id="smartConnectAccountSecurityInfoText" class="smartConnectInfoText"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sessiontimeout" class="hidden">900</div>
+      <div id="toggleAlarmURL" class="hidden">/toggleAudibleAlarm</div>
+      <div id="ajaxUpdateURL" class="hidden">/ajaxbanner</div>
+      <div id="ajaxCheckForUpdateURL" class="hidden">/ajaxcheckforupdate</div>
+      <div id="ajaxSessionInvalidateURL" class="hidden">/ajaxinvalidate</div>
+
+      <div class="hidden">
+        <span id="resButtonOK">OK</span>
+        <span id="resButtonCancel">Abbrechen</span>
+        <span id="resButtonDelete">Löschen</span>
+        <span id="resClose">Schließen</span>
+        <span id="resErrorLoadingMsg">Beim Abrufen von Informationen für dieses Dialogfeld ist ein Problem aufgetreten.  Schließen Sie diesen Dialog und versuchen Sie es erneut.</span>
+        <span id="resUpdateCheckTitle">Auf Updates prüfen</span>
+        <span id="resUpdateCheckFailed">Prüfung auf Updates fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</span>
+        <span id="resSmartConnectAccountRequiredTitle">Account Required</span>
+        <span id="resSmartConnectAccountRequiredLead">Set up a PowerChute user account to enable SmartConnect access.</span>
+        <span id="resSmartConnectAccountRequiredSecurityInfo">A user account helps to secure your data and prevent unauthorized access.</span>
+        <span id="resSmartConnectEnableLoginButton">Create Account</span>
+        <span id="resSmartConnectDismissButton">Abbrechen</span>
+      </div>
+      <script src="/js/banner.js?1.6.1.301" nonce="WBQ9wBhcLYm6j+/pSW2O/w=="></script>
+    <div id="pageId" class="hidden">/helpabout</div>
+  </header>
+<main id="contentcontainer">
+    <form id="formpageform" action="/helpabout" name="helpaboutform" method="post">
+    <div id="mainbox">
+      <h2>USV-Informationsparameter</h2>
+          <div class="label-value-group ui-corner-all">
+        <div class="label-value-pair">
+          <label>USV-Modell</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  Back-UPS XS 700U</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>Firmwareversion</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  924.Z3 .I / 01.01a (1201 - 19)</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>Herstellungsdatum</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  Okt. 2017</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>Seriennummer</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  EXAMPLE0000001</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>Batterieinstallationsdatum</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  Apr. 2023</div>
+                </div>
+        
+        </div><h2>Geschützte Systeminformationen</h2>
+          <div class="label-value-group ui-corner-all">
+        <div class="label-value-pair">
+          <label>Servername</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  ups-host.example.local</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>IP-Adresse</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  192.0.2.10</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>Betriebssystem</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  Windows Server 2025 Datacenter</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>USV-Kommunikationsanschluss</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  USB</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>Name des Kontakts</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  </div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>Systemposition</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  </div>
+                </div>
+        
+        </div><h2>Produktversion</h2>
+          <div class="label-value-group ui-corner-all">
+        <div class="label-value-pair">
+          <label>Agent-Version für PowerChute Serial Shutdown</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  1.6.1.301</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>Build-Nummer</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  1.6.1-dcafc8fb4</div>
+                </div>
+        
+        <div class="label-value-pair">
+          <label>&nbsp;</label>
+          
+          <div class="value " id="autoUpdateId"> Kein Update verfügbar</div>
+              </div>
+        
+        <div class="label-value-pair">
+          <label>&nbsp;</label>
+          
+          <div class="fixedWidthSmallMedium" id="releaseNotesId"><a href="https://www.se.com/us/en/download/document/SPD_PCSS_RELNOTES_EN/" target="_blank">Versionshinweise</a></div>
+              </div>
+        
+        <div class="label-value-pair">
+          <label>Java-Version</label>
+          
+          <div class="fixedWidthSmallMedium">
+                  OpenJDK 64-Bit Server VM (21.0.13+9-LTS)</div>
+                </div>
+        
+        </div><h2>Lizenzen von Drittanbietern</h2>
+          <div class="label-value-group ui-corner-all">
+        <div class="label-value-pair">
+          <label class="autowidth ">Lizenzen von Drittanbietern, die in PowerChute Serial Shutdown verwendet werden, können in der Datei THIRDPARTYLICENSEREADME.txt im Agent-Verzeichnis angezeigt werden.</label>
+          
+          </div>
+        
+        </div><h2>Copyright</h2>
+          <div class="label-value-group ui-corner-all">
+        <div class="label-value-pair">
+          <label class="autowidth ">Copyright (c) 2001−2026 Schneider Electric. Alle Rechte vorbehalten. Alle Marken sind Eigentum der Schneider Electric SE oder ihrer verbundenen Unternehmen. Alle anderen Marken sind im Besitz der jeweiligen Eigentümer.</label>
+          
+          </div>
+        
+        </div><input type="hidden" name="formtoken" id="formtoken" value="TOKEN"/>
+    <input type="hidden" name="formtokenid" id="formtokenid" value="TOKEN"/>
+	  
+    </form>	
+	
+	<div id="res">
+		<span id="resUpgradeConfirmA">Java-Version aktualisieren auf </span>
+		<span id="resUpgradeConfirmB">und den PowerChute-Dienst neu starten?</span>
+		<span id="resUpgradeRestarting">PowerChute wird in wenigen Minuten neu gestartet</span>
+		<span id="resUpgradeCanceled">Abgebrochen</span>
+	</div>
+  
+  
+  </main>
+</body>
+</html>

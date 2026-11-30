@@ -1,0 +1,27 @@
+name: Actionlint
+
+# yamllint disable-line rule:truthy
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/**"
+      - ".github/dependabot.yml"
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - ".github/dependabot.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  actionlint:
+    uses: rosch100/ha-integration-common/.github/workflows/ha-actionlint.yml@56c74ef13443f37507c0bc050664755dda40b824 # v1.0.0
+    permissions:
+      contents: read

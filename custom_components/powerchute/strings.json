@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect PowerChute",
+        "description": "Enter the address of the PowerChute Serial Shutdown web UI and a PowerChute user account.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "username": "Username",
+          "password": "Password",
+          "verify_ssl": "Verify the HTTPS certificate"
+        },
+        "data_description": {
+          "verify_ssl": "PowerChute uses a self-signed certificate by default. Disable this option if you have not installed a trusted certificate."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate PowerChute",
+        "description": "The password for {host} was rejected. Enter the current password.",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Change PowerChute settings",
+        "description": "Change the address or account of this PowerChute. The integration reloads afterwards.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "username": "Username",
+          "password": "Password",
+          "verify_ssl": "Verify the HTTPS certificate"
+        },
+        "data_description": {
+          "verify_ssl": "PowerChute uses a self-signed certificate by default. Disable this option if you have not installed a trusted certificate."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to PowerChute. Check the host, the port and the certificate setting.",
+      "invalid_auth": "Login failed. Check the username and password."
+    },
+    "abort": {
+      "already_configured": "This PowerChute is already configured.",
+      "invalid_auth": "Login failed. Check the username and password.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Settings changed. The integration is reloaded."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ups_state": {
+        "name": "UPS state"
+      },
+      "input_voltage": {
+        "name": "Input voltage"
+      },
+      "output_load": {
+        "name": "Output load"
+      },
+      "battery_capacity": {
+        "name": "Battery capacity"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "battery_runtime": {
+        "name": "Battery runtime"
+      },
+      "ups_model": {
+        "name": "UPS model"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "serial": {
+        "name": "Serial number"
+      },
+      "manufacture_date": {
+        "name": "Manufacture date"
+      },
+      "battery_install_date": {
+        "name": "Battery installation date"
+      },
+      "battery_status": {
+        "name": "Battery status"
+      },
+      "last_test_status": {
+        "name": "Last self-test status"
+      },
+      "sensitivity": {
+        "name": "Input sensitivity"
+      },
+      "audible_alarm": {
+        "name": "Audible alarm"
+      },
+      "high_transfer_voltage": {
+        "name": "High transfer voltage"
+      },
+      "low_transfer_voltage": {
+        "name": "Low transfer voltage"
+      },
+      "output_load_threshold": {
+        "name": "Output load threshold"
+      },
+      "low_runtime_threshold": {
+        "name": "Low runtime threshold"
+      },
+      "time_on_battery_threshold": {
+        "name": "Time on battery threshold"
+      },
+      "os_shutdown_countdown": {
+        "name": "OS shutdown time"
+      }
+    }
+  },
+  "exceptions": {
+    "unload_failed": {
+      "message": "Could not unload PowerChute. Check the Home Assistant log for details."
+    }
+  }
+}

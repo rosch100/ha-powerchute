@@ -1,0 +1,161 @@
+# Quality scale status of this integration (Home Assistant rules, tiers Bronze, Silver, Gold).
+# Status values: done, todo, exempt. Exempt rules state the reason.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration provides no actions.
+  appropriate-polling:
+    status: done
+    comment: Polls every 60 seconds (const.py SCAN_INTERVAL, coordinator.py).
+  brands:
+    status: todo
+    comment: Needs brand/icon.png (and brand assets in the home-assistant/brands repository).
+  common-modules:
+    status: exempt
+    comment: Only one entity class exists, so no shared entity.py is needed. The coordinator lives in coordinator.py.
+  config-flow:
+    status: done
+    comment: config_flow.py with user, reauth, and reconfigure steps.
+  config-flow-test-coverage:
+    status: done
+    comment: tests/test_config_flow.py covers success, invalid auth, cannot connect, duplicates, reauth, and reconfigure.
+  dependency-transparency:
+    status: done
+    comment: No third-party requirements; aiohttp and the stdlib HTML parser are used.
+  docs-actions:
+    status: exempt
+    comment: No actions.
+  docs-conditions:
+    status: exempt
+    comment: No conditions.
+  docs-high-level-description:
+    status: done
+    comment: README.md and README.de.md describe the integration.
+  docs-installation-instructions:
+    status: done
+    comment: README setup and installation sections.
+  docs-removal-instructions:
+    status: done
+    comment: README removal section.
+  docs-triggers:
+    status: exempt
+    comment: No triggers.
+  entity-event-setup:
+    status: exempt
+    comment: Entities do not subscribe to events; they read coordinator data.
+  entity-unique-id:
+    status: done
+    comment: Sensor unique IDs are built from the host and the sensor key (sensor.py).
+  has-entity-name:
+    status: done
+    comment: All sensors use has_entity_name and translation keys.
+  runtime-data:
+    status: done
+    comment: Coordinator stored in PowerChuteConfigEntry.runtime_data.
+  test-before-configure:
+    status: done
+    comment: The config flow validates the login before it creates or updates the entry.
+  test-before-setup:
+    status: done
+    comment: Setup raises ConfigEntryNotReady or ConfigEntryAuthFailed based on the error.
+  unique-config-entry:
+    status: done
+    comment: The host is the unique ID; duplicates abort the flow.
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: No actions.
+  config-entry-unloading:
+    status: done
+    comment: async_unload_entry unloads the platforms; a failure is reported with a translated reason.
+  docs-configuration-parameters:
+    status: exempt
+    comment: The integration has no options flow.
+  docs-installation-parameters:
+    status: done
+    comment: README setup section describes every field.
+  entity-unavailable:
+    status: done
+    comment: Entities become unavailable through CoordinatorEntity when an update fails.
+  integration-owner:
+    status: done
+    comment: codeowners in manifest.json.
+  log-when-unavailable:
+    status: done
+    comment: DataUpdateCoordinator logs a failed update once and logs when it recovers.
+  parallel-updates:
+    status: done
+    comment: PARALLEL_UPDATES = 0 in sensor.py (the coordinator controls the updates).
+  reauthentication-flow:
+    status: done
+    comment: async_step_reauth and async_step_reauth_confirm.
+  test-coverage:
+    status: done
+    comment: Test coverage is 100 percent of the integration modules.
+
+  # Gold
+  devices:
+    status: done
+    comment: One device per config entry with identifiers, manufacturer, name, and configuration URL.
+  diagnostics:
+    status: done
+    comment: diagnostics.py redacts host, user name, password, and serial number.
+  discovery:
+    status: exempt
+    comment: PowerChute Serial Shutdown does not announce itself on the network, so no discovery is possible.
+  discovery-update-info:
+    status: exempt
+    comment: No discovery exists (see discovery).
+  docs-data-update:
+    status: done
+    comment: README section Data update.
+  docs-examples:
+    status: done
+    comment: README automation example.
+  docs-known-limitations:
+    status: done
+    comment: README Limitations section.
+  docs-supported-devices:
+    status: done
+    comment: README Supported devices section.
+  docs-supported-functions:
+    status: done
+    comment: README Sensors section.
+  docs-troubleshooting:
+    status: done
+    comment: README Troubleshooting section.
+  docs-use-cases:
+    status: done
+    comment: README Use cases section.
+  dynamic-devices:
+    status: exempt
+    comment: Each config entry manages exactly one device; no devices appear after setup.
+  entity-category:
+    status: done
+    comment: Settings sensors use EntityCategory.DIAGNOSTIC.
+  entity-device-class:
+    status: done
+    comment: Voltage, battery, and duration sensors use device classes. Text and percentage values have no matching device class.
+  entity-disabled-by-default:
+    status: done
+    comment: Diagnostic sensors are disabled by default.
+  entity-translations:
+    status: done
+    comment: Sensor names come from strings.json and translations.
+  exception-translations:
+    status: done
+    comment: User-facing errors come from strings.json. Coordinator messages are log entries only.
+  icon-translations:
+    status: done
+    comment: icons.json.
+  reconfiguration-flow:
+    status: done
+    comment: async_step_reconfigure updates address, port, account, and certificate setting.
+  repair-issues:
+    status: exempt
+    comment: Problems are handled by the reauthentication flow and by log messages. No separate repair flow is needed.
+  stale-devices:
+    status: exempt
+    comment: The device belongs to exactly one config entry and is removed with it.

@@ -1,0 +1,54 @@
+{
+  "entity": {
+    "sensor": {
+      "ups_state": {
+        "default": "mdi:power-plug"
+      },
+      "output_load": {
+        "default": "mdi:gauge"
+      },
+      "battery_capacity": {
+        "default": "mdi:battery-high"
+      },
+      "battery_status": {
+        "default": "mdi:battery-check"
+      },
+      "battery_install_date": {
+        "default": "mdi:calendar-check"
+      },
+      "ups_model": {
+        "default": "mdi:information-outline"
+      },
+      "firmware": {
+        "default": "mdi:chip"
+      },
+      "serial": {
+        "default": "mdi:barcode"
+      },
+      "manufacture_date": {
+        "default": "mdi:calendar"
+      },
+      "last_test_status": {
+        "default": "mdi:clipboard-check"
+      },
+      "sensitivity": {
+        "default": "mdi:tune"
+      },
+      "audible_alarm": {
+        "default": "mdi:bell-ring"
+      },
+      "output_load_threshold": {
+        "default": "mdi:gauge-full"
+      },
+      "low_runtime_threshold": {
+        "default": "mdi:timer-alert"
+      },
+      "time_on_battery_threshold": {
+        "default": "mdi:timer-sand"
+      },
+      "os_shutdown_countdown": {
+        "default": "mdi:timer-outline"
+      }
+    }
+  }
+}

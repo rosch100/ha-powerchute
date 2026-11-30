@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta http-equiv="Expires" content="-1">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<link type="text/css" rel="stylesheet" href="/styles/jquery.cluetip.min.css?1.6.1.301">
+<link type="text/css" rel="stylesheet" href="/styles/cupertino/jquery-ui-1.8.14.custom.min.css">
+<link type="text/css" rel="stylesheet" href="/styles/pcbe-jquery-ui-overrides.min.css?1.6.1.301">
+<link type="text/css" rel="stylesheet" href="/styles/common.min.css?1.6.1.301">
+<link type="text/css" rel="stylesheet" href="/styles/shutdownsettings.min.css?1.6.1.301">
+<script type="text/javascript" src="/js/jquery-1.5.2.min.js"></script>
+<script type="text/javascript" src="/js/jquery.cluetip.js?1.6.1.301"></script>
+<script type="text/javascript" src="/js/jquery.validate.min.js?1.6.1.301"></script>
+<script type="text/javascript" src="/js/jquery-ui-1.8.14.custom.min.js"></script>
+<script type="text/javascript" src="/js/common.js?1.6.1.301"></script>
+<script type="text/javascript" src="/js/shutdownsettings.js?1.6.1.301"></script>
+<script type="text/javascript" src="/js/messages_de.js?1.6.1.301"></script>
+<title>Einstellungen für die Abschaltung</title>
+</head>
+<body>
+  <noscript>
+  <div id="errorjavascript">
+    <div id="errorjavascriptimg">
+      <a href="/status">
+        <img width="133" height="55" border="0" title="Startseite" alt="Startseite" src="/images/apc.png?1.6.1.301">
+      </a>
+    </div>
+    <div id="errorjavascriptwarnimg">
+      <img width="18" height="18" border="0" title="Warnung" alt="Warnung" src="/images/warning16.gif?1.6.1.301">
+    </div>
+    <div id="errorjavascripttext">
+      JavaScript scheint in diesem Browser deaktiviert zu sein. Bitte beachten Sie, dass JavaScript für die Anzeige der Benutzeroberfläche benötigt wird.</div>
+  </div>
+  </noscript>
+  <header id="bannercontainer">
+    
+  <div id="bannerlogo">
+    <a href="/status" aria-label="Startseite">
+    <img width="178" height="74" border="0"
+        title="Startseite"
+        alt="Startseite"
+        src="/images/apc.png?1.6.1.301" />
+
+    </a>
+    </div>
+
+    <div id="bannertitle">
+        <h2>UPS-HOST</h2>
+        <input type="text" id="PCBEDesc" title="PowerChute-Serverbeschreibung" maxlength="127"
+          aria-label="PowerChute-Serverbeschreibung"
+          value="" />
+      </div>
+      <div id="bannerlinks">
+        <div>
+          <span title="Hier klicken, um den Alarm zu deaktivieren" id="audibleAlarmContainer">
+          <img width="18" height="18" border="0" title="Akustischer Alarm aktiviert" alt="Akustischer Alarm aktiviert" src="/images/speakerGreen.png?1.6.1.301" id="audibleAlarmImage">
+          </span>
+          <a title="Schnellstatus" href="/quickstatus?openInDialog=true" target="_blank" class="openInDialog ajaxrefresh" id="currentStatusContainer">
+            <img width="18" height="18" border="0" title="Unbekannt, Überlastet" alt="Unbekannt, Überlastet" src="/images/warning.png?1.6.1.301" id="currentStatusImage">
+          </a>
+          &nbsp;<a title="Schnellstatus" href="/quickstatus" target="_blank" class="openInDialog ajaxrefresh" id="quickStatusLink">Schnellstatus</a>
+        </div>
+        <div>
+          <a href="https://www.se.com" title="www.se.com" id="apcHomePageLink" target="_blank">www.se.com</a> | 
+          <a href="/logoff" title="Abmelden" id="logOffLink">Abmelden</a> | <a href="/helpabout?openInDialog=true" title="Info" target="_blank" class="openInDialog" id="aboutLink">Info</a> |
+          <a href="/contexthelp?index.html#context/PCSS/Shutdown_ShutSettings" title="Hilfe" target="_blank" id="helpLink">Hilfe</a>
+        </div>
+
+        <div id="selectLanguage">       	
+            <form action="setLocale" title="Ändern der Anzeigesprache der Benutzeroberfläche" method="POST" name="localeForm" id="localeForm" >
+                <div id="languagepickerdropdown">
+                    <img width="30" height="28" alt="Ändern der Anzeigesprache der Benutzeroberfläche" title="Ändern der Anzeigesprache der Benutzeroberfläche" src="../images/earth_arrow30.png?1.6.1.301">
+                    <ul id="localeList" class="languagepicker roundborders">
+                        <li lang="en">English</li>
+                        <li lang="zh_CN">中文</li>
+                           <li lang="de">Deutsch</li>
+                           <li lang="es">Español</li>
+                           <li lang="fr">Français</li>
+                           <li lang="it">Italiano</li>
+                           <li lang="pt_BR">Português</li>
+                        </ul>
+                </div>
+                <input type="hidden" name="newLocale" id="newLocale" value="">
+                <input type="hidden" name="targetURL" value="/shutdownsettings">
+            </form>
+        </div>
+      </div>
+      <div id="sessionTimeoutDialog" title="Zeitüberschreitung der Sitzung">
+        <div class="dialogMessage">Ihre Anmeldesitzung ist aufgrund von Inaktivität abgelaufen.</div>
+        <div class="dialogLink"><a href="/">Zurück zur Anmeldeseite</a></div>
+      </div>
+
+      <div id="alertMessageDialog" class="dialog"></div>
+      <div id="bannerMeta"
+        data-form-token="TOKEN"
+        data-form-token-id="/shutdownsettings_formtoken">
+      </div>
+      <div id="smartConnectMeta"
+        data-required=""
+        data-login-url="">
+      </div>
+      <div id="smartConnectDialogContent" class="hidden">
+        <div>
+          <div id="alertMessageIconDiv"><img src="/images/warning.png?1.6.1.301" width="18" height="16" alt="Warning"/></div>
+          <div id="alertMessageDialogDiv">
+            <div><strong id="smartConnectAccountRequiredLead"></strong></div>
+            <div id="smartConnectAccountSecurityInfo" class="smartConnectInfoBox">
+              <img src="/images/info.png?1.6.1.301" alt="Info" width="16" height="16" class="smartConnectInfoIcon"/>
+              <div id="smartConnectAccountSecurityInfoText" class="smartConnectInfoText"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sessiontimeout" class="hidden">900</div>
+      <div id="toggleAlarmURL" class="hidden">/toggleAudibleAlarm</div>
+      <div id="ajaxUpdateURL" class="hidden">/ajaxbanner</div>
+      <div id="ajaxCheckForUpdateURL" class="hidden">/ajaxcheckforupdate</div>
+      <div id="ajaxSessionInvalidateURL" class="hidden">/ajaxinvalidate</div>
+
+      <div class="hidden">
+        <span id="resButtonOK">OK</span>
+        <span id="resButtonCancel">Abbrechen</span>
+        <span id="resButtonDelete">Löschen</span>
+        <span id="resClose">Schließen</span>
+        <span id="resErrorLoadingMsg">Beim Abrufen von Informationen für dieses Dialogfeld ist ein Problem aufgetreten.  Schließen Sie diesen Dialog und versuchen Sie es erneut.</span>
+        <span id="resUpdateCheckTitle">Auf Updates prüfen</span>
+        <span id="resUpdateCheckFailed">Prüfung auf Updates fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</span>
+        <span id="resSmartConnectAccountRequiredTitle">Account Required</span>
+        <span id="resSmartConnectAccountRequiredLead">Set up a PowerChute user account to enable SmartConnect access.</span>
+        <span id="resSmartConnectAccountRequiredSecurityInfo">A user account helps to secure your data and prevent unauthorized access.</span>
+        <span id="resSmartConnectEnableLoginButton">Create Account</span>
+        <span id="resSmartConnectDismissButton">Abbrechen</span>
+      </div>
+      <script src="/js/banner.js?1.6.1.301" nonce="B1M3Gcp/FvXrK69RDmgPzQ=="></script>
+    <div id="pageId" class="hidden">/shutdownsettings</div>
+  </header>
+<nav id="menucontainer">
+  <ul id="menu">
+    <li class="menuheadercontainer" id="menuheadercontainer_ups"><span class="menuheader" id="ups">Back-UPS XS 700U</span> <ul class="submenu" id="upsmenu">
+          <li class="submenuheader">Back-UPS XS 700U</li>
+          <li><a href="/status" class="submenuitem" id="UPS.Status">USV-Status</a></li>
+              <li><a href="/batterymanagement" class="submenuitem" id="UPS.BatteryManagement">Batteriemanagement</a></li>
+              <li><a href="/diagnostics" class="submenuitem" id="UPS.Diagnostics">Diagnose</a></li>
+              <li><a href="/upspowersettings" class="submenuitem" id="UPS.UPSSettings">USV-Einstellungen</a></li>
+              <li><a href="/smartconnectsetupwizard" class="submenuitem" id="SmartConnect">SmartConnect</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_powerchute"><span class="menuheader" id="powerchute">PowerChute</span> <ul class="submenu" id="powerchutemenu">
+          <li class="submenuheader">PowerChute</li>
+          <li><a href="/eventactionscfg" class="submenuitem" id="PowerChute.Events">Ereigniskonfiguration</a></li>
+              <li><a href="/emailsettings" class="submenuitem" id="PowerChute.EmailSettings">E-Mail-Einstellungen</a></li>
+              <li><a href="/preferences" class="submenuitem" id="PowerChute.Preferences">Voreinstellungen</a></li>
+              <li><a href="about:blank" class="submenuitem" id="PowerChute.UpdateCheck">Auf Updates prüfen</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_shutdown"><span class="menuheader" id="shutdown">Abschaltung</span> <ul class="submenu" id="shutdownmenu">
+          <li class="submenuheader">Abschaltung</li>
+          <li><a href="/config" class="submenuitem" id="Shutdown.SetUpWizard">Ersteinrichtung</a></li>
+              <li><a href="/shutdownsettings" class="submenuitem" id="Shutdown.ShutdownSettings">Einstellungen für die Abschaltung</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer" id="menuheadercontainer_energy"><span class="menuheader" id="energy">Energiemanagement</span> <ul class="submenu" id="energymenu">
+          <li class="submenuheader">Energiemanagement</li>
+          <li><a href="/energyreporting" class="submenuitem" id="Energy.Reporting">Energieberichterstattung</a></li>
+              <li><a href="/energysettings" class="submenuitem" id="Energy.Settings">Energieeinstellungen</a></li>
+              </ul>  
+      </li>
+    <li class="menuheadercontainer lastmenuheadercontainer" id="menuheadercontainer_logging"><span class="menuheader" id="logging">Protokollierung</span> <ul class="submenu" id="loggingmenu">
+          <li class="submenuheader">Protokollierung</li>
+          <li><a href="/eventlog" class="submenuitem" id="Log.ViewEventLog">Ereignisprotokoll</a></li>
+              <li><a href="/datalog" class="submenuitem" id="Log.ViewDataLog">Datenprotokoll</a></li>
+              <li><a href="/logsettings" class="submenuitem" id="LogSettings">Protokolleinstellungen</a></li>
+              </ul>  
+      </li>
+    </ul>                                        
+</nav>
+<main id="contentcontainer">
+    <h1 id="pageHeader">Einstellungen für die Abschaltung</h1>
+
+    <div id="errorcontainer" class="ui-corner-all">Im untenstehenden Formular sind Fehler vorhanden. Korrigieren Sie alle rot markierten Fehler, bevor Sie auf die Schaltfläche „Übernehmen“ klicken.</div>
+
+    <form id="formpageform" action="/shutdownsettings" name="configureform" method="post">
+      <div id="mainbox">
+        <h2 class="expandable" id="powerFailConfigurationSubHeader">Stromausfallkonfiguration</h2>
+        <div id="conditions" class="label-value-group ui-corner-all">
+
+          <div class="label-value-pair">
+            <label class="labelauto">Im Falle eines Stromausfalls zu folgendem Zeitpunkt mit der Abschaltung beginnen:</label>
+          </div>
+
+          <div class="label-value-pair">
+            <input type="radio" name="value_shutdownSettingsRadioButtonGroup" id="new_value_Immediately"
+              title="Abschalten, wenn ein „Im Batteriebetrieb“-Ereignis eintritt" class="radio inputcheck"
+              value="immediately" />
+            <label for="new_value_Immediately" title="Abschalten, wenn ein „Im Batteriebetrieb“-Ereignis eintritt">Sofort</label>
+          </div>
+
+          <div class="label-value-pair">
+              <input type="radio" name="value_shutdownSettingsRadioButtonGroup" id="new_value_TimeOnBatteryThreshold"
+                title="Abschalten, wenn ein „Schwellenwert für Dauer im Batteriebetrieb“-Ereignis eintritt" class="radio inputcheck"
+                value="timed" />
+              <label for="new_value_TimeOnBatteryThreshold" title="Abschalten, wenn ein „Schwellenwert für Dauer im Batteriebetrieb“-Ereignis eintritt">Nachdem die USV für folgende Dauer batteriebetrieben wurde:</label>
+              <div class="valueEntry">
+                <input type="text" value="300" name="value_TimeOnBatteryThreshold"
+                  class="textinput ui-corner-all configsecs required posint editable"
+                  min="0.0" max="3600.0"
+                  id="value_TimeOnBatteryThreshold" maxlength="4" />
+                <div class="unit">Sekunden</div>
+              </div>
+            </div>
+          <div class="label-value-pair">
+              <input type="radio" name="value_shutdownSettingsRadioButtonGroup" id="new_value_LowRuntimeThreshold"
+                title="Abschalten, wenn ein „Niedriger Batteriestand“-Ereignis eintritt" class="radio inputcheck"
+                value="run_limit" />
+              <label for="new_value_LowRuntimeThreshold" title="Abschalten, wenn ein „Niedriger Batteriestand“-Ereignis eintritt">Wenn Laufzeitgrenzwert erreicht wird</label>
+              <div class="valueEntry">
+
+                <input type="text" value="180"
+                      name="value_LowRuntimeThreshold"
+                      class="textinput ui-corner-all configsecs required posint editable"
+                      min="120.0"
+                      max="480.0" id="value_LowRuntimeThreshold" maxlength="4" />
+                    <div class="unit">Sekunden</div>
+                  </div>
+            </div>
+          <div class="label-value-pair">
+            <input type="radio" name="value_shutdownSettingsRadioButtonGroup" id="new_value_NoShutdown"
+              title="Nicht abschalten, wenn ein „Im Batteriebetrieb“-Ereignis eintritt" class="radio inputcheck" value="never" />
+            <label for="new_value_NoShutdown" title="Nicht abschalten, wenn ein „Im Batteriebetrieb“-Ereignis eintritt">Bei Stromausfall nicht abschalten.</label>
+          </div>
+        </div>
+        <h2 class="expandable" id="shutdownDelaysSubHeader">Herunterfahren des Betriebssystems und Abschalten von Anwendungen</h2>
+        <div class="label-value-group ui-corner-all">
+
+          <div id="shutdowntype_selectbox" class="label-value-pair">
+              <label for="shutdowntype_select">Typ der Abschaltung des Betriebssystems</label>
+              <div class="valueEntry">
+                <select id="shutdowntype_select" name="shutdowntype_select" size="1" class="dropdown ui-corner-all editable">
+                  <option value="0"
+                    selected="selected">
+                    Abschaltung</option>
+                  <option value="1"
+                    disabled="disabled" title="Ruhezustand ist auf Ihrem System nicht aktiviert">
+                    Ruhezustand</option>
+                </select>
+              </div>
+            </div>
+          <div id="shutdownUPSBox" class="label-value-pair">
+              <label for="enableShutdownUPSCheckBox">USV nach Herunterfahren des Betriebssystems herunterfahren</label>
+              <div class="valueEntry">
+                <input type="checkbox"
+                      id="enableShutdownUPSCheckBox"
+                      name="enableShutdownUPSCheckBox"
+                      checked="checked"
+                      class="checkbox ui-corner-all jquerycheckbox editable"
+                      value=""/>
+              </div>
+            </div>
+          <div id="turnOffDelayBox" class="label-value-pair">
+              <label for="turnoffdelay">Zeit für das Herunterfahren des Betriebssystems</label>
+              <div class="valueEntry">
+                <select id="turnoffdelay" name="turnOffCountdownSetting" size="1"
+                     
+                    class="dropdown ui-corner-all configsecs editable">
+                      <option value="60"
+                        >
+                          60</option>
+                      <option value="120"
+                        selected="selected">
+                          120</option>
+                      <option value="180"
+                        >
+                          180</option>
+                      <option value="240"
+                        >
+                          240</option>
+                      </select>
+                  <div class="unit">Sekunden</div>
+              </div>
+            </div>
+          <div class="label-value-pair">
+            <label class="labelauto">Bei Bedarf kann eine Befehlsdatei verwendet werden, um Anwendungen vor dem Herunterfahren des Betriebssystems abzuschalten.</label>
+          </div>
+          <div id="cmdfile_selectbox" class="label-value-pair">
+            <label for="cmdfile_select">Befehlsdatei wählen</label>
+            <div class="valueEntry" title="|C:\Program Files\APC\PowerChute Serial Shutdown\agent\cmdfiles">
+              <select id="cmdfile_select" name="cmdfile_select" size="1" class="dropdown ui-corner-all editable">
+                <option selected="selected" value="NONE">Keine Auswahl</option>
+                    <option value="default.cmd">default.cmd</option>
+                    </select>
+            </div>
+            <input type="button" id="button_test" class="button" value="Test" name="button_test" />
+          </div>
+          <div id="shutdowndelaybox" class="label-value-pair">
+            <label for="shutdowndelay">Für die Ausführung der Befehlsdatei erforderliche Zeit</label>
+            <div class="valueEntry">
+              <input type="text" value="0" name="osShutdownDelay"
+                class="textinput ui-corner-all shutdown configsecs required posint editable"
+                min="0" max="3600" id="shutdowndelay"
+                maxlength="5" />
+              <div class="unit">Sekunden</div>
+            </div>
+          </div>
+
+        </div>
+
+        <h2 class="expandable" id="shutdownSummarySubHeader">Zusammenfassung der Abschaltung</h2>
+          <div id="shutdownsummary">
+            <div class="label-value-group">
+              <div class="shutdownhead">
+                Wenn ein Stromausfall auftritt:</div>
+              <div id="Immediately_text" class="shutdowntext">
+                Der Abschaltvorgang wird sofort gestartet.</div>
+              <div id="TimeOnBatteryThreshold_text" class="shutdowntext">
+                Der Abschaltvorgang wird gestartet, nachdem die USV <span id='summary_time_on_battery'></span> Sekunden über die Batterie betrieben wurde.</div>
+              <div id="LowRuntimeThreshold_text" class="shutdowntext">
+                Der Abschaltvorgang wird gestartet, wenn die verbleibende Laufzeit kürzer als <span id='summary_runtime_limit'></span> Sekunden ist.</div>
+              <div id="NoShutdown_text" class="shutdowntext">
+                Der Abschaltvorgang wird erst gestartet, wenn die verbleibende USV-Laufzeit unter die kombinierte konfigurierte Zeit für das Abschalten von Anwendung und das Herunterfahren des Betriebssystems fällt.</div>
+              <div id="summarypowerfails" class="summarybox ui-corner-all">
+                <table class="summarytable">
+                  <thead>
+                    <tr>
+                      <th>Nach:</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr id="cmd_file_row">
+                      <td id="cmd_file_start" class="timecolumn"></td>
+                      <td class="timelabelcolumn">Sekunden</td>
+                      <td class="summarycolumn">Ausführung der Befehlsdatei wird gestartet</td>
+                    </tr>
+                    <tr>
+                      <td id="os_sd_start" class="timecolumn"></td>
+                      <td class="timelabelcolumn">Sekunden</td>
+                      <td class="summarycolumn">Herunterfahren des Betriebssystems wird gestartet</td>
+                    </tr>
+                    <tr id="og_turn_off_row">
+                        <td id="og_turn_off" class="timecolumn"></td>
+                        <td class="timelabelcolumn">Sekunden</td>
+                        <td class="summarycolumn">Stromanschlussgruppe Haupt-Stromanschlussgruppe, die den PowerChute-Agent mit Strom versorgt, wird ausgeschaltet</td>
+                      </tr>
+                    </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <div class="label-value-group">
+                <div id="insufficientruntimetext" class="ui-corner-all">
+                    <b>Hinweis:</b> Unabhängig von der Auswahl der Stromausfallkonfiguration gilt: Wenn sich die USV im Batteriebetrieb befindet und die verbleibende USV-Laufzeit unter die kombinierte konfigurierte Zeit für das Abschalten von Anwendungen und das Herunterfahren von Betriebssystemen (<span id='total_shutdown_time'></span> Sekunden) fällt, wird eine sofortige Abschaltung ausgelöst, um genügend Zeit für ein ordnungsgemäßes Herunterfahren zu gewährleisten.</div>
+  
+                </div>
+            </div>
+          <input type="hidden" id="shutdown_setting_id" name="shutdown_setting_name" value="run_limit"
+             class="disabled shutdown_setting_class" />
+        <input type="hidden" id="os_delay_setting_id" name="os_delay_setting_name" value="0"
+             class="disabled os_delay_setting_class" />
+        <input type="hidden" id="pcbe_stay_off_delay_setting_id" name="pcbe_stay_off_delay_setting_name" value="4"
+             class="disabled pcbe_stay_off_delay_setting_class" />
+        <input type="hidden" id="pcbe_turn_on_delay_setting_id" name="pcbe_turn_on_delay_setting_name" value="0"
+             class="disabled pcbe_turn_on_delay_setting_class" />
+        <input type="hidden" id="max_sog_toff_delay_setting_id" name="max_sog_toff_delay_setting_name" value="0"
+             class="disabled max_sog_toff_delay_setting_class" />
+        <input type="hidden" id="mog_turn_on_delay_setting_id" name="mog_turn_on_delay_setting_name" value="0"
+             class="disabled mog_turn_on_delay_setting_class" />
+        <div id="button-bar">
+      <input type="submit"
+          value="Übernehmen"
+          
+          class="button"
+          id="apply"
+          name="apply"/>
+      </div>
+  </div>
+      <input type="hidden" name="formtoken" id="formtoken" value="TOKEN" /> <input type="hidden"
+        name="formtokenid" id="formtokenid" value="TOKEN" />
+    </form>
+
+    <div id="submitdialog" title="Bitte warten">
+      <p>Bitte warten, während Ihre Änderungen gespeichert werden.</p>
+      <p class="waitimg">
+        <img src="/styles/images/wait.gif?1.6.1.301" />
+      </p>
+    </div>
+  </main>
+  <div class="hidden">
+    <span id="lowBatteryCmdDuration">0</span>
+    <span id="timeOnBatteryCmdDuration">0</span>
+    <span id="powerFailureCmdDuration">0</span>
+    <span id="maxCmdDuration">0</span>
+    <span id="SimpleSignalingMsgURL"></span>
+    <span id="ajaxCmdFileTestURL">/ajaxsdcmdfiletest</span>
+  </div>
+
+  <div id="res">
+    <span id="resSeondsLabelShort"></span>
+    <span id="resNotANumberError">Keine gültige Zahl.</span>
+    <span id="resNavigateAwayMsg">Zum Speichern Ihrer Änderungen müssen Sie auf dieser Seite auf die Schaltfläche „Übernehmen“ klicken.</span>
+    <span id="resYes">Ja</span>
+    <span id="resNo">Nein</span>
+    <span id="resCmdFileTestConfirmTitle">Bestätigung für Testen der Befehlsdatei</span>
+    <span id="resCmdFileTestConfirmMessage">Sind Sie sicher, dass Sie die ausgewählte Befehlsdatei jetzt ausführen möchten?</span>
+    <span id="resCmdFileTestTitle">Befehlsdatei testen</span>
+    <span id="resCmdFileTestSuccess">Die Befehlsdatei wurde ausgeführt.</span>
+    <span id="resCmdFileTestFail">Die Befehlsdatei wurde nicht ausgeführt.</span>
+    <span id="resValueNotFound">Wert nicht gefunden.</span>
+    </div>
+</body>
+</html>

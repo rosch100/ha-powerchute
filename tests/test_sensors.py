@@ -1,0 +1,76 @@
+"""Sensor descriptions and value mapping for PowerChute."""
+
+import json
+from pathlib import Path
+from unittest.mock import MagicMock
+
+import pytest
+from custom_components.powerchute.const import DOMAIN
+from custom_components.powerchute.sensor import (
+    SENSORS,
+    SETTINGS_SENSORS,
+    PowerChuteSensor,
+)
+from homeassistant.const import EntityCategory
+from homeassistant.helpers.device_registry import DeviceInfo
+
+COMPONENT = Path(__file__).parent.parent / "custom_components" / "powerchute"
+DEVICE = DeviceInfo(identifiers={(DOMAIN, "pc.example")}, name="PowerChute")
+ALL_SENSORS = (*SENSORS, *SETTINGS_SENSORS)
+
+
+def _sensor(key: str, data: dict[str, str]) -> PowerChuteSensor:
+    description = next(d for d in ALL_SENSORS if d.key == key)
+    coordinator = MagicMock()
+    coordinator.data = data
+    return PowerChuteSensor(coordinator, description, "pc.example", DEVICE)
+
+
+def test_numeric_value_is_parsed_from_german_format() -> None:
+    assert _sensor("InputVoltage", {"InputVoltage": "228,0"}).native_value == 228.0
+
+
+def test_text_value_is_returned_unchanged() -> None:
+    sensor = _sensor("DeviceStatus", {"DeviceStatus": "Unbekannt, Überlastet"})
+
+    assert sensor.native_value == "Unbekannt, Überlastet"
+
+
+def test_empty_text_value_is_kept_as_read() -> None:
+    assert _sensor("battery_status", {"battery_status": ""}).native_value == ""
+
+
+def test_missing_value_is_none() -> None:
+    assert _sensor("InputVoltage", {}).native_value is None
+
+
+def test_diagnostic_sensors_are_disabled_by_default() -> None:
+    diagnostic = [
+        d for d in SETTINGS_SENSORS if d.entity_category is EntityCategory.DIAGNOSTIC
+    ]
+    assert diagnostic
+    for description in diagnostic:
+        sensor = _sensor(description.key, {})
+        assert sensor._attr_entity_registry_enabled_default is False
+
+
+def test_sensor_keys_are_unique() -> None:
+    keys = [d.key for d in ALL_SENSORS]
+
+    assert len(keys) == len(set(keys))
+
+
+@pytest.mark.parametrize("language", ["strings.json", "translations/en.json"])
+def test_every_sensor_has_a_name_in_english(language: str) -> None:
+    names = json.loads((COMPONENT / language).read_text(encoding="utf-8"))["entity"][
+        "sensor"
+    ]
+    for description in ALL_SENSORS:
+        assert names[description.translation_key]["name"]
+
+
+def test_every_sensor_has_a_german_name() -> None:
+    names = json.loads((COMPONENT / "translations/de.json").read_text("utf-8"))
+    names = names["entity"]["sensor"]
+    for description in ALL_SENSORS:
+        assert names[description.translation_key]["name"]

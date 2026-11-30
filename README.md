@@ -1,0 +1,145 @@
+# PowerChute for Home Assistant
+
+Read-only sensors for UPS devices managed by **PowerChute Serial Shutdown** (APC / Schneider Electric).
+The integration logs in to the local PowerChute web UI the same way the browser does and reads its
+pages.
+
+> German version: [README.de.md](README.de.md)
+
+## Use cases
+
+- See the battery charge and runtime of the UPS in Home Assistant.
+- Get a notification when the UPS switches to battery power or the battery runs low.
+- Keep track of the battery installation date and the result of the last self-test.
+- Download diagnostics for a support request, with passwords and the serial number removed.
+
+## Sensors
+
+The UPS state and the battery values are enabled by default. The device information and the
+settings are diagnostic sensors and are disabled by default. Enable them under the device's
+entity settings if you need them.
+
+| Sensor | Unit | Default |
+|---|---|---|
+| UPS state (text) | | enabled |
+| Input voltage | V | enabled |
+| Output load | % | enabled |
+| Battery capacity | % | enabled |
+| Battery voltage | V | enabled |
+| Battery runtime | min | enabled |
+| Battery status | | enabled |
+| UPS model | | disabled |
+| Firmware | | disabled |
+| Serial number | | disabled |
+| Manufacture date | | disabled |
+| Battery installation date | | disabled |
+| Last self-test status | | disabled |
+| Input sensitivity | | disabled |
+| Audible alarm | | disabled |
+| High transfer voltage | V | disabled |
+| Low transfer voltage | V | disabled |
+| Output load threshold | % | disabled |
+| Low runtime threshold | s | disabled |
+| Time on battery threshold | s | disabled |
+| OS shutdown time | s | disabled |
+
+Not included: changing UPS settings or shutdown control. The integration only reads values.
+
+## Data update
+
+The integration reads the PowerChute pages every 60 seconds. Its own login session stays active
+because of these requests. If PowerChute ends the session, the integration logs in again
+automatically. If PowerChute cannot be reached, the sensors show as unavailable until the next
+successful update.
+
+## Setup
+
+1. Open **Settings → Devices & services → Add integration** and choose **PowerChute**.
+2. Enter the host (for example `192.168.1.10`), the port (`6547`), and a PowerChute user account.
+3. Leave **Verify the HTTPS certificate** enabled only if PowerChute has a trusted certificate.
+   PowerChute uses a self-signed certificate by default, so the option usually has to be disabled.
+
+If the login fails later (for example after a password change), Home Assistant asks for the new password.
+To change the address, the port, the account, or the certificate setting later, open the entry and
+choose **Reconfigure**. You do not need to remove and add the integration again.
+
+## Automation example
+
+Notify when the battery charge falls below 50 %:
+
+```yaml
+automation:
+  - alias: "UPS battery low"
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.powerchute_battery_capacity
+        below: 50
+    actions:
+      - action: notify.mobile_app_phone
+        data:
+          message: "UPS battery below 50 %"
+```
+
+Replace `notify.mobile_app_phone` with your own notification service.
+
+## Supported devices
+
+- UPS devices managed by PowerChute Serial Shutdown 1.6.x.
+- Tested: APC Back-UPS XS 700U. Other models are not tested.
+
+## Requirements
+
+- Home Assistant 2026.1.0 or newer
+- PowerChute Serial Shutdown reachable from Home Assistant (default port `6547`)
+- A PowerChute user account
+
+## Installation
+
+1. Add this repository as a custom repository in HACS (category: Integration).
+2. Install **PowerChute** and restart Home Assistant.
+3. Add the integration via the UI as described above.
+
+## Diagnostics
+
+Download the diagnostics from the integration page. The file contains the settings of the entry and
+the last values read from PowerChute. The host, the user name, the password, and the serial number
+are removed from the file before it is shown.
+
+## Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| Cannot connect | The host and port are correct, PowerChute is running, and the firewall allows port 6547. |
+| Login failed | The user name and password are correct. Log in to the PowerChute web UI with the same account. |
+| Certificate error | Disable **Verify the HTTPS certificate** in Reconfigure, unless PowerChute has a trusted certificate. |
+| Sensors unavailable | Home Assistant logs a message when the connection is lost. Check that PowerChute is reachable. |
+| A value is missing | The UPS does not report that value to PowerChute. |
+| Values stop after a PowerChute update | The web UI page layout may have changed. Open an issue with the diagnostics file. |
+
+## Removal
+
+1. Open **Settings → Devices & services → PowerChute**, choose the entry, and select **Delete**.
+2. Optional: uninstall the integration in HACS and restart Home Assistant.
+
+Deleting the entry removes its device and its sensors. The stored password is removed with it.
+
+## Security notes
+
+- The integration stores the password in the Home Assistant config entry. Passwords are never logged.
+- Use a dedicated PowerChute account with a strong password.
+- Disabling certificate verification removes protection against man-in-the-middle attacks. Only do this
+  inside your own network.
+
+## Limitations
+
+- Sensors only; no control commands.
+- The status texts (for example "Unbekannt, Überlastet") follow the language of the PowerChute web UI.
+- The integration reads the HTML pages of the web UI. A PowerChute update may change the page layout.
+- Device information is matched by the German and English labels of the web UI. Other languages are not
+  matched.
+- Not readable via PowerChute (Back-UPS XS 700U): battery thresholds (10 %/50 %), battery type, battery nominal voltage, mains nominal voltage, nominal power, alarm text, timers, and USB IDs. PowerChute only shows values the UPS reports. SNMP is not available for Back-UPS. These values are only reachable via USB HID.
+- No automatic discovery: add the integration by its host address.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).

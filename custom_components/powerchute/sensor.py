@@ -74,6 +74,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="RuntimeRemaining",
@@ -83,6 +84,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         # The status page shows minutes; the sensor reports seconds like PowerMaster+.
         scale=60,
+        entity_registry_enabled_default=False,
     ),
 )
 
@@ -229,7 +231,10 @@ class PowerChuteSensor(CoordinatorEntity[PowerChuteCoordinator], SensorEntity):
         self._attr_has_entity_name = True
         self._attr_unique_id = f"powerchute_{host}_{description.key}"
         # Diagnostic values are disabled by default, as in the PowerMaster+ integration.
-        self._attr_entity_registry_enabled_default = description.entity_category is None
+        self._attr_entity_registry_enabled_default = (
+            description.entity_registry_enabled_default
+            and description.entity_category is None
+        )
         self._attr_device_info = device_info
 
     @property

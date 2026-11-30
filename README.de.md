@@ -16,7 +16,8 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 
 Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt.
 
-Die Sensoren für USV-Status und Batterie sind standardmäßig aktiv. Die Gerätedaten und Einstellungen sind
+Die Sensoren für USV-Status, Batterie-Ladung und Batteriestatus sind standardmäßig aktiv. Batteriespannung und
+Batterielaufzeit sind wie bei der NUT-Integration standardmäßig deaktiviert. Die Gerätedaten und Einstellungen sind
 Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
 
 | Sensor | Einheit | Standard |
@@ -25,8 +26,8 @@ Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in de
 | Eingangsspannung | V | aktiv |
 | Last | % | aktiv |
 | Batterie-Ladung | % | aktiv |
-| Batteriespannung | V | aktiv |
-| Batterielaufzeit | s | aktiv |
+| Batteriespannung | V | deaktiviert |
+| Batterielaufzeit | s | deaktiviert |
 | Batteriestatus | | aktiv |
 | USV-Modell | | deaktiviert |
 | Firmware | | deaktiviert |

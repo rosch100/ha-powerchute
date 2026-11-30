@@ -54,6 +54,19 @@ def test_diagnostic_sensors_are_disabled_by_default() -> None:
         assert sensor._attr_entity_registry_enabled_default is False
 
 
+def test_battery_runtime_is_reported_in_seconds() -> None:
+    sensor = _sensor("RuntimeRemaining", {"RuntimeRemaining": "2"})
+
+    assert sensor.native_value == 120.0
+    assert sensor.entity_description.native_unit_of_measurement == "s"
+
+
+def test_battery_voltage_and_runtime_are_disabled_by_default_like_nut() -> None:
+    for key in ("VoltageDC", "RuntimeRemaining"):
+        assert _sensor(key, {})._attr_entity_registry_enabled_default is False, key
+    assert _sensor("BatteryCharge", {})._attr_entity_registry_enabled_default is True
+
+
 def test_sensor_keys_are_unique() -> None:
     keys = [d.key for d in ALL_SENSORS]
 

@@ -146,7 +146,7 @@ rules:
     comment: Voltage, battery, and duration sensors use device classes. Text and percentage values have no matching device class.
   entity-disabled-by-default:
     status: done
-    comment: Diagnostic sensors are disabled by default.
+    comment: Diagnostic sensors and battery voltage and runtime are disabled by default, as in the NUT integration.
   entity-translations:
     status: done
     comment: Sensor names come from strings.json and translations.

@@ -64,7 +64,8 @@ async def test_setup_creates_sensors(hass: HomeAssistant, fake_status: None) -> 
 
     assert hass.states.get(entity_id("InputVoltage")).state == "228.0"
     assert hass.states.get(entity_id("RealPowerPct")).state == "1.0"
-    assert hass.states.get(entity_id("BatteryCharge")).state == "0.0"
+    # The sample has no battery (0,0 % at 3,5 VDC): battery values are unavailable.
+    assert hass.states.get(entity_id("BatteryCharge")).state == "unavailable"
     # Battery runtime is disabled by default (as in the NUT integration): no state.
     runtime_id = entity_id("RuntimeRemaining")
     assert registry.async_get(runtime_id).disabled_by is not None

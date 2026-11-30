@@ -1,6 +1,6 @@
 # PowerChute für Home Assistant
 
-Nur-Lese-Sensoren für USV-Geräte, die über **PowerChute Serial Shutdown** (APC / Schneider Electric) verwaltet werden.
+Sensoren für USV-Geräte, die über **PowerChute Serial Shutdown** (APC / Schneider Electric) verwaltet werden, sowie eine optionale automatische Konfiguration der Abschaltung.
 Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfläche an und liest deren Seiten aus.
 
 > English version: [README.md](README.md)
@@ -16,7 +16,7 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 
 Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt.
 
-Die Sensoren für USV-Status, Batterie-Ladung und Batteriestatus sind standardmäßig aktiv. Batteriespannung und
+Die Sensoren für USV-Status, Eingangsspannung, Last, Batterie-Ladung, Batteriestatus und empfohlene Laufzeitgrenze sind standardmäßig aktiv. Batteriespannung und
 Batterielaufzeit sind wie bei der NUT-Integration standardmäßig deaktiviert. Die Gerätedaten und Einstellungen sind
 Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
 
@@ -43,8 +43,18 @@ Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in de
 | Niedrige Batterielaufzeit | s | deaktiviert |
 | Schwelle Batteriebetrieb | s | deaktiviert |
 | Zeit bis Systemabschaltung | s | deaktiviert |
+| Empfohlene Laufzeitgrenze | s | aktiviert |
 
-Nicht enthalten: Änderung von USV-Einstellungen oder Steuerung der Abschaltung. Die Integration liest nur Werte aus.
+Die Integration schreibt nur die Herunterfahr-Einstellungen, und nur, wenn du den Dienst `apply_recommended_shutdown_settings` aufrufst oder den Button für den Befehlsdatei-Test drückst. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
+
+## Automatische Herunterfahr-Einstellungen
+
+Die Integration berechnet die Laufzeitgrenze aus der Anwendungsverzögerung, die PowerChute meldet, der angenommenen Dauer des Herunterfahrens des Betriebssystems und einem Sicherheitszuschlag (Optionen). Die Grenze muss zwischen 120 und 480 Sekunden liegen, dem Bereich des PowerChute-Feldes. Außerhalb dieses Bereichs zeigt der Sensor keinen Wert an.
+
+- **Empfohlene Laufzeitgrenze** (Sensor): Anwendungsverzögerung + Herunterfahrzeit des Betriebssystems (aufgerundet auf die nächste PowerChute-Stufe) + Sicherheitszuschlag.
+- Dienst `apply_recommended_shutdown_settings`: schreibt den Modus „Laufzeitgrenze“, die Laufzeitgrenze, die Herunterfahrzeit, die Befehlsdatei und die Option, die USV abzuschalten. Vorher liest er die Werte des Geräts neu, danach liest er die Seite erneut und prüft die gespeicherten Werte. Liegt die Grenze außerhalb von 120 bis 480 Sekunden, schreibt er nichts. Den Dienst können nur Administratoren aufrufen.
+- Button „Befehlsdatei-Test ausführen“ (standardmäßig deaktiviert): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren.
+- Optionen (öffne den Eintrag und wähle **Konfigurieren**): Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), angenommene Herunterfahrzeit des Betriebssystems (Standard 180 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`).
 
 ## Datenaktualisierung
 
@@ -133,7 +143,7 @@ Beim Löschen des Eintrags werden das Gerät und seine Sensoren entfernt. Das ge
 
 ## Einschränkungen
 
-- Nur Sensoren, keine Steuerbefehle.
+- Schreibt nur die Herunterfahr-Einstellungen, und nur bei einem Dienstaufruf oder dem Befehlsdatei-Test. Keine anderen Steuerbefehle.
 - Die Statustexte (zum Beispiel „Unbekannt, Überlastet“) richten sich nach der Sprache der PowerChute-Weboberfläche.
 - Die Integration liest die HTML-Seiten der Weboberfläche. Ein PowerChute-Update kann den Seitenaufbau ändern.
 - Gerätedaten werden über die deutschen und englischen Bezeichnungen der Weboberfläche erkannt. Andere Sprachen werden nicht erkannt.

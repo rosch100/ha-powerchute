@@ -1,4 +1,23 @@
 {
+  "options": {
+    "step": {
+      "init": {
+        "title": "Automatic shutdown settings",
+        "data": {
+          "safety_margin_seconds": "Safety margin (seconds)",
+          "assumed_os_shutdown_seconds": "Assumed OS shutdown time",
+          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown",
+          "command_file": "Command file"
+        },
+        "data_description": {
+          "safety_margin_seconds": "Added to the calculated runtime limit. Default: 180 seconds.",
+          "assumed_os_shutdown_seconds": "Shutdown time of the operating system until a measured value exists. Default: 180 seconds.",
+          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown. Same setting as on the PowerChute page.",
+          "command_file": "Command file that PowerChute runs before the OS shutdown. Default: host-shutdown.cmd."
+        }
+      }
+    }
+  },
   "config": {
     "step": {
       "user": {
@@ -49,6 +68,11 @@
     }
   },
   "entity": {
+    "button": {
+      "run_command_file_test": {
+        "name": "Run command file test"
+      }
+    },
     "sensor": {
       "ups_state": {
         "name": "Status"
@@ -67,6 +91,9 @@
       },
       "battery_runtime": {
         "name": "Battery runtime"
+      },
+      "recommended_runtime_limit": {
+        "name": "Recommended runtime limit"
       },
       "ups_model": {
         "name": "UPS model"
@@ -118,6 +145,18 @@
   "exceptions": {
     "unload_failed": {
       "message": "Could not unload PowerChute. Check the Home Assistant log for details."
+    }
+  },
+  "services": {
+    "apply_recommended_shutdown_settings": {
+      "name": "Apply recommended shutdown settings",
+      "description": "Writes the calculated shutdown settings to the UPS after checking the readings.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "The integration entry whose UPS receives the shutdown settings."
+        }
+      }
     }
   }
 }

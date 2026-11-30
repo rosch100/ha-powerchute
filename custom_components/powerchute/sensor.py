@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -13,21 +14,27 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import (
     CONF_HOST,
-    CONF_PORT,
     PERCENTAGE,
     EntityCategory,
     UnitOfElectricPotential,
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import PowerChuteConfigEntry
-from .client import base_url, parse_number
-from .const import DOMAIN
+from .client import parse_number
+from .const import (
+    CONF_ASSUMED_OS_SHUTDOWN,
+    CONF_SAFETY_MARGIN,
+    options_with_defaults,
+)
 from .coordinator import PowerChuteCoordinator
+from .device import device_info as build_device_info
+from .shutdown_recommendation import recommended_runtime_limit
 
 # Updates come from the coordinator only, so the entities never poll on their own.
 PARALLEL_UPDATES = 0
@@ -40,6 +47,43 @@ class PCSensorDescription(SensorEntityDescription):
     numeric: bool = True
     # Factor from the unit shown on the status page to the unit of the sensor.
     scale: float = 1.0
+    # Calculated value from coordinator data and options; replaces `key` lookups when set.
+    value_fn: Callable[[dict[str, Any], dict[str, Any]], Any] | None = None
+    # Battery values are unavailable while no battery is detected.
+    requires_battery: bool = False
+
+
+# Below this voltage with 0 % charge the UPS has no usable battery (a 12 V battery
+# rests around 12-13 V). Without a battery the status page reports 0,0 % and about 3,5 VDC.
+BATTERY_MIN_VOLTAGE = 10.0
+
+
+def battery_present(data: dict[str, Any]) -> bool:
+    """False when the UPS reports 0 % charge and a voltage below the battery minimum."""
+    charge = parse_number(data.get("BatteryCharge"))
+    voltage = parse_number(data.get("VoltageDC"))
+    if charge is None or voltage is None:
+        return True
+    return not (charge == 0 and voltage < BATTERY_MIN_VOLTAGE)
+
+
+def _recommended_runtime_limit(
+    data: dict[str, Any], options: dict[str, Any]
+) -> int | None:
+    """Runtime limit that covers the application delay, OS shutdown and safety margin."""
+    application_delay_seconds = parse_number(data.get("os_shutdown_delay"))
+    if application_delay_seconds is None:
+        return None
+    try:
+        return recommended_runtime_limit(
+            int(application_delay_seconds),
+            options[CONF_ASSUMED_OS_SHUTDOWN],
+            options[CONF_SAFETY_MARGIN],
+        )
+    except ValueError:
+        # The options cannot be written to PowerChute; the value stays unknown and the
+        # service reports the exact reason when it is called.
+        return None
 
 
 SENSORS: tuple[PCSensorDescription, ...] = (
@@ -67,6 +111,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         native_unit_of_measurement=PERCENTAGE,
         device_class=SensorDeviceClass.BATTERY,
         state_class=SensorStateClass.MEASUREMENT,
+        requires_battery=True,
     ),
     PCSensorDescription(
         key="VoltageDC",
@@ -75,6 +120,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=False,
+        requires_battery=True,
     ),
     PCSensorDescription(
         key="RuntimeRemaining",
@@ -85,6 +131,15 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         # The status page shows minutes; the sensor reports seconds like PowerMaster+.
         scale=60,
         entity_registry_enabled_default=False,
+        requires_battery=True,
+    ),
+    PCSensorDescription(
+        key="recommended_runtime_limit",
+        translation_key="recommended_runtime_limit",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_recommended_runtime_limit,
     ),
 )
 
@@ -123,11 +178,13 @@ SETTINGS_SENSORS: tuple[PCSensorDescription, ...] = (
         translation_key="battery_install_date",
         numeric=False,
         entity_category=_DIAGNOSTIC,
+        requires_battery=True,
     ),
     PCSensorDescription(
         key="battery_status",
         translation_key="battery_status",
         numeric=False,
+        requires_battery=True,
     ),
     PCSensorDescription(
         key="last_test_status",
@@ -196,35 +253,24 @@ async def async_setup_entry(
     entry: PowerChuteConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Create one sensor per value."""
+    """Create one sensor per value and drop entities that are no longer offered."""
     coordinator = entry.runtime_data
     host = entry.data[CONF_HOST]
-    device_info = _device_info(entry, coordinator.data)
+    descriptions = (*SENSORS, *SETTINGS_SENSORS)
+    valid_ids = {f"powerchute_{host}_{description.key}" for description in descriptions}
+    registry = er.async_get(hass)
+    for registry_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if (
+            registry_entry.domain == "sensor"
+            and registry_entry.unique_id not in valid_ids
+        ):
+            registry.async_remove(registry_entry.entity_id)
+
+    device_info = build_device_info(entry, coordinator.data)
+    options = options_with_defaults(entry.options)
     async_add_entities(
-        PowerChuteSensor(coordinator, description, host, device_info)
-        for description in (*SENSORS, *SETTINGS_SENSORS)
-    )
-
-
-def _text_or_none(value: Any) -> str | None:
-    """Return the text value; placeholders such as '---' or empty strings become None."""
-    if value is None:
-        return None
-    text = str(value).strip()
-    return text if text and text != "---" else None
-
-
-def _device_info(entry: PowerChuteConfigEntry, data: dict[str, Any]) -> DeviceInfo:
-    """Device page information from the UPS model reported by PowerChute."""
-    host = entry.data[CONF_HOST]
-    model = _text_or_none(data.get("ups_model"))
-    return DeviceInfo(
-        identifiers={(DOMAIN, host)},
-        manufacturer="APC",
-        # Same pattern as PowerMaster+: product name followed by the UPS model.
-        name=f"PowerChute {model}" if model else "PowerChute",
-        model=model,
-        configuration_url=base_url(host, entry.data[CONF_PORT]),
+        PowerChuteSensor(coordinator, description, host, device_info, options)
+        for description in descriptions
     )
 
 
@@ -239,9 +285,11 @@ class PowerChuteSensor(CoordinatorEntity[PowerChuteCoordinator], SensorEntity):
         description: PCSensorDescription,
         host: str,
         device_info: DeviceInfo,
+        options: dict[str, Any],
     ) -> None:
         super().__init__(coordinator)
         self.entity_description = description
+        self._options = options
         self._attr_has_entity_name = True
         self._attr_unique_id = f"powerchute_{host}_{description.key}"
         # Diagnostic values are disabled by default, as in the PowerMaster+ integration.
@@ -252,8 +300,21 @@ class PowerChuteSensor(CoordinatorEntity[PowerChuteCoordinator], SensorEntity):
         self._attr_device_info = device_info
 
     @property
+    def available(self) -> bool:
+        """Battery values are unavailable while the UPS reports no battery."""
+        if not super().available:
+            return False
+        if self.entity_description.requires_battery:
+            return battery_present(self.coordinator.data)
+        return True
+
+    @property
     def native_value(self) -> Any:
         """Return the value; numeric values are parsed from German or English format."""
+        if self.entity_description.value_fn is not None:
+            return self.entity_description.value_fn(
+                self.coordinator.data, self._options
+            )
         raw = self.coordinator.data.get(self.entity_description.key)
         if self.entity_description.numeric:
             value = parse_number(raw)

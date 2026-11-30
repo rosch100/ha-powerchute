@@ -10,8 +10,9 @@ from custom_components.powerchute.sensor import (
     SENSORS,
     SETTINGS_SENSORS,
     PowerChuteSensor,
+    _device_info,
 )
-from homeassistant.const import EntityCategory
+from homeassistant.const import CONF_HOST, CONF_PORT, EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
 
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "powerchute"
@@ -65,6 +66,26 @@ def test_battery_voltage_and_runtime_are_disabled_by_default_like_nut() -> None:
     for key in ("VoltageDC", "RuntimeRemaining"):
         assert _sensor(key, {})._attr_entity_registry_enabled_default is False, key
     assert _sensor("BatteryCharge", {})._attr_entity_registry_enabled_default is True
+
+
+@pytest.mark.parametrize(
+    ("model", "name", "expected_model"),
+    [
+        ("Back-UPS XS 700U", "PowerChute Back-UPS XS 700U", "Back-UPS XS 700U"),
+        ("---", "PowerChute", None),
+        ("", "PowerChute", None),
+    ],
+)
+def test_device_name_uses_model_and_ignores_placeholders(
+    model: str, name: str, expected_model: str | None
+) -> None:
+    entry = MagicMock()
+    entry.data = {CONF_HOST: "pc.example", CONF_PORT: 6547}
+
+    device = _device_info(entry, {"ups_model": model})
+
+    assert device.name == name
+    assert device.model == expected_model
 
 
 def test_sensor_keys_are_unique() -> None:

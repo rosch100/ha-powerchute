@@ -199,18 +199,32 @@ async def async_setup_entry(
     """Create one sensor per value."""
     coordinator = entry.runtime_data
     host = entry.data[CONF_HOST]
-    model = coordinator.data.get("ups_model")
-    device_info = DeviceInfo(
+    device_info = _device_info(entry, coordinator.data)
+    async_add_entities(
+        PowerChuteSensor(coordinator, description, host, device_info)
+        for description in (*SENSORS, *SETTINGS_SENSORS)
+    )
+
+
+def _text_or_none(value: Any) -> str | None:
+    """Return the text value; placeholders such as '---' or empty strings become None."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text if text and text != "---" else None
+
+
+def _device_info(entry: PowerChuteConfigEntry, data: dict[str, Any]) -> DeviceInfo:
+    """Device page information from the UPS model reported by PowerChute."""
+    host = entry.data[CONF_HOST]
+    model = _text_or_none(data.get("ups_model"))
+    return DeviceInfo(
         identifiers={(DOMAIN, host)},
         manufacturer="APC",
         # Same pattern as PowerMaster+: product name followed by the UPS model.
         name=f"PowerChute {model}" if model else "PowerChute",
         model=model,
         configuration_url=base_url(host, entry.data[CONF_PORT]),
-    )
-    async_add_entities(
-        PowerChuteSensor(coordinator, description, host, device_info)
-        for description in (*SENSORS, *SETTINGS_SENSORS)
     )
 
 

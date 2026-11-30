@@ -3,3 +3,4 @@
 # use the same Home Assistant release; upgrade them together.
 homeassistant==2026.11.3
 pytest-homeassistant==2026.11.3
+pytest-cov==7.1.0

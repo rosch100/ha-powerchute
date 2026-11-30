@@ -40,6 +40,22 @@ class PCSensorDescription(SensorEntityDescription):
     numeric: bool = True
     # Factor from the unit shown on the status page to the unit of the sensor.
     scale: float = 1.0
+    # Battery values are unavailable while no battery is detected.
+    requires_battery: bool = False
+
+
+# Below this voltage with 0 % charge the UPS has no usable battery (a 12 V battery
+# rests around 12-13 V). Without a battery the status page reports 0,0 % and about 3,5 VDC.
+BATTERY_MIN_VOLTAGE = 10.0
+
+
+def battery_present(data: dict[str, Any]) -> bool:
+    """False when the UPS reports 0 % charge and a voltage below the battery minimum."""
+    charge = parse_number(data.get("BatteryCharge"))
+    voltage = parse_number(data.get("VoltageDC"))
+    if charge is None or voltage is None:
+        return True
+    return not (charge == 0 and voltage < BATTERY_MIN_VOLTAGE)
 
 
 SENSORS: tuple[PCSensorDescription, ...] = (
@@ -67,6 +83,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         native_unit_of_measurement=PERCENTAGE,
         device_class=SensorDeviceClass.BATTERY,
         state_class=SensorStateClass.MEASUREMENT,
+        requires_battery=True,
     ),
     PCSensorDescription(
         key="VoltageDC",
@@ -75,6 +92,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=False,
+        requires_battery=True,
     ),
     PCSensorDescription(
         key="RuntimeRemaining",
@@ -85,6 +103,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         # The status page shows minutes; the sensor reports seconds like PowerMaster+.
         scale=60,
         entity_registry_enabled_default=False,
+        requires_battery=True,
     ),
 )
 
@@ -123,11 +142,13 @@ SETTINGS_SENSORS: tuple[PCSensorDescription, ...] = (
         translation_key="battery_install_date",
         numeric=False,
         entity_category=_DIAGNOSTIC,
+        requires_battery=True,
     ),
     PCSensorDescription(
         key="battery_status",
         translation_key="battery_status",
         numeric=False,
+        requires_battery=True,
     ),
     PCSensorDescription(
         key="last_test_status",
@@ -250,6 +271,15 @@ class PowerChuteSensor(CoordinatorEntity[PowerChuteCoordinator], SensorEntity):
             and description.entity_category is None
         )
         self._attr_device_info = device_info
+
+    @property
+    def available(self) -> bool:
+        """Battery values are unavailable while the UPS reports no battery."""
+        if not super().available:
+            return False
+        if self.entity_description.requires_battery:
+            return battery_present(self.coordinator.data)
+        return True
 
     @property
     def native_value(self) -> Any:

@@ -11,6 +11,7 @@ from custom_components.powerchute.sensor import (
     SETTINGS_SENSORS,
     PowerChuteSensor,
     _device_info,
+    battery_present,
 )
 from homeassistant.const import CONF_HOST, CONF_PORT, EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -108,3 +109,42 @@ def test_every_sensor_has_a_german_name() -> None:
     names = names["entity"]["sensor"]
     for description in ALL_SENSORS:
         assert names[description.translation_key]["name"]
+
+
+NO_BATTERY = {"BatteryCharge": "0,0", "VoltageDC": "3,5", "RuntimeRemaining": "0"}
+WITH_BATTERY = {"BatteryCharge": "87,0", "VoltageDC": "13,2", "RuntimeRemaining": "25"}
+
+
+@pytest.mark.parametrize("key", ["BatteryCharge", "VoltageDC", "RuntimeRemaining"])
+def test_battery_values_are_unavailable_without_battery(key: str) -> None:
+    assert _sensor(key, NO_BATTERY).available is False
+
+
+@pytest.mark.parametrize("key", ["BatteryCharge", "VoltageDC", "RuntimeRemaining"])
+def test_battery_values_are_available_with_battery(key: str) -> None:
+    assert _sensor(key, WITH_BATTERY).available is True
+
+
+def test_battery_detection_uses_charge_and_voltage_together() -> None:
+    # Empty but measurable voltage is still a battery; 0 % alone is not enough.
+    assert battery_present({"BatteryCharge": "0,0", "VoltageDC": "11,8"}) is True
+    assert battery_present({"BatteryCharge": "40,0", "VoltageDC": "3,5"}) is True
+    assert battery_present({"BatteryCharge": "0,0", "VoltageDC": "3,5"}) is False
+
+
+def test_battery_detection_without_readings_keeps_values() -> None:
+    assert battery_present({}) is True
+
+
+def test_status_values_stay_available_without_battery() -> None:
+    assert _sensor("InputVoltage", NO_BATTERY).available is True
+
+
+def test_sensor_is_unavailable_when_last_update_failed() -> None:
+    description = next(d for d in ALL_SENSORS if d.key == "InputVoltage")
+    coordinator = MagicMock()
+    coordinator.data = {"InputVoltage": "228,0"}
+    coordinator.last_update_success = False
+    sensor = PowerChuteSensor(coordinator, description, "pc.example", DEVICE)
+
+    assert sensor.available is False

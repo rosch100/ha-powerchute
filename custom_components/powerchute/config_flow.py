@@ -1,4 +1,4 @@
-"""Config flow for PowerChute (UI setup and re-authentication)."""
+"""Config flow for PowerChute (UI setup, re-authentication and options)."""
 
 from __future__ import annotations
 
@@ -7,10 +7,16 @@ from typing import Any
 
 import aiohttp
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import selector
 
 from . import create_session
 from .client import (
@@ -20,7 +26,22 @@ from .client import (
     PowerChuteError,
     base_url,
 )
-from .const import CONF_VERIFY_SSL, DEFAULT_PORT, DEFAULT_VERIFY_SSL, DOMAIN
+from .const import (
+    CONF_ASSUMED_OS_SHUTDOWN,
+    CONF_COMMAND_FILE,
+    CONF_SAFETY_MARGIN,
+    CONF_TURN_OFF_UPS,
+    CONF_VERIFY_SSL,
+    DEFAULT_PORT,
+    DEFAULT_VERIFY_SSL,
+    DOMAIN,
+    options_with_defaults,
+)
+from .shutdown_recommendation import (
+    MAX_RUNTIME_LIMIT,
+    MIN_RUNTIME_LIMIT,
+    OS_SHUTDOWN_CHOICES,
+)
 
 USER_SCHEMA = vol.Schema(
     {
@@ -41,6 +62,38 @@ RECONFIGURE_SCHEMA = vol.Schema(
         vol.Required(CONF_USERNAME): cv.string,
         vol.Required(CONF_PASSWORD): cv.string,
         vol.Optional(CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL): cv.boolean,
+    }
+)
+
+_OS_SHUTDOWN_OPTIONS = [
+    selector.SelectOptionDict(value=str(choice), label=f"{choice} s")
+    for choice in OS_SHUTDOWN_CHOICES
+]
+
+# The margin is added to the OS shutdown time. Its range keeps the sum inside the
+# runtime limit field for an application delay of 0 s: the smallest OS shutdown
+# choice plus the margin must reach the minimum, and the largest choice plus the
+# margin must not exceed the maximum.
+MIN_SAFETY_MARGIN = MIN_RUNTIME_LIMIT - OS_SHUTDOWN_CHOICES[0]
+MAX_SAFETY_MARGIN = MAX_RUNTIME_LIMIT - OS_SHUTDOWN_CHOICES[-1]
+
+OPTIONS_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_SAFETY_MARGIN): vol.All(
+            vol.Coerce(int), vol.Range(min=MIN_SAFETY_MARGIN, max=MAX_SAFETY_MARGIN)
+        ),
+        vol.Required(CONF_ASSUMED_OS_SHUTDOWN): vol.All(
+            selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=_OS_SHUTDOWN_OPTIONS,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Coerce(int),
+            vol.In(OS_SHUTDOWN_CHOICES),
+        ),
+        vol.Required(CONF_TURN_OFF_UPS): cv.boolean,
+        vol.Required(CONF_COMMAND_FILE): vol.All(cv.string, vol.Length(min=1)),
     }
 )
 
@@ -73,6 +126,14 @@ class PowerChuteConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up PowerChute from the UI."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: ConfigEntry,
+    ) -> PowerChuteOptionsFlow:
+        """Return the options flow for the automatic shutdown settings."""
+        return PowerChuteOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -135,4 +196,27 @@ class PowerChuteConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=REAUTH_SCHEMA,
             description_placeholders={CONF_HOST: entry.data[CONF_HOST]},
             errors=errors,
+        )
+
+
+def _suggested_options(options: Any) -> dict[str, Any]:
+    """Options as form suggestions; the dropdown values are text, so the shutdown time is a str."""
+    values = options_with_defaults(options)
+    return {**values, CONF_ASSUMED_OS_SHUTDOWN: str(values[CONF_ASSUMED_OS_SHUTDOWN])}
+
+
+class PowerChuteOptionsFlow(OptionsFlow):
+    """Change the defaults of the automatic shutdown settings."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show and store the options."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                OPTIONS_SCHEMA, _suggested_options(self.config_entry.options)
+            ),
         )

@@ -155,6 +155,8 @@ SHUTDOWNSETTINGS_FIELDS: Final[dict[str, str]] = {
     "value_LowRuntimeThreshold": "low_runtime_threshold",
     "value_TimeOnBatteryThreshold": "time_on_battery_threshold",
     "turnOffCountdownSetting": "os_shutdown_countdown",
+    "osShutdownDelay": "os_shutdown_delay",
+    "shutdowntype_select": "shutdown_type",
 }
 
 

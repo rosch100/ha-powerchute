@@ -5,12 +5,12 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from custom_components.powerchute.const import DOMAIN
+from custom_components.powerchute.const import DOMAIN, options_with_defaults
+from custom_components.powerchute.device import device_info as _device_info
 from custom_components.powerchute.sensor import (
     SENSORS,
     SETTINGS_SENSORS,
     PowerChuteSensor,
-    _device_info,
     battery_present,
 )
 from homeassistant.const import CONF_HOST, CONF_PORT, EntityCategory
@@ -25,7 +25,9 @@ def _sensor(key: str, data: dict[str, str]) -> PowerChuteSensor:
     description = next(d for d in ALL_SENSORS if d.key == key)
     coordinator = MagicMock()
     coordinator.data = data
-    return PowerChuteSensor(coordinator, description, "pc.example", DEVICE)
+    return PowerChuteSensor(
+        coordinator, description, "pc.example", DEVICE, options_with_defaults({})
+    )
 
 
 def test_numeric_value_is_parsed_from_german_format() -> None:
@@ -145,6 +147,8 @@ def test_sensor_is_unavailable_when_last_update_failed() -> None:
     coordinator = MagicMock()
     coordinator.data = {"InputVoltage": "228,0"}
     coordinator.last_update_success = False
-    sensor = PowerChuteSensor(coordinator, description, "pc.example", DEVICE)
+    sensor = PowerChuteSensor(
+        coordinator, description, "pc.example", DEVICE, options_with_defaults({})
+    )
 
     assert sensor.available is False

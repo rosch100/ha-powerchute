@@ -1,4 +1,4 @@
-"""PowerChute Serial Shutdown integration (local web UI, read-only)."""
+"""PowerChute Serial Shutdown integration (local web UI; reads values and writes shutdown settings on request)."""
 
 from __future__ import annotations
 
@@ -18,10 +18,17 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from .client import PowerChuteClient, base_url
 from .const import CONF_VERIFY_SSL, DOMAIN
 from .coordinator import PowerChuteCoordinator
+from .services import async_register_services
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SENSOR]
 
 type PowerChuteConfigEntry = ConfigEntry[PowerChuteCoordinator]
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register the PowerChute services."""
+    async_register_services(hass)
+    return True
 
 
 def create_session(hass: HomeAssistant, verify_ssl: bool) -> aiohttp.ClientSession:
@@ -48,7 +55,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -
     coordinator = PowerChuteCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+
+async def _async_options_updated(
+    hass: HomeAssistant, entry: PowerChuteConfigEntry
+) -> None:
+    """Reload the entry so that the sensors use the changed options."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:

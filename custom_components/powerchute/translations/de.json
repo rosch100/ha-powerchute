@@ -1,4 +1,23 @@
 {
+  "options": {
+    "step": {
+      "init": {
+        "title": "Automatische Abschalteinstellungen",
+        "data": {
+          "safety_margin_seconds": "Sicherheitszuschlag (Sekunden)",
+          "assumed_os_shutdown_seconds": "Angenommene Zeit für das Herunterfahren des Betriebssystems",
+          "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten",
+          "command_file": "Befehlsdatei"
+        },
+        "data_description": {
+          "safety_margin_seconds": "Wird zur berechneten Laufzeitgrenze addiert. Standard: 180 Sekunden.",
+          "assumed_os_shutdown_seconds": "Dauer des Herunterfahrens des Betriebssystems, solange noch kein Messwert vorliegt. Standard: 180 Sekunden.",
+          "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten. Entspricht der Einstellung auf der PowerChute-Seite.",
+          "command_file": "Befehlsdatei, die PowerChute vor dem Herunterfahren des Betriebssystems ausführt. Standard: host-shutdown.cmd."
+        }
+      }
+    }
+  },
   "config": {
     "step": {
       "user": {
@@ -49,6 +68,11 @@
     }
   },
   "entity": {
+    "button": {
+      "run_command_file_test": {
+        "name": "Befehlsdatei-Test ausführen"
+      }
+    },
     "sensor": {
       "ups_state": {
         "name": "Status"
@@ -67,6 +91,9 @@
       },
       "battery_runtime": {
         "name": "Batterielaufzeit"
+      },
+      "recommended_runtime_limit": {
+        "name": "Empfohlene Laufzeitgrenze"
       },
       "ups_model": {
         "name": "USV-Modell"
@@ -118,6 +145,18 @@
   "exceptions": {
     "unload_failed": {
       "message": "PowerChute konnte nicht entladen werden. Details stehen im Home-Assistant-Protokoll."
+    }
+  },
+  "services": {
+    "apply_recommended_shutdown_settings": {
+      "name": "Empfohlene Herunterfahr-Einstellungen übernehmen",
+      "description": "Schreibt die berechneten Einstellungen für das Herunterfahren nach Prüfung der aktuellen Werte auf die USV.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Der Eintrag der Integration, dessen USV die Herunterfahr-Einstellungen erhält."
+        }
+      }
     }
   }
 }

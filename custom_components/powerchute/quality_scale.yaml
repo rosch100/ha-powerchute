@@ -77,8 +77,8 @@ rules:
     status: done
     comment: async_unload_entry unloads the platforms; a failure is reported with a translated reason.
   docs-configuration-parameters:
-    status: exempt
-    comment: The integration has no options flow.
+    status: done
+    comment: README section Automatic shutdown settings lists every option with its default.
   docs-installation-parameters:
     status: done
     comment: README setup section describes every field.

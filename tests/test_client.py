@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from custom_components.powerchute.client import (
     PowerChuteAuthError,
+    PowerChuteBusyError,
     PowerChuteClient,
     PowerChuteError,
     parse_number,
@@ -58,20 +59,33 @@ class FakeResponse:
         return self._text
 
 
+BUSY_HTML = (
+    LOGON_HTML
+    + "<p>Die Anmeldung konnte nicht erfolgen, da der Benutzer bereits angemeldet ist.</p>"
+)
+
+
 class FakePowerChute:
     """Serves the logon page, accepts the form login and returns the pages.
 
     `accept` decides whether the login POST is accepted (True) or the login form is
-    shown again (False).
+    shown again (False). `busy` simulates another logged-in user: the login is refused
+    with the "already logged in" message.
     """
 
-    def __init__(self, accept: bool) -> None:
+    def __init__(self, accept: bool, busy: bool = False) -> None:
         self._accept = accept
+        self._busy = busy
         self.posted: list[dict[str, Any]] = []
+        self.logoffs = 0
         self._logged_in = False
 
     def get(self, url: str, **kwargs: Any) -> FakeResponse:
         if url.endswith("/logon"):
+            return FakeResponse(200, LOGON_HTML)
+        if url.endswith("/logoff"):
+            self.logoffs += 1
+            self._logged_in = False
             return FakeResponse(200, LOGON_HTML)
         page = url.rstrip("/").rsplit("/", 1)[-1]
         if page == "status":
@@ -83,6 +97,8 @@ class FakePowerChute:
     def post(self, url: str, **kwargs: Any) -> FakeResponse:
         assert url.endswith("j_security_check")
         self.posted.append(kwargs["data"])
+        if self._busy:
+            return FakeResponse(200, BUSY_HTML)
         self._logged_in = self._accept
         return FakeResponse(302)
 
@@ -296,3 +312,125 @@ def test_battery_without_install_date_has_only_status() -> None:
     page = parse_page("<div id='value_BatteryStatus'>Normal</div>")
 
     assert batterymanagement_values(page) == {"battery_status": "Normal"}
+
+
+async def test_get_data_logs_off_after_reading() -> None:
+    fake = FakePowerChute(accept=True)
+    client = PowerChuteClient(fake, BASE, "admin", "secret")  # type: ignore[arg-type]
+
+    await client.get_data()
+
+    assert fake.logoffs == 1
+
+
+async def test_get_data_logs_off_even_when_a_page_fails() -> None:
+    class FailingPage(FakePowerChute):
+        def get(self, url: str, **kwargs: Any) -> FakeResponse:
+            if url.endswith("/helpabout"):
+                return FakeResponse(500)
+            return super().get(url, **kwargs)
+
+    fake = FailingPage(accept=True)
+    client = PowerChuteClient(fake, BASE, "admin", "secret")  # type: ignore[arg-type]
+
+    with pytest.raises(PowerChuteError):
+        await client.get_data()
+    assert fake.logoffs == 1
+
+
+async def test_validate_logs_off_after_login() -> None:
+    fake = FakePowerChute(accept=True)
+    client = PowerChuteClient(fake, BASE, "admin", "secret")  # type: ignore[arg-type]
+
+    await client.async_validate()
+
+    assert fake.logoffs == 1
+
+
+async def test_another_logged_in_user_is_busy_not_auth_error() -> None:
+    fake = FakePowerChute(accept=True, busy=True)
+    client = PowerChuteClient(fake, BASE, "admin", "secret")  # type: ignore[arg-type]
+
+    with pytest.raises(PowerChuteBusyError) as err:
+        await client.async_validate()
+
+    assert not isinstance(err.value, PowerChuteAuthError)
+
+
+class BusyAfterLoginPowerChute(FakePowerChute):
+    """The login POST is accepted, but the status page says another user is logged in."""
+
+    def post(self, url: str, **kwargs: Any) -> FakeResponse:
+        super().post(url, **kwargs)
+        return FakeResponse(302)
+
+    def get(self, url: str, **kwargs: Any) -> FakeResponse:
+        if url.endswith("/status"):
+            return FakeResponse(200, BUSY_HTML)
+        return super().get(url, **kwargs)
+
+
+async def test_busy_status_after_login_is_busy_error() -> None:
+    client = PowerChuteClient(BusyAfterLoginPowerChute(accept=True), BASE, "a", "b")  # type: ignore[arg-type]
+
+    with pytest.raises(PowerChuteBusyError):
+        await client.async_validate()
+
+
+class BusyOnFirstPagePowerChute(FakePowerChute):
+    """Every page answers with the busy message, as while another user is logged in."""
+
+    def get(self, url: str, **kwargs: Any) -> FakeResponse:
+        if url.endswith("/logoff"):
+            return super().get(url, **kwargs)
+        return FakeResponse(200, BUSY_HTML)
+
+
+async def test_busy_first_page_is_busy_error() -> None:
+    client = PowerChuteClient(BusyOnFirstPagePowerChute(accept=True), BASE, "a", "b")  # type: ignore[arg-type]
+
+    with pytest.raises(PowerChuteBusyError):
+        await client.get_data()
+
+
+class BusyOnRelogin(SessionTimingOutPowerChute):
+    """The session expires and the second login finds another user logged in."""
+
+    def post(self, url: str, **kwargs: Any) -> FakeResponse:
+        if self.posted:
+            self.posted.append(kwargs["data"])
+            return FakeResponse(200, BUSY_HTML)
+        return super().post(url, **kwargs)
+
+
+async def test_busy_on_relogin_after_expiry_is_busy_error() -> None:
+    client = PowerChuteClient(BusyOnRelogin(accept=True), BASE, "admin", "secret")  # type: ignore[arg-type]
+
+    with pytest.raises(PowerChuteBusyError):
+        await client.get_data()
+
+
+async def test_logoff_failure_is_reported() -> None:
+    class LogoffFails(FakePowerChute):
+        def get(self, url: str, **kwargs: Any) -> FakeResponse:
+            if url.endswith("/logoff"):
+                return FakeResponse(500)
+            return super().get(url, **kwargs)
+
+    client = PowerChuteClient(LogoffFails(accept=True), BASE, "admin", "secret")  # type: ignore[arg-type]
+
+    with pytest.raises(PowerChuteError, match="logoff failed"):
+        await client.get_data()
+
+
+async def test_busy_page_after_relogin_is_busy_error() -> None:
+    class BusyAfterRelogin(SessionTimingOutPowerChute):
+        def get(self, url: str, **kwargs: Any) -> FakeResponse:
+            if url.endswith("/batterymanagement") and len(self.posted) >= 2:
+                return FakeResponse(200, BUSY_HTML)
+            return super().get(url, **kwargs)
+
+    client = PowerChuteClient(BusyAfterRelogin(accept=True), BASE, "admin", "secret")  # type: ignore[arg-type]
+
+    with pytest.raises(PowerChuteBusyError):
+        await client.get_data()

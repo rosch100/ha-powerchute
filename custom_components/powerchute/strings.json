@@ -38,7 +38,8 @@
     },
     "error": {
       "cannot_connect": "Cannot connect to PowerChute. Check the host, the port and the certificate setting.",
-      "invalid_auth": "Login failed. Check the username and password."
+      "invalid_auth": "Login failed. Check the username and password.",
+      "already_logged_in": "Another user is logged in to the PowerChute web interface. Log that user out, or wait for the session to end, then try again."
     },
     "abort": {
       "already_configured": "This PowerChute is already configured.",

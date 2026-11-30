@@ -29,8 +29,11 @@ from .pages import (
 
 STATUS_PATH: Final = "status"
 LOGON_PATH: Final = "logon"
+LOGOFF_PATH: Final = "logoff"
 VALUE_PREFIX: Final = "value_"
 LOGIN_FORM_ID: Final = "loginForm"
+# PowerChute allows one logged-in user at a time and shows this text instead of the login.
+ALREADY_LOGGED_IN_TEXTS: Final = ("bereits angemeldet", "already logged in")
 _NUMBER_RE: Final = re.compile(r"-?\d+(?:[.,]\d+)?")
 
 
@@ -40,6 +43,18 @@ class PowerChuteError(Exception):
 
 class PowerChuteAuthError(PowerChuteError):
     """PowerChute rejected the login."""
+
+
+class PowerChuteBusyError(PowerChuteError):
+    """Another user is logged in to PowerChute. This is not an authentication failure."""
+
+
+def _is_already_logged_in(html: str) -> bool:
+    return any(text in html for text in ALREADY_LOGGED_IN_TEXTS)
+
+
+def _is_login_page(html: str) -> bool:
+    return f'id="{LOGIN_FORM_ID}"' in html
 
 
 def base_url(host: str, port: int) -> str:
@@ -120,35 +135,57 @@ class PowerChuteClient:
         ) as resp:
             if resp.status not in (200, 301, 302, 303):
                 raise PowerChuteError(f"login failed: HTTP {resp.status}")
+            posted_html = await resp.text()
+        if _is_already_logged_in(posted_html):
+            raise PowerChuteBusyError("another user is logged in to PowerChute")
 
-        if await self._fetch_html(STATUS_PATH) is None:
+        html = await self._fetch_html(STATUS_PATH)
+        if _is_already_logged_in(html):
+            raise PowerChuteBusyError("another user is logged in to PowerChute")
+        if _is_login_page(html):
             raise PowerChuteAuthError("login rejected by PowerChute")
 
-    async def _fetch_html(self, path: str) -> str | None:
-        """Return the HTML of a page, or None if the session is not logged in."""
+    async def _fetch_html(self, path: str) -> str:
+        """Return the raw HTML of a page (may be the login page)."""
         async with self._session.get(
             f"{self._base}{path}", allow_redirects=True
         ) as resp:
             if resp.status != 200:
                 raise PowerChuteError(f"{path} failed: HTTP {resp.status}")
-            html = await resp.text()
-        if f'id="{LOGIN_FORM_ID}"' in html:
-            return None
-        return html
+            return await resp.text()
 
     async def _fetch_page(self, path: str) -> str:
         """Return a page, logging in again once if the session has expired."""
         html = await self._fetch_html(path)
-        if html is None:
+        if _is_already_logged_in(html):
+            raise PowerChuteBusyError("another user is logged in to PowerChute")
+        if _is_login_page(html):
             await self._login()
             html = await self._fetch_html(path)
-            if html is None:
+            if _is_already_logged_in(html):
+                raise PowerChuteBusyError("another user is logged in to PowerChute")
+            if _is_login_page(html):
                 raise PowerChuteAuthError("login rejected by PowerChute")
         return html
 
+    async def async_logoff(self) -> None:
+        """End the PowerChute web session.
+
+        PowerChute allows one session at a time. Without this call the integration
+        would block the web UI and other users until the session times out.
+        """
+        async with self._session.get(
+            f"{self._base}{LOGOFF_PATH}", allow_redirects=True
+        ) as resp:
+            if resp.status != 200:
+                raise PowerChuteError(f"logoff failed: HTTP {resp.status}")
+
     async def async_validate(self) -> None:
         """Check that the credentials work (used by the config flow)."""
-        await self._login()
+        try:
+            await self._login()
+        finally:
+            await self.async_logoff()
 
     async def get_data(self) -> dict[str, str]:
         """Return the values of all read-only pages, merged into one dictionary.
@@ -157,17 +194,20 @@ class PowerChuteClient:
         `pages.py` and `sensor.py`.
         """
         data: dict[str, str] = {}
-        data.update(parse_status_page(await self._fetch_page(STATUS_PATH)))
+        try:
+            data.update(parse_status_page(await self._fetch_page(STATUS_PATH)))
 
-        data.update(
-            helpabout_values(parse_page(await self._fetch_page(HELPABOUT_PATH)))
-        )
-        battery = parse_page(await self._fetch_page(BATTERYMANAGEMENT_PATH))
-        data.update(batterymanagement_values(battery))
-        upspower = parse_page(await self._fetch_page(UPSPOWERSETTINGS_PATH))
-        data.update(fields_from(upspower, UPSPOWERSETTINGS_FIELDS))
-        shutdown = parse_page(await self._fetch_page(SHUTDOWNSETTINGS_PATH))
-        data.update(fields_from(shutdown, SHUTDOWNSETTINGS_FIELDS))
-        diagnostics = parse_page(await self._fetch_page(DIAGNOSTICS_PATH))
-        data.update(diagnostics_values(diagnostics))
+            data.update(
+                helpabout_values(parse_page(await self._fetch_page(HELPABOUT_PATH)))
+            )
+            battery = parse_page(await self._fetch_page(BATTERYMANAGEMENT_PATH))
+            data.update(batterymanagement_values(battery))
+            upspower = parse_page(await self._fetch_page(UPSPOWERSETTINGS_PATH))
+            data.update(fields_from(upspower, UPSPOWERSETTINGS_FIELDS))
+            shutdown = parse_page(await self._fetch_page(SHUTDOWNSETTINGS_PATH))
+            data.update(fields_from(shutdown, SHUTDOWNSETTINGS_FIELDS))
+            diagnostics = parse_page(await self._fetch_page(DIAGNOSTICS_PATH))
+            data.update(diagnostics_values(diagnostics))
+        finally:
+            await self.async_logoff()
         return data

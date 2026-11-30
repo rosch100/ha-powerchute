@@ -14,7 +14,7 @@ permissions: {}
 
 jobs:
   release:
-    uses: rosch100/ha-integration-common/.github/workflows/ha-release.yml@56c74ef13443f37507c0bc050664755dda40b824 # v1.0.0
+    uses: rosch100/ha-integration-common/.github/workflows/ha-release.yml@e5ab5b9d0a48043fb9606e958cffe75e23caf6b3 # v1.0.1
     permissions:
       contents: write
     with:

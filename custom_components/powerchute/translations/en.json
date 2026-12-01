@@ -83,13 +83,13 @@
   "entity": {
     "sensor": {
       "ups_state": {
-        "name": "Status"
+        "name": "UPS status"
       },
       "input_voltage": {
         "name": "Input voltage"
       },
       "output_load": {
-        "name": "Load"
+        "name": "Output load"
       },
       "battery_capacity": {
         "name": "Battery charge"
@@ -98,22 +98,22 @@
         "name": "Battery voltage"
       },
       "battery_runtime": {
-        "name": "Battery runtime"
+        "name": "Battery runtime remaining"
       },
       "recommended_runtime_limit": {
-        "name": "Recommended runtime limit"
+        "name": "Calculated runtime limit (target)"
       },
       "manufacture_date": {
         "name": "Manufacture date"
       },
       "battery_install_date": {
-        "name": "Battery date"
+        "name": "Battery installed on"
       },
       "battery_status": {
         "name": "Battery status"
       },
       "last_test_status": {
-        "name": "Self-test result"
+        "name": "Last battery test result (device)"
       },
       "sensitivity": {
         "name": "Input power sensitivity"
@@ -128,22 +128,22 @@
         "name": "Low voltage transfer"
       },
       "output_load_threshold": {
-        "name": "Overload setting"
+        "name": "Overload threshold (device)"
       },
       "low_runtime_threshold": {
-        "name": "Low battery runtime"
+        "name": "Runtime limit (device)"
       },
       "time_on_battery_threshold": {
-        "name": "Time on battery threshold"
+        "name": "Time on battery before shutdown (device)"
       },
       "os_shutdown_countdown": {
-        "name": "OS shutdown time"
+        "name": "OS shutdown time (device)"
       },
       "battery_selftest_last_test": {
         "name": "Last battery self test"
       },
       "battery_selftest_runtime": {
-        "name": "Battery runtime after last self test"
+        "name": "Remaining runtime after last self test"
       }
     },
     "button": {
@@ -164,7 +164,7 @@
     },
     "select": {
       "assumed_os_shutdown": {
-        "name": "OS shutdown time setting",
+        "name": "Assumed OS shutdown time (setting)",
         "state": {
           "device": "From the device (default)",
           "60": "60 s",
@@ -202,7 +202,7 @@
       }
     },
     "apply_recommended_shutdown_settings": {
-      "name": "Apply recommended shutdown settings",
+      "name": "Apply calculated shutdown settings",
       "description": "Writes the calculated shutdown settings to the UPS after checking the readings.",
       "fields": {
         "entry_id": {

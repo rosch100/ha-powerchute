@@ -16,44 +16,46 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 
 Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt.
 
-Die Sensoren für USV-Status, Eingangsspannung, Last, Batterie-Ladung, Batteriestatus und empfohlene Laufzeitgrenze sind standardmäßig aktiv. Batteriespannung und
-Batterielaufzeit sind wie bei der NUT-Integration standardmäßig deaktiviert. USV-Modell, Firmware und Seriennummer stehen in den Geräte-Informationen und nicht als Sensoren, wie bei der NUT-Integration.
+Die Sensoren für USV-Status, Eingangsspannung, Ausgangslast, Batterie-Ladung, Batteriestatus und berechnete Laufzeitgrenze (Soll) sind standardmäßig aktiv. Batteriespannung und
+Restlaufzeit der Batterie sind wie bei der NUT-Integration standardmäßig deaktiviert. USV-Modell, Firmware und Seriennummer stehen in den Geräte-Informationen und nicht als Sensoren, wie bei der NUT-Integration.
 Die Einstellungen, das Herstellungsdatum und die Werte des letzten Selbsttests sind Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
 
 | Sensor | Einheit | Standard |
 |---|---|---|
-| Status (Text) | | aktiv |
+| USV-Status (Text) | | aktiv |
 | Eingangsspannung | V | aktiv |
-| Last | % | aktiv |
+| Ausgangslast | % | aktiv |
 | Batterie-Ladung | % | aktiv |
 | Batteriespannung | V | deaktiviert |
-| Batterielaufzeit | s | deaktiviert |
+| Restlaufzeit der Batterie | s | deaktiviert |
 | Batteriestatus | | aktiv |
 | Herstellungsdatum | | deaktiviert |
-| Batteriedatum | | deaktiviert |
-| Ergebnis des Selbsttests | | deaktiviert |
+| Batterie eingebaut am | | deaktiviert |
+| Ergebnis des letzten Batterietests (Gerät) | | deaktiviert |
 | Empfindlichkeit für Eingangsleistung | | deaktiviert |
 | Piepser-Status | | deaktiviert |
 | Obere Umschaltschwelle | V | deaktiviert |
 | Untere Umschaltschwelle | V | deaktiviert |
-| Überlasteinstellung | % | deaktiviert |
-| Niedrige Batterielaufzeit | s | deaktiviert |
-| Schwelle Batteriebetrieb | s | deaktiviert |
-| Zeit bis Systemabschaltung | s | deaktiviert |
-| Empfohlene Laufzeitgrenze | s | aktiviert |
+| Überlastschwelle (Gerät) | % | deaktiviert |
+| Laufzeitgrenze (Gerät) | s | deaktiviert |
+| Zeit im Batteriebetrieb bis Abschaltung (Gerät) | s | deaktiviert |
+| Herunterfahrzeit des Betriebssystems (Gerät) | s | deaktiviert |
+| Berechnete Laufzeitgrenze (Soll) | s | aktiviert |
 | Letzter Batterie-Selbsttest | | deaktiviert |
-| Akkulaufzeit nach letztem Selbsttest | s | deaktiviert |
+| Restlaufzeit nach letztem Selbsttest | s | deaktiviert |
+
+Die Werte mit „(Gerät)“ zeigen die Einstellungen, die auf der PowerChute-Seite stehen. Die **berechnete Laufzeitgrenze (Soll)** ist kein Messwert und keine Einstellung, die du direkt ändern kannst. Die Integration berechnet sie aus den Werten der Optionen und der PowerChute-Seite und schreibt sie auf das Gerät, wenn die Laufzeitgrenze (Gerät) davon abweicht.
 
 Die Integration schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Diensten `apply_recommended_shutdown_settings` und `run_command_file_test`. Die Dienste können nur Administratoren aufrufen. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
 
-## Akkulaufzeit-Test
+## Batterie-Selbsttest
 
 Die Integration führt den Batterie-Selbsttest der USV (Seite Diagnose von PowerChute) einmal pro Intervall aus. Standard: alle 30 Tage. Die Option **Intervall des Batterie-Selbsttests (Tage)** akzeptiert 1 bis 365 Tage.
 
 - Das erste Intervall beginnt mit der Einrichtung, daher läuft direkt nach der Installation kein Test.
 - Der Test läuft nur bei Netzspannung (Eingangsspannung größer als 0). Sonst wird er auf eine spätere Abfrage verschoben.
 - Ein Test gilt nur als erledigt, wenn PowerChute ein neues Datum des Selbsttests anzeigt. Sonst wird der Test nach einer Stunde erneut versucht, und das Problem wird einmal protokolliert.
-- Nach einem bestätigten Test speichert die Integration die Akkulaufzeit, die PowerChute anzeigt. Die Sensoren **Letzter Batterie-Selbsttest** und **Akkulaufzeit nach letztem Selbsttest** zeigen beide Werte. Sie bleiben nach einem Neustart erhalten.
+- Nach einem bestätigten Test speichert die Integration die Restlaufzeit, die PowerChute nach dem Test anzeigt. Die Sensoren **Letzter Batterie-Selbsttest** und **Restlaufzeit nach letztem Selbsttest** zeigen beide Werte. Sie bleiben nach einem Neustart erhalten.
 - Dienst `run_battery_selftest` (nur für Administratoren) führt den Test sofort aus. Der Button **Batterie-Selbsttest starten** tut dasselbe.
 - Während des Tests wechselt die USV kurz in den Batteriebetrieb.
 - Offener Punkt: Der Selbsttest prüft den Akku. Die danach angezeigte Laufzeit ist eine Schätzung von PowerChute, keine vollständige Entladungsmessung. Prüfe an deinem Gerät, ob dieser Wert für dich brauchbar ist.
@@ -63,14 +65,14 @@ Die Integration führt den Batterie-Selbsttest der USV (Seite Diagnose von Power
 Die Integration berechnet die Laufzeitgrenze aus der Anwendungsverzögerung, die PowerChute meldet, der Zeit für das Herunterfahren des Betriebssystems und einem Sicherheitszuschlag (Optionen). Die Grenze muss zwischen 120 und 480 Sekunden liegen, dem Bereich des PowerChute-Feldes. Außerhalb dieses Bereichs zeigt der Sensor keinen Wert an.
 
 - **Zeit für das Herunterfahren des Betriebssystems**: Standardmäßig wird der Wert genommen, der auf der PowerChute-Seite eingestellt ist (Option **Vom Gerät übernehmen**). In den Optionen kannst du stattdessen einen festen Wert wählen: 60, 120, 180 oder 240 Sekunden. Ist der Gerätewert nicht lesbar oder keine dieser Stufen, gelten 180 Sekunden, und es erscheint eine Warnung im Protokoll.
-- **Empfohlene Laufzeitgrenze** (Sensor): Anwendungsverzögerung + Zeit für das Herunterfahren des Betriebssystems (aufgerundet auf die nächste PowerChute-Stufe) + Sicherheitszuschlag.
+- **Berechnete Laufzeitgrenze (Soll)** (Sensor): Anwendungsverzögerung + Zeit für das Herunterfahren des Betriebssystems (aufgerundet auf die nächste PowerChute-Stufe) + Sicherheitszuschlag.
 - **Automatisches Schreiben**: Weicht das Gerät von den berechneten Werten ab, schreibt die Integration sie. Das passiert bei jeder Abfrage, daher wird jede Änderung der berechneten Grenze übernommen. Nach jedem Schreiben prüft die Integration die gespeicherten Werte. Änderungen auf der PowerChute-Seite überschreibt das nächste automatische Schreiben.
 - **Fehlgeschlagenes Schreiben**: Die Integration wiederholt den Versuch automatisch, bei der ersten Abfrage nach Ablauf der Wartezeit. Die Wartezeit beträgt mindestens 30 Sekunden und verdoppelt sich danach bis höchstens 10 Minuten. Bei jedem Versuch wird die Grenze mit den dann aktuellen Werten neu berechnet. Eine Grenze außerhalb von 120 bis 480 Sekunden wird nie geschrieben.
 - **Messung der Herunterfahrzeit des Betriebssystems**: Noch nicht umgesetzt. Bis es eine Messung gibt, gilt der Wert des Geräts oder der Wert aus den Optionen.
 - Dienst `apply_recommended_shutdown_settings`: schreibt sofort den Modus „Laufzeitgrenze“, die Laufzeitgrenze, die Herunterfahrzeit, die Befehlsdatei und die Option, die USV abzuschalten. Vorher liest er die Werte des Geräts neu, danach liest er die Seite erneut und prüft die gespeicherten Werte. Den Dienst können nur Administratoren aufrufen.
 - Dienst `run_command_file_test` (nur für Administratoren): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren. Der Button **Befehlsdatei-Test starten** tut dasselbe. Jeder Benutzer, der die Entitäten steuern darf, kann diesen Button drücken. Gib die Steuerung der PowerChute-Entitäten deshalb nur Benutzern, denen du ein Herunterfahren des Hosts zutraust.
 - Optionen (öffne den Eintrag und wähle **Konfigurieren**): Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), Zeit für das Herunterfahren des Betriebssystems (Standard: vom Gerät übernehmen; oder fest 60, 120, 180 oder 240 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`), Intervall des Batterie-Selbsttests (Standard 30 Tage, 1 bis 365).
-- Dieselben Optionen gibt es als Entitäten in der Kategorie Konfiguration: die Zahl-Entitäten **Sicherheitszuschlag** und **Intervall des Batterie-Selbsttests**, die Auswahl **Herunterfahrzeit des Betriebssystems (Einstellung)**, den Schalter **USV nach dem Herunterfahren abschalten** und das Textfeld **Befehlsdatei**. Eine Änderung lädt die Integration neu und berechnet die Einstellungen neu.
+- Dieselben Optionen gibt es als Entitäten in der Kategorie Konfiguration: die Zahl-Entitäten **Sicherheitszuschlag** und **Intervall des Batterie-Selbsttests**, die Auswahl **Angenommene Herunterfahrzeit des Betriebssystems (Einstellung)**, den Schalter **USV nach dem Herunterfahren des Betriebssystems abschalten** und das Textfeld **Befehlsdatei**. Eine Änderung lädt die Integration neu und berechnet die Einstellungen neu.
 
 ## Datenaktualisierung
 

@@ -83,13 +83,13 @@
   "entity": {
     "sensor": {
       "ups_state": {
-        "name": "Status"
+        "name": "USV-Status"
       },
       "input_voltage": {
         "name": "Eingangsspannung"
       },
       "output_load": {
-        "name": "Last"
+        "name": "Ausgangslast"
       },
       "battery_capacity": {
         "name": "Batterie-Ladung"
@@ -98,22 +98,22 @@
         "name": "Batteriespannung"
       },
       "battery_runtime": {
-        "name": "Batterielaufzeit"
+        "name": "Restlaufzeit der Batterie"
       },
       "recommended_runtime_limit": {
-        "name": "Empfohlene Laufzeitgrenze"
+        "name": "Berechnete Laufzeitgrenze (Soll)"
       },
       "manufacture_date": {
         "name": "Herstellungsdatum"
       },
       "battery_install_date": {
-        "name": "Batteriedatum"
+        "name": "Batterie eingebaut am"
       },
       "battery_status": {
         "name": "Batteriestatus"
       },
       "last_test_status": {
-        "name": "Ergebnis des Selbsttests"
+        "name": "Ergebnis des letzten Batterietests (Gerät)"
       },
       "sensitivity": {
         "name": "Empfindlichkeit für Eingangsleistung"
@@ -128,22 +128,22 @@
         "name": "Untere Umschaltschwelle"
       },
       "output_load_threshold": {
-        "name": "Überlasteinstellung"
+        "name": "Überlastschwelle (Gerät)"
       },
       "low_runtime_threshold": {
-        "name": "Niedrige Batterielaufzeit"
+        "name": "Laufzeitgrenze (Gerät)"
       },
       "time_on_battery_threshold": {
-        "name": "Schwelle Batteriebetrieb"
+        "name": "Zeit im Batteriebetrieb bis Abschaltung (Gerät)"
       },
       "os_shutdown_countdown": {
-        "name": "Zeit bis Systemabschaltung"
+        "name": "Herunterfahrzeit des Betriebssystems (Gerät)"
       },
       "battery_selftest_last_test": {
         "name": "Letzter Batterie-Selbsttest"
       },
       "battery_selftest_runtime": {
-        "name": "Akkulaufzeit nach letztem Selbsttest"
+        "name": "Restlaufzeit nach letztem Selbsttest"
       }
     },
     "button": {
@@ -164,7 +164,7 @@
     },
     "select": {
       "assumed_os_shutdown": {
-        "name": "Herunterfahrzeit des Betriebssystems (Einstellung)",
+        "name": "Angenommene Herunterfahrzeit des Betriebssystems (Einstellung)",
         "state": {
           "device": "Vom Gerät (Standard)",
           "60": "60 s",
@@ -176,7 +176,7 @@
     },
     "switch": {
       "turn_off_ups": {
-        "name": "USV nach dem Herunterfahren abschalten"
+        "name": "USV nach dem Herunterfahren des Betriebssystems abschalten"
       }
     },
     "text": {
@@ -202,7 +202,7 @@
       }
     },
     "apply_recommended_shutdown_settings": {
-      "name": "Empfohlene Herunterfahr-Einstellungen übernehmen",
+      "name": "Berechnete Herunterfahr-Einstellungen übernehmen",
       "description": "Schreibt die berechneten Einstellungen für das Herunterfahren nach Prüfung der aktuellen Werte auf die USV.",
       "fields": {
         "entry_id": {

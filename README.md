@@ -56,7 +56,7 @@ The integration runs the battery self test of the UPS (diagnostics page of Power
 - The test runs only while mains power is present (input voltage above 0). Otherwise it is postponed to a later poll.
 - A test counts as done only when PowerChute shows a new self test date. Otherwise the test is retried after one hour, and the problem is logged once.
 - After a confirmed test, the battery runtime that PowerChute shows is stored. The sensors **Last battery self test** and **Battery runtime after last self test** show both values. They survive a restart.
-- Service `run_battery_selftest` (admin only) runs the test now.
+- Service `run_battery_selftest` (admin only) runs the test now. The button **Run battery self test** does the same.
 - During the test the UPS switches to battery power for a short time.
 - Open point: the self test checks the battery. The runtime shown afterwards is PowerChute's own estimate, not a full discharge measurement. Check on your device whether this value is useful for you.
 
@@ -70,8 +70,9 @@ The integration calculates the runtime limit from the application delay that Pow
 - **Failed writes**: the integration retries automatically, at the first poll after the wait (at least 30 seconds, then doubling up to 10 minutes). Every retry is calculated again from the values that are current at that time. A limit outside 120 to 480 seconds is never written.
 - **Measurement of the OS shutdown time**: not implemented yet. The time is taken from the device or from the option until a measurement exists.
 - Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option right away. It reads the device first, reads the page again after the write and checks the stored values. Only administrators can call it.
-- Service `run_command_file_test` (admin only): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down. It is a service and not a button, because a button can be pressed by every user who may control entities.
+- Service `run_command_file_test` (admin only): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down. The button **Run command file test** does the same. Every user who may control the entities can press that button, so only grant control of the PowerChute entities to users you trust with a host shutdown.
 - Options (open the entry and choose **Configure**): safety margin (default 180 s, 60 to 240 s), OS shutdown time (default: from the device; or a fixed value 60, 120, 180 or 240 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`), battery self test interval (default 30 days, 1 to 365).
+- The same options are entities in the configuration category: the number entities **Safety margin** and **Battery self test interval**, the select **OS shutdown time setting**, the switch **Switch off the UPS after the OS shutdown**, and the text entity **Command file**. A change reloads the integration and calculates the settings again.
 
 ## Data update
 
@@ -163,7 +164,7 @@ Deleting the entry removes its device and its sensors. The stored password is re
 
 ## Limitations
 
-- Writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls (`apply_recommended_shutdown_settings` or `run_command_file_test`). Besides that it starts the battery self test (diagnostics page), and no other control commands.
+- Writes the shutdown settings on the UPS: automatically when they differ from the calculated values, and on the service call `apply_recommended_shutdown_settings`. It writes its own options when you change the entities or the options. Besides that it starts the battery self test (diagnostics page) and the command file test, through the services and the buttons. No other control commands.
 - The status texts (for example "Unbekannt, Überlastet") follow the language of the PowerChute web UI.
 - The integration reads the HTML pages of the web UI. A PowerChute update may change the page layout.
 - Device information is matched by the German and English labels of the web UI. Other languages are not

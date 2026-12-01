@@ -141,6 +141,7 @@ rules:
   entity-category:
     status: done
     comment: Settings, manufacture date, and last self test values use EntityCategory.DIAGNOSTIC.
+    # Writable option entities and the two buttons use EntityCategory.CONFIG.
   entity-device-class:
     status: done
     comment: Voltage, battery, and duration sensors use device classes. Text and percentage values have no matching device class.

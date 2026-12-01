@@ -21,7 +21,14 @@ from .const import CONF_VERIFY_SSL, DOMAIN
 from .coordinator import PowerChuteCoordinator, selftest_store
 from .services import async_register_services
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.TEXT,
+]
 
 type PowerChuteConfigEntry = ConfigEntry[PowerChuteCoordinator]
 
@@ -56,20 +63,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -
     coordinator = PowerChuteCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    _remove_button_entities(hass, entry)
+    _remove_legacy_buttons(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
 
-def _remove_button_entities(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:
-    """Remove the button of earlier versions; the command file test is a service now.
-
-    A button could be pressed by every user who may control the entity, but the
-    command file test shuts the host down and is admin only.
-    """
+def _remove_legacy_buttons(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:
+    """Remove the command button of earlier versions; the current buttons keep their IDs."""
+    host = entry.data[CONF_HOST]
+    legacy_ids = {
+        f"powerchute_{host}_command_file_test",
+        f"powerchute_{host}_run_command_file_test",
+    }
     registry = er.async_get(hass)
     for registry_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if registry_entry.domain == "button":
+        if registry_entry.domain == "button" and registry_entry.unique_id in legacy_ids:
             registry.async_remove(registry_entry.entity_id)
 
 

@@ -145,6 +145,44 @@
       "battery_selftest_runtime": {
         "name": "Akkulaufzeit nach letztem Selbsttest"
       }
+    },
+    "button": {
+      "run_battery_selftest": {
+        "name": "Batterie-Selbsttest starten"
+      },
+      "run_command_file_test": {
+        "name": "Befehlsdatei-Test starten"
+      }
+    },
+    "number": {
+      "safety_margin": {
+        "name": "Sicherheitszuschlag"
+      },
+      "selftest_interval": {
+        "name": "Intervall des Batterie-Selbsttests"
+      }
+    },
+    "select": {
+      "assumed_os_shutdown": {
+        "name": "Herunterfahrzeit des Betriebssystems (Einstellung)",
+        "state": {
+          "device": "Vom Gerät (Standard)",
+          "60": "60 s",
+          "120": "120 s",
+          "180": "180 s",
+          "240": "240 s"
+        }
+      }
+    },
+    "switch": {
+      "turn_off_ups": {
+        "name": "USV nach dem Herunterfahren abschalten"
+      }
+    },
+    "text": {
+      "command_file": {
+        "name": "Befehlsdatei"
+      }
     }
   },
   "exceptions": {

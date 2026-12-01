@@ -145,6 +145,44 @@
       "battery_selftest_runtime": {
         "name": "Battery runtime after last self test"
       }
+    },
+    "button": {
+      "run_battery_selftest": {
+        "name": "Run battery self test"
+      },
+      "run_command_file_test": {
+        "name": "Run command file test"
+      }
+    },
+    "number": {
+      "safety_margin": {
+        "name": "Safety margin"
+      },
+      "selftest_interval": {
+        "name": "Battery self test interval"
+      }
+    },
+    "select": {
+      "assumed_os_shutdown": {
+        "name": "OS shutdown time setting",
+        "state": {
+          "device": "From the device (default)",
+          "60": "60 s",
+          "120": "120 s",
+          "180": "180 s",
+          "240": "240 s"
+        }
+      }
+    },
+    "switch": {
+      "turn_off_ups": {
+        "name": "Switch off the UPS after the OS shutdown"
+      }
+    },
+    "text": {
+      "command_file": {
+        "name": "Command file"
+      }
     }
   },
   "exceptions": {

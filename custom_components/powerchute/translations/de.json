@@ -5,16 +5,27 @@
         "title": "Automatische Abschalteinstellungen",
         "data": {
           "safety_margin_seconds": "Sicherheitszuschlag (Sekunden)",
-          "assumed_os_shutdown_seconds": "Angenommene Zeit für das Herunterfahren des Betriebssystems",
+          "assumed_os_shutdown_seconds": "Zeit für das Herunterfahren des Betriebssystems",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten",
           "command_file": "Befehlsdatei"
         },
         "data_description": {
           "safety_margin_seconds": "Wird zur berechneten Laufzeitgrenze addiert. Standard: 180 Sekunden.",
-          "assumed_os_shutdown_seconds": "Dauer des Herunterfahrens des Betriebssystems, solange noch kein Messwert vorliegt. Standard: 180 Sekunden.",
+          "assumed_os_shutdown_seconds": "Standard: der Wert, der auf der PowerChute-Seite eingestellt ist. Ein Wert hier überschreibt ihn. Ist der Gerätewert nicht lesbar, gelten 180 Sekunden.",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten. Entspricht der Einstellung auf der PowerChute-Seite.",
           "command_file": "Befehlsdatei, die PowerChute vor dem Herunterfahren des Betriebssystems ausführt. Standard: host-shutdown.cmd."
         }
+      }
+    }
+  },
+  "selector": {
+    "os_shutdown_source": {
+      "options": {
+        "device": "Vom Gerät übernehmen (Standard)",
+        "60": "60 s",
+        "120": "120 s",
+        "180": "180 s",
+        "240": "240 s"
       }
     }
   },

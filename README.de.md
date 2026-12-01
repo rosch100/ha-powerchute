@@ -42,16 +42,20 @@ Die Einstellungen sind Diagnosesensoren und standardmäßig deaktiviert. Aktivie
 | Zeit bis Systemabschaltung | s | deaktiviert |
 | Empfohlene Laufzeitgrenze | s | aktiviert |
 
-Die Integration schreibt nur die Herunterfahr-Einstellungen, und nur, wenn du einen der Dienste `apply_recommended_shutdown_settings` oder `run_command_file_test` aufrufst. Beide Dienste können nur Administratoren aufrufen. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
+Die Integration schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Diensten `apply_recommended_shutdown_settings` und `run_command_file_test`. Die Dienste können nur Administratoren aufrufen. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
 
 ## Automatische Herunterfahr-Einstellungen
 
-Die Integration berechnet die Laufzeitgrenze aus der Anwendungsverzögerung, die PowerChute meldet, der angenommenen Dauer des Herunterfahrens des Betriebssystems und einem Sicherheitszuschlag (Optionen). Die Grenze muss zwischen 120 und 480 Sekunden liegen, dem Bereich des PowerChute-Feldes. Außerhalb dieses Bereichs zeigt der Sensor keinen Wert an.
+Die Integration berechnet die Laufzeitgrenze aus der Anwendungsverzögerung, die PowerChute meldet, der Zeit für das Herunterfahren des Betriebssystems und einem Sicherheitszuschlag (Optionen). Die Grenze muss zwischen 120 und 480 Sekunden liegen, dem Bereich des PowerChute-Feldes. Außerhalb dieses Bereichs zeigt der Sensor keinen Wert an.
 
-- **Empfohlene Laufzeitgrenze** (Sensor): Anwendungsverzögerung + Herunterfahrzeit des Betriebssystems (aufgerundet auf die nächste PowerChute-Stufe) + Sicherheitszuschlag.
-- Dienst `apply_recommended_shutdown_settings`: schreibt den Modus „Laufzeitgrenze“, die Laufzeitgrenze, die Herunterfahrzeit, die Befehlsdatei und die Option, die USV abzuschalten. Vorher liest er die Werte des Geräts neu, danach liest er die Seite erneut und prüft die gespeicherten Werte. Liegt die Grenze außerhalb von 120 bis 480 Sekunden, schreibt er nichts. Den Dienst können nur Administratoren aufrufen.
+- **Zeit für das Herunterfahren des Betriebssystems**: Standardmäßig wird der Wert genommen, der auf der PowerChute-Seite eingestellt ist (Option **Vom Gerät übernehmen**). In den Optionen kannst du stattdessen einen festen Wert wählen: 60, 120, 180 oder 240 Sekunden. Ist der Gerätewert nicht lesbar oder keine dieser Stufen, gelten 180 Sekunden, und es erscheint eine Warnung im Protokoll.
+- **Empfohlene Laufzeitgrenze** (Sensor): Anwendungsverzögerung + Zeit für das Herunterfahren des Betriebssystems (aufgerundet auf die nächste PowerChute-Stufe) + Sicherheitszuschlag.
+- **Automatisches Schreiben**: Weicht das Gerät von den berechneten Werten ab, schreibt die Integration sie. Das passiert bei jeder Abfrage, daher wird jede Änderung der berechneten Grenze übernommen. Nach jedem Schreiben prüft die Integration die gespeicherten Werte. Änderungen auf der PowerChute-Seite überschreibt das nächste automatische Schreiben.
+- **Fehlgeschlagenes Schreiben**: Die Integration wiederholt den Versuch automatisch, bei der ersten Abfrage nach Ablauf der Wartezeit. Die Wartezeit beträgt mindestens 30 Sekunden und verdoppelt sich danach bis höchstens 10 Minuten. Bei jedem Versuch wird die Grenze mit den dann aktuellen Werten neu berechnet. Eine Grenze außerhalb von 120 bis 480 Sekunden wird nie geschrieben.
+- **Messung der Herunterfahrzeit des Betriebssystems**: Noch nicht umgesetzt. Bis es eine Messung gibt, gilt der Wert des Geräts oder der Wert aus den Optionen.
+- Dienst `apply_recommended_shutdown_settings`: schreibt sofort den Modus „Laufzeitgrenze“, die Laufzeitgrenze, die Herunterfahrzeit, die Befehlsdatei und die Option, die USV abzuschalten. Vorher liest er die Werte des Geräts neu, danach liest er die Seite erneut und prüft die gespeicherten Werte. Den Dienst können nur Administratoren aufrufen.
 - Dienst `run_command_file_test` (nur für Administratoren): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren. Es ist ein Dienst und kein Button, weil jeder Benutzer, der Entitäten steuern darf, einen Button drücken könnte.
-- Optionen (öffne den Eintrag und wähle **Konfigurieren**): Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), angenommene Herunterfahrzeit des Betriebssystems (Standard 180 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`).
+- Optionen (öffne den Eintrag und wähle **Konfigurieren**): Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), Zeit für das Herunterfahren des Betriebssystems (Standard: vom Gerät übernehmen; oder fest 60, 120, 180 oder 240 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`).
 
 ## Datenaktualisierung
 
@@ -140,7 +144,7 @@ Beim Löschen des Eintrags werden das Gerät und seine Sensoren entfernt. Das ge
 
 ## Einschränkungen
 
-- Schreibt nur die Herunterfahr-Einstellungen, und nur bei einem Dienstaufruf (`apply_recommended_shutdown_settings` oder `run_command_file_test`). Keine anderen Steuerbefehle.
+- Schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Dienstaufrufen (`apply_recommended_shutdown_settings` oder `run_command_file_test`). Keine anderen Steuerbefehle.
 - Die Statustexte (zum Beispiel „Unbekannt, Überlastet“) richten sich nach der Sprache der PowerChute-Weboberfläche.
 - Die Integration liest die HTML-Seiten der Weboberfläche. Ein PowerChute-Update kann den Seitenaufbau ändern.
 - Gerätedaten werden über die deutschen und englischen Bezeichnungen der Weboberfläche erkannt. Andere Sprachen werden nicht erkannt.

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import voluptuous as vol
@@ -12,19 +11,15 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 
-from .client import PowerChuteError, PowerChuteUnverifiedError, parse_number
+from .client import PowerChuteError, PowerChuteUnverifiedError
 from .const import (
-    CONF_ASSUMED_OS_SHUTDOWN,
-    CONF_COMMAND_FILE,
-    CONF_SAFETY_MARGIN,
-    CONF_TURN_OFF_UPS,
     DOMAIN,
     SERVICE_APPLY_RECOMMENDED,
     SERVICE_RUN_COMMAND_FILE_TEST,
     options_with_defaults,
 )
 from .coordinator import PowerChuteCoordinator
-from .shutdown_recommendation import recommended_runtime_limit
+from .desired_settings import desired_shutdown_values
 from .shutdown_settings_form import ShutdownValues
 
 ATTR_ENTRY_ID = "entry_id"
@@ -32,43 +27,12 @@ ATTR_ENTRY_ID = "entry_id"
 SERVICE_SCHEMA = vol.Schema({vol.Required(ATTR_ENTRY_ID): cv.string})
 
 
-def _current_number(data: dict[str, Any], key: str) -> float:
-    """Return a value read from PowerChute; refuse to guess when it is missing."""
-    value = parse_number(data.get(key))
-    if value is None:
-        raise ServiceValidationError(
-            f"PowerChute value {key} is not known yet; try again after the next update"
-        )
-    return value
-
-
 def build_shutdown_values(
     data: dict[str, Any], options: dict[str, Any]
 ) -> ShutdownValues:
     """Return the shutdown settings to write, from current readings and the options."""
-    shutdown_type = data.get("shutdown_type")
-    if shutdown_type is None:
-        raise ServiceValidationError(
-            "PowerChute value shutdown_type is not known yet; try again after the next update"
-        )
-    # Rounded up: rounding down could leave the runtime limit below the application delay.
-    application_delay_seconds = math.ceil(_current_number(data, "os_shutdown_delay"))
-    time_on_battery = int(_current_number(data, "time_on_battery_threshold"))
-    os_shutdown_seconds = options[CONF_ASSUMED_OS_SHUTDOWN]
     try:
-        runtime_limit = recommended_runtime_limit(
-            application_delay_seconds, os_shutdown_seconds, options[CONF_SAFETY_MARGIN]
-        )
-        return ShutdownValues(
-            mode="run_limit",
-            time_on_battery=time_on_battery,
-            runtime_limit=runtime_limit,
-            shutdown_type=shutdown_type,
-            turn_off_ups=options[CONF_TURN_OFF_UPS],
-            os_shutdown_seconds=os_shutdown_seconds,
-            command_file=options[CONF_COMMAND_FILE],
-            application_delay_seconds=application_delay_seconds,
-        )
+        return desired_shutdown_values(data, options)
     except ValueError as err:
         raise ServiceValidationError(str(err)) from err
 

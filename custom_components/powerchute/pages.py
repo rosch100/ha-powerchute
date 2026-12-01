@@ -157,6 +157,8 @@ SHUTDOWNSETTINGS_FIELDS: Final[dict[str, str]] = {
     "turnOffCountdownSetting": "os_shutdown_countdown",
     "osShutdownDelay": "os_shutdown_delay",
     "shutdowntype_select": "shutdown_type",
+    # Hidden field with the current mode; the automatic settings need "run_limit".
+    "shutdown_setting_name": "shutdown_mode",
 }
 
 

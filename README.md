@@ -44,16 +44,20 @@ entity settings if you need them.
 | OS shutdown time | s | disabled |
 | Recommended runtime limit | s | enabled |
 
-The integration writes only the shutdown settings, and only when you call the service `apply_recommended_shutdown_settings` or `run_command_file_test`. Both services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
+The integration writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls `apply_recommended_shutdown_settings` and `run_command_file_test`. The services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
 
 ## Automatic shutdown settings
 
-The integration calculates the runtime limit from the application delay that PowerChute reports, the assumed time for the operating system to shut down, and a safety margin (options). The limit must be between 120 and 480 seconds, the range of the PowerChute field. Outside that range the sensor shows no value.
+The integration calculates the runtime limit from the application delay that PowerChute reports, the time for the operating system to shut down, and a safety margin (options). The limit must be between 120 and 480 seconds, the range of the PowerChute field. Outside that range the sensor shows no value.
 
+- **OS shutdown time**: by default the value that is set on the PowerChute page is used (option **From the device**). You can choose a fixed value from 60, 120, 180 or 240 seconds in the options instead. If the device value cannot be read or is not one of these choices, 180 seconds are used and a warning is logged.
 - **Recommended runtime limit** (sensor): application delay + OS shutdown time (rounded up to the next PowerChute choice) + safety margin.
-- Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option. It reads the device first, reads the page again after the write and checks the stored values. It writes nothing when the limit is outside 120 to 480 seconds. Only administrators can call it.
+- **Automatic writing**: when the device does not show the calculated values, the integration writes them. This happens on every poll, so every change of the calculated limit is applied. The values are checked after each write. Changes made on the PowerChute page are overwritten by the next automatic write.
+- **Failed writes**: the integration retries automatically, at the first poll after the wait (at least 30 seconds, then doubling up to 10 minutes). Every retry is calculated again from the values that are current at that time. A limit outside 120 to 480 seconds is never written.
+- **Measurement of the OS shutdown time**: not implemented yet. The time is taken from the device or from the option until a measurement exists.
+- Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option right away. It reads the device first, reads the page again after the write and checks the stored values. Only administrators can call it.
 - Service `run_command_file_test` (admin only): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down. It is a service and not a button, because a button can be pressed by every user who may control entities.
-- Options (open the entry and choose **Configure**): safety margin (default 180 s, 60 to 240 s), assumed OS shutdown time (default 180 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`).
+- Options (open the entry and choose **Configure**): safety margin (default 180 s, 60 to 240 s), OS shutdown time (default: from the device; or a fixed value 60, 120, 180 or 240 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`).
 
 ## Data update
 
@@ -145,7 +149,7 @@ Deleting the entry removes its device and its sensors. The stored password is re
 
 ## Limitations
 
-- Writes only the shutdown settings, and only on a service call (`apply_recommended_shutdown_settings` or `run_command_file_test`). No other control commands.
+- Writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls (`apply_recommended_shutdown_settings` or `run_command_file_test`). No other control commands.
 - The status texts (for example "Unbekannt, Überlastet") follow the language of the PowerChute web UI.
 - The integration reads the HTML pages of the web UI. A PowerChute update may change the page layout.
 - Device information is matched by the German and English labels of the web UI. Other languages are not

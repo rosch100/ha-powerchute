@@ -148,32 +148,15 @@ SENSORS: tuple[PCSensorDescription, ...] = (
 
 _DIAGNOSTIC = EntityCategory.DIAGNOSTIC
 
-# Device information (/helpabout), battery and settings values. Read-only; the
+# Battery, settings and manufacture values (/helpabout and the other pages). Read-only; the
 # integration never writes these values back.
 SETTINGS_SENSORS: tuple[PCSensorDescription, ...] = (
-    PCSensorDescription(
-        key="ups_model",
-        translation_key="ups_model",
-        numeric=False,
-        entity_category=_DIAGNOSTIC,
-    ),
-    PCSensorDescription(
-        key="firmware",
-        translation_key="firmware",
-        numeric=False,
-        entity_category=_DIAGNOSTIC,
-    ),
-    PCSensorDescription(
-        key="serial",
-        translation_key="serial",
-        numeric=False,
-        entity_category=_DIAGNOSTIC,
-    ),
+    # Model, firmware and serial number are device information (see device.py); the
+    # manufacture date has no field there, so it stays a normal sensor.
     PCSensorDescription(
         key="manufacture_date",
         translation_key="manufacture_date",
         numeric=False,
-        entity_category=_DIAGNOSTIC,
     ),
     PCSensorDescription(
         key="battery_install_date",

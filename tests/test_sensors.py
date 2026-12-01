@@ -91,6 +91,41 @@ def test_device_name_uses_model_and_ignores_placeholders(
     assert device.model == expected_model
 
 
+@pytest.mark.parametrize(
+    ("firmware", "serial", "expected_sw", "expected_serial"),
+    [
+        (
+            "924.Z3 .I / 01.01a",
+            "EXAMPLE0000001",
+            "924.Z3 .I / 01.01a",
+            "EXAMPLE0000001",
+        ),
+        ("---", "", None, None),
+        (None, None, None, None),
+    ],
+)
+def test_firmware_and_serial_are_device_information(
+    firmware: str | None,
+    serial: str | None,
+    expected_sw: str | None,
+    expected_serial: str | None,
+) -> None:
+    entry = MagicMock()
+    entry.data = {CONF_HOST: "pc.example", CONF_PORT: 6547}
+
+    device = _device_info(entry, {"firmware": firmware, "serial": serial})
+
+    assert device.sw_version == expected_sw
+    assert device.serial_number == expected_serial
+
+
+def test_firmware_serial_and_model_are_not_sensors() -> None:
+    keys = {description.key for description in ALL_SENSORS}
+    for removed in ("ups_model", "firmware", "serial"):
+        assert removed not in keys
+    assert "manufacture_date" in keys
+
+
 def test_sensor_keys_are_unique() -> None:
     keys = [d.key for d in ALL_SENSORS]
 

@@ -17,8 +17,8 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt.
 
 Die Sensoren für USV-Status, Eingangsspannung, Last, Batterie-Ladung, Batteriestatus und empfohlene Laufzeitgrenze sind standardmäßig aktiv. Batteriespannung und
-Batterielaufzeit sind wie bei der NUT-Integration standardmäßig deaktiviert. Die Gerätedaten und Einstellungen sind
-Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
+Batterielaufzeit sind wie bei der NUT-Integration standardmäßig deaktiviert. USV-Modell, Firmware und Seriennummer stehen in den Geräte-Informationen und nicht als Sensoren, wie bei der NUT-Integration.
+Die Einstellungen sind Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
 
 | Sensor | Einheit | Standard |
 |---|---|---|
@@ -29,10 +29,7 @@ Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in de
 | Batteriespannung | V | deaktiviert |
 | Batterielaufzeit | s | deaktiviert |
 | Batteriestatus | | aktiv |
-| USV-Modell | | deaktiviert |
-| Firmware | | deaktiviert |
-| Seriennummer | | deaktiviert |
-| Herstellungsdatum | | deaktiviert |
+| Herstellungsdatum | | aktiv |
 | Batteriedatum | | deaktiviert |
 | Ergebnis des Selbsttests | | deaktiviert |
 | Empfindlichkeit für Eingangsleistung | | deaktiviert |

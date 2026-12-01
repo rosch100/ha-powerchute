@@ -147,7 +147,7 @@ rules:
     comment: Voltage, battery, and duration sensors use device classes. Text and percentage values have no matching device class.
   entity-disabled-by-default:
     status: done
-    comment: Diagnostic sensors (settings, manufacture date, last self test) and battery voltage and runtime are disabled by default, as in the NUT integration.
+    comment: Only the values for shutdown decisions and the battery test are enabled by default. Other sensors are disabled. Device settings and diagnostic values use the diagnostic category, because Home Assistant does not allow sensors in the configuration category.
   entity-translations:
     status: done
     comment: Sensor names come from strings.json and translations.

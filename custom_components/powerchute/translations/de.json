@@ -110,22 +110,22 @@
         "name": "Batterie eingebaut am"
       },
       "battery_status": {
-        "name": "Batteriestatus"
+        "name": "Batteriezustand"
       },
       "last_test_status": {
-        "name": "Ergebnis des letzten Batterietests (Gerät)"
+        "name": "Ergebnis des letzten Batterie-Selbsttests (Gerät)"
       },
       "sensitivity": {
-        "name": "Empfindlichkeit für Eingangsleistung"
+        "name": "Empfindlichkeit für Eingangsleistung (Gerät)"
       },
       "audible_alarm": {
-        "name": "Piepser-Status"
+        "name": "Piepser (Gerät)"
       },
       "high_transfer_voltage": {
-        "name": "Obere Umschaltschwelle"
+        "name": "Obere Umschaltschwelle (Gerät)"
       },
       "low_transfer_voltage": {
-        "name": "Untere Umschaltschwelle"
+        "name": "Untere Umschaltschwelle (Gerät)"
       },
       "output_load_threshold": {
         "name": "Überlastschwelle (Gerät)"
@@ -140,7 +140,7 @@
         "name": "Herunterfahrzeit des Betriebssystems (Gerät)"
       },
       "battery_selftest_last_test": {
-        "name": "Letzter Batterie-Selbsttest"
+        "name": "Datum letzter Batterie-Selbsttest"
       },
       "battery_selftest_runtime": {
         "name": "Restlaufzeit nach letztem Selbsttest"

@@ -69,10 +69,10 @@ async def test_setup_creates_sensors(hass: HomeAssistant, fake_status: None) -> 
     assert hass.states.get(entity_id("RealPowerPct")).state == "1.0"
     # The sample has no battery (0,0 % at 3,5 VDC): battery values are unavailable.
     assert hass.states.get(entity_id("BatteryCharge")).state == "unavailable"
-    # Battery runtime is disabled by default (as in the NUT integration): no state.
+    # Battery runtime is enabled by default: it is the value for shutdown decisions.
     runtime_id = entity_id("RuntimeRemaining")
-    assert registry.async_get(runtime_id).disabled_by is not None
-    assert hass.states.get(runtime_id) is None
+    assert registry.async_get(runtime_id).disabled_by is None
+    assert hass.states.get(runtime_id) is not None
     assert hass.states.get(entity_id("DeviceStatus")).state == "Unbekannt, Überlastet"
     # Model, firmware and serial number are device information, not sensors.
     for key in ("ups_model", "firmware", "serial"):

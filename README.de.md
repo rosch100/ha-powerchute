@@ -16,35 +16,39 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 
 Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt.
 
-Die Sensoren für USV-Status, Eingangsspannung, Ausgangslast, Batterie-Ladung, Batteriestatus und berechnete Laufzeitgrenze (Soll) sind standardmäßig aktiv. Batteriespannung und
-Restlaufzeit der Batterie sind wie bei der NUT-Integration standardmäßig deaktiviert. USV-Modell, Firmware und Seriennummer stehen in den Geräte-Informationen und nicht als Sensoren, wie bei der NUT-Integration.
-Die Einstellungen, das Herstellungsdatum und die Werte des letzten Selbsttests sind Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
+Aktiv sind nur die Werte, die für Abschaltentscheidungen und den Batterietest wichtig sind. Alle anderen sind deaktiviert. Die Werte mit „(Gerät)“ stehen in der Kategorie Diagnose, weil Home Assistant Sensoren nicht in der Kategorie Konfiguration zulässt.
 
-| Sensor | Einheit | Standard |
-|---|---|---|
-| USV-Status (Text) | | aktiv |
-| Eingangsspannung | V | aktiv |
-| Ausgangslast | % | aktiv |
-| Batterie-Ladung | % | aktiv |
-| Batteriespannung | V | deaktiviert |
-| Restlaufzeit der Batterie | s | deaktiviert |
-| Batteriestatus | | aktiv |
-| Herstellungsdatum | | deaktiviert |
-| Batterie eingebaut am | | deaktiviert |
-| Ergebnis des letzten Batterietests (Gerät) | | deaktiviert |
-| Empfindlichkeit für Eingangsleistung | | deaktiviert |
-| Piepser-Status | | deaktiviert |
-| Obere Umschaltschwelle | V | deaktiviert |
-| Untere Umschaltschwelle | V | deaktiviert |
-| Überlastschwelle (Gerät) | % | deaktiviert |
-| Laufzeitgrenze (Gerät) | s | deaktiviert |
-| Zeit im Batteriebetrieb bis Abschaltung (Gerät) | s | deaktiviert |
-| Herunterfahrzeit des Betriebssystems (Gerät) | s | deaktiviert |
-| Berechnete Laufzeitgrenze (Soll) | s | aktiviert |
-| Letzter Batterie-Selbsttest | | deaktiviert |
-| Restlaufzeit nach letztem Selbsttest | s | deaktiviert |
+| Sensor | Einheit | Kategorie | Standard |
+|---|---|---|---|
+| USV-Status (Text) | | – | aktiv |
+| Eingangsspannung | V | – | aktiv |
+| Ausgangslast | % | – | aktiv |
+| Batterie-Ladung | % | – | aktiv |
+| Restlaufzeit der Batterie | s | – | aktiv |
+| Batteriezustand | Text | – | aktiv |
+| Batteriespannung | V | – | deaktiviert |
+| Datum letzter Batterie-Selbsttest | | – | aktiv |
+| Restlaufzeit nach letztem Selbsttest | s | – | aktiv |
+| Berechnete Laufzeitgrenze (Soll) | s | – | aktiv |
+| Laufzeitgrenze (Gerät) | s | Diagnose | aktiv |
+| Herunterfahrzeit des Betriebssystems (Gerät) | s | Diagnose | aktiv |
+| Zeit im Batteriebetrieb bis Abschaltung (Gerät) | s | Diagnose | aktiv |
+| Ergebnis des letzten Batterie-Selbsttests (Gerät) | | Diagnose | deaktiviert |
+| Herstellungsdatum | | Diagnose | deaktiviert |
+| Batterie eingebaut am | | Diagnose | deaktiviert |
+| Überlastschwelle (Gerät) | % | Diagnose | deaktiviert |
+| Obere Umschaltschwelle (Gerät) | V | Diagnose | deaktiviert |
+| Untere Umschaltschwelle (Gerät) | V | Diagnose | deaktiviert |
+| Empfindlichkeit für Eingangsleistung (Gerät) | | Diagnose | deaktiviert |
+| Piepser (Gerät) | | Diagnose | deaktiviert |
 
-Die Werte mit „(Gerät)“ zeigen die Einstellungen, die auf der PowerChute-Seite stehen. Die **berechnete Laufzeitgrenze (Soll)** ist kein Messwert und keine Einstellung, die du direkt ändern kannst. Die Integration berechnet sie aus den Werten der Optionen und der PowerChute-Seite und schreibt sie auf das Gerät, wenn die Laufzeitgrenze (Gerät) davon abweicht.
+Begriffe:
+
+- **Batteriezustand**: der Zustand des Akkus, wie das Gerät ihn meldet. Ist keine Batterie eingebaut, zeigt der Sensor nicht verfügbar an.
+- **Berechnete Laufzeitgrenze (Soll)**: kein Messwert und keine Einstellung, die du direkt ändern kannst. Die Integration berechnet sie aus den Optionen und den PowerChute-Werten. Weicht das Gerät davon ab, schreibt die Integration sie auf das Gerät.
+- **Laufzeitgrenze (Gerät)**: der Wert, den PowerChute tatsächlich eingestellt hat. Vergleiche ihn mit der berechneten Laufzeitgrenze (Soll).
+
+Die Integration schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Diensten `apply_recommended_shutdown_settings` und `run_command_file_test`.
 
 Die Integration schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Diensten `apply_recommended_shutdown_settings` und `run_command_file_test`. Die Dienste können nur Administratoren aufrufen. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
 

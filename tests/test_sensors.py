@@ -50,7 +50,10 @@ def test_missing_value_is_none() -> None:
 
 def test_diagnostic_sensors_are_disabled_by_default() -> None:
     diagnostic = [
-        d for d in SETTINGS_SENSORS if d.entity_category is EntityCategory.DIAGNOSTIC
+        d
+        for d in SETTINGS_SENSORS
+        if d.entity_category is EntityCategory.DIAGNOSTIC
+        and d.key not in ENABLED_BY_DEFAULT
     ]
     assert diagnostic
     for description in diagnostic:
@@ -65,10 +68,28 @@ def test_battery_runtime_is_reported_in_seconds() -> None:
     assert sensor.entity_description.native_unit_of_measurement == "s"
 
 
-def test_battery_voltage_and_runtime_are_disabled_by_default_like_nut() -> None:
-    for key in ("VoltageDC", "RuntimeRemaining"):
-        assert _sensor(key, {})._attr_entity_registry_enabled_default is False, key
-    assert _sensor("BatteryCharge", {})._attr_entity_registry_enabled_default is True
+# Enabled by default: the values that matter for shutdown decisions and battery checks.
+# All other sensors are disabled by default.
+ENABLED_BY_DEFAULT = {
+    "DeviceStatus",
+    "InputVoltage",
+    "RealPowerPct",
+    "BatteryCharge",
+    "RuntimeRemaining",
+    "battery_status",
+    "selftest_last_test",
+    "selftest_runtime_seconds",
+    "recommended_runtime_limit",
+    "low_runtime_threshold",
+    "os_shutdown_countdown",
+    "time_on_battery_threshold",
+}
+
+
+def test_only_the_listed_sensors_are_enabled_by_default() -> None:
+    for description in (*SENSORS, *SETTINGS_SENSORS):
+        enabled = _sensor(description.key, {})._attr_entity_registry_enabled_default
+        assert enabled is (description.key in ENABLED_BY_DEFAULT), description.key
 
 
 @pytest.mark.parametrize(

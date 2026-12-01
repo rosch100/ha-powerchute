@@ -110,22 +110,22 @@
         "name": "Battery installed on"
       },
       "battery_status": {
-        "name": "Battery status"
+        "name": "Battery condition"
       },
       "last_test_status": {
-        "name": "Last battery test result (device)"
+        "name": "Last battery self test result (device)"
       },
       "sensitivity": {
-        "name": "Input power sensitivity"
+        "name": "Input power sensitivity (device)"
       },
       "audible_alarm": {
-        "name": "Beeper status"
+        "name": "Beeper (device)"
       },
       "high_transfer_voltage": {
-        "name": "High voltage transfer"
+        "name": "High transfer voltage (device)"
       },
       "low_transfer_voltage": {
-        "name": "Low voltage transfer"
+        "name": "Low transfer voltage (device)"
       },
       "output_load_threshold": {
         "name": "Overload threshold (device)"
@@ -140,7 +140,7 @@
         "name": "OS shutdown time (device)"
       },
       "battery_selftest_last_test": {
-        "name": "Last battery self test"
+        "name": "Last battery self test date"
       },
       "battery_selftest_runtime": {
         "name": "Remaining runtime after last self test"

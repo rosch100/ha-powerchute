@@ -17,36 +17,37 @@ way the browser does and reads its pages.
 
 Names follow the Home Assistant NUT integration where a value has an equivalent there.
 
-The UPS status, input voltage, output load, battery charge, battery status, and the calculated runtime limit (target) are enabled by default. Battery voltage and remaining battery runtime
-are disabled by default, as in the NUT integration. The model, firmware, and serial number are shown in the device information, not as sensors, as the NUT integration does.
-The settings, the manufacture date, and the last self test values are diagnostic sensors and are disabled by default. Enable them under the device's
-entity settings if you need them.
+Only the values for shutdown decisions and the battery test are enabled by default. All other sensors are disabled. Values marked "(device)" are in the diagnostic category, because Home Assistant does not allow sensors in the configuration category.
 
-| Sensor | Unit | Default |
-|---|---|---|
-| UPS status (text) | | enabled |
-| Input voltage | V | enabled |
-| Output load | % | enabled |
-| Battery charge | % | enabled |
-| Battery voltage | V | disabled |
-| Remaining battery runtime | s | disabled |
-| Battery status | | enabled |
-| Manufacture date | | disabled |
-| Battery installed on | | disabled |
-| Last battery test result (device) | | disabled |
-| Input power sensitivity | | disabled |
-| Beeper status | | disabled |
-| High voltage transfer | V | disabled |
-| Low voltage transfer | V | disabled |
-| Overload threshold (device) | % | disabled |
-| Runtime limit (device) | s | disabled |
-| Time on battery before shutdown (device) | s | disabled |
-| OS shutdown time (device) | s | disabled |
-| Calculated runtime limit (target) | s | enabled |
-| Last battery self test | | disabled |
-| Remaining runtime after last self test | s | disabled |
+| Sensor | Unit | Category | Default |
+|---|---|---|---|
+| UPS status (text) | | – | enabled |
+| Input voltage | V | – | enabled |
+| Output load | % | – | enabled |
+| Battery charge | % | – | enabled |
+| Remaining battery runtime | s | – | enabled |
+| Battery condition | text | – | enabled |
+| Battery voltage | V | – | disabled |
+| Last battery self test date | | – | enabled |
+| Remaining runtime after last self test | s | – | enabled |
+| Calculated runtime limit (target) | s | – | enabled |
+| Runtime limit (device) | s | Diagnostic | enabled |
+| OS shutdown time (device) | s | Diagnostic | enabled |
+| Time on battery before shutdown (device) | s | Diagnostic | enabled |
+| Last battery self test result (device) | | Diagnostic | disabled |
+| Manufacture date | | Diagnostic | disabled |
+| Battery installed on | | Diagnostic | disabled |
+| Overload threshold (device) | % | Diagnostic | disabled |
+| High transfer voltage (device) | V | Diagnostic | disabled |
+| Low transfer voltage (device) | V | Diagnostic | disabled |
+| Input power sensitivity (device) | | Diagnostic | disabled |
+| Beeper (device) | | Diagnostic | disabled |
 
-The values marked "(device)" show the settings on the PowerChute page. The **calculated runtime limit (target)** is not a measurement, and you cannot change it directly. The integration calculates it from the options and the PowerChute values, and writes it to the device when the runtime limit (device) differs.
+Terms:
+
+- **Battery condition**: the battery state as the device reports it. Without an installed battery the sensor shows unavailable.
+- **Calculated runtime limit (target)**: not a measured value and not a setting you can change directly. The integration calculates it from the options and the PowerChute values. If the device differs, the integration writes it to the device.
+- **Runtime limit (device)**: the value PowerChute actually has set. Compare it with the calculated runtime limit (target).
 
 The integration writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls `apply_recommended_shutdown_settings` and `run_command_file_test`. The services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
 

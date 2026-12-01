@@ -98,6 +98,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         key="DeviceStatus",
         translation_key="ups_state",
         numeric=False,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="InputVoltage",
@@ -105,12 +106,14 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="RealPowerPct",
         translation_key="output_load",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="BatteryCharge",
@@ -119,6 +122,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         device_class=SensorDeviceClass.BATTERY,
         state_class=SensorStateClass.MEASUREMENT,
         requires_battery=True,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="VoltageDC",
@@ -126,8 +130,8 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
         requires_battery=True,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="RuntimeRemaining",
@@ -137,8 +141,8 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         # The status page shows minutes; the sensor reports seconds like PowerMaster+.
         scale=60,
-        entity_registry_enabled_default=False,
         requires_battery=True,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="recommended_runtime_limit",
@@ -147,14 +151,15 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_recommended_runtime_limit,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="selftest_last_test",
         translation_key="battery_selftest_last_test",
         device_class=SensorDeviceClass.TIMESTAMP,
         numeric=False,
-        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_selftest_last_test,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="selftest_runtime_seconds",
@@ -164,11 +169,10 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         requires_battery=True,
         value_fn=_selftest_runtime,
+        entity_registry_enabled_default=True,
     ),
 )
 
-
-_DIAGNOSTIC = EntityCategory.DIAGNOSTIC
 
 # Battery, settings and manufacture values (/helpabout and the other pages). Read-only; the
 # integration never writes these values back.
@@ -179,79 +183,91 @@ SETTINGS_SENSORS: tuple[PCSensorDescription, ...] = (
         key="manufacture_date",
         translation_key="manufacture_date",
         numeric=False,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="battery_install_date",
         translation_key="battery_install_date",
         numeric=False,
-        entity_category=_DIAGNOSTIC,
         requires_battery=True,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="battery_status",
         translation_key="battery_status",
         numeric=False,
         requires_battery=True,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="last_test_status",
         translation_key="last_test_status",
         numeric=False,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="sensitivity",
         translation_key="sensitivity",
         numeric=False,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="audible_alarm",
         translation_key="audible_alarm",
         numeric=False,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="high_transfer_voltage",
         translation_key="high_transfer_voltage",
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="low_transfer_voltage",
         translation_key="low_transfer_voltage",
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="output_load_threshold",
         translation_key="output_load_threshold",
         native_unit_of_measurement=PERCENTAGE,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     PCSensorDescription(
         key="low_runtime_threshold",
         translation_key="low_runtime_threshold",
         native_unit_of_measurement=UnitOfTime.SECONDS,
         device_class=SensorDeviceClass.DURATION,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="time_on_battery_threshold",
         translation_key="time_on_battery_threshold",
         native_unit_of_measurement=UnitOfTime.SECONDS,
         device_class=SensorDeviceClass.DURATION,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="os_shutdown_countdown",
         translation_key="os_shutdown_countdown",
         native_unit_of_measurement=UnitOfTime.SECONDS,
         device_class=SensorDeviceClass.DURATION,
-        entity_category=_DIAGNOSTIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=True,
     ),
 )
 
@@ -300,10 +316,9 @@ class PowerChuteSensor(CoordinatorEntity[PowerChuteCoordinator], SensorEntity):
         self._options = options
         self._attr_has_entity_name = True
         self._attr_unique_id = f"powerchute_{host}_{description.key}"
-        # Diagnostic values are disabled by default, as in the PowerMaster+ integration.
+        # The default is set per description; see SENSORS and SETTINGS_SENSORS.
         self._attr_entity_registry_enabled_default = (
             description.entity_registry_enabled_default
-            and description.entity_category is None
         )
         self._attr_device_info = device_info
 

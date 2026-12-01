@@ -15,7 +15,7 @@ way the browser does and reads its pages.
 
 ## Sensors
 
-Names follow the Home Assistant NUT integration where a value has an equivalent there.
+Names follow the Home Assistant NUT integration where a value has an equivalent there. Entity IDs are built from the device name and the English sensor name, for example `sensor.powerchute_back_ups_xs_700u_battery_charge`.
 
 Only the values for shutdown decisions and the battery test are enabled by default. All other sensors are disabled. Values marked "(device)" are in the diagnostic category, because Home Assistant does not allow sensors in the configuration category.
 
@@ -58,7 +58,7 @@ The integration runs the battery self test of the UPS (diagnostics page of Power
 - The first interval starts at the setup, so no test runs right after the installation.
 - The test runs only while mains power is present (input voltage above 0). Otherwise it is postponed to a later poll.
 - A test counts as done only when PowerChute shows a new self test date. Otherwise the test is retried after one hour, and the problem is logged once.
-- After a confirmed test, the remaining runtime that PowerChute shows is stored. The sensors **Last battery self test** and **Remaining runtime after last self test** show both values. They survive a restart.
+- After a confirmed test, the remaining runtime that PowerChute shows is stored. The sensors **Last battery self test date** and **Remaining runtime after last self test** show both values. They survive a restart.
 - Service `run_battery_selftest` (admin only) runs the test now. The button **Run battery self test** does the same.
 - During the test the UPS switches to battery power for a short time.
 - Open point: the self test checks the battery. The runtime shown afterwards is PowerChute's own estimate, not a full discharge measurement. Check on your device whether this value is useful for you.
@@ -105,9 +105,9 @@ automation:
   - alias: "UPS battery low"
     triggers:
       - trigger: numeric_state
-        # Replace with the entity ID of the battery charge sensor of your UPS
-        # (Settings → Devices & services → Entities).
-        entity_id: sensor.your_ups_battery_charge
+        # Example for the device "PowerChute Back-UPS XS 700U". Check the entity ID of your UPS
+        # under Settings → Devices & services → Entities.
+        entity_id: sensor.powerchute_back_ups_xs_700u_battery_charge
         below: 50
     actions:
       - action: notify.mobile_app_phone

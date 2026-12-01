@@ -14,7 +14,7 @@ Die Integration meldet sich wie der Browser an der lokalen PowerChute-Weboberfl�
 
 ## Sensoren
 
-Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt.
+Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort einen entsprechenden Wert gibt. Die Entity-IDs setzen sich aus dem Gerätenamen und dem englischen Namen des Sensors zusammen, zum Beispiel `sensor.powerchute_back_ups_xs_700u_battery_charge`.
 
 Aktiv sind nur die Werte, die für Abschaltentscheidungen und den Batterietest wichtig sind. Alle anderen sind deaktiviert. Die Werte mit „(Gerät)“ stehen in der Kategorie Diagnose, weil Home Assistant Sensoren nicht in der Kategorie Konfiguration zulässt.
 
@@ -44,11 +44,9 @@ Aktiv sind nur die Werte, die für Abschaltentscheidungen und den Batterietest w
 
 Begriffe:
 
-- **Batteriezustand**: der Zustand des Akkus, wie das Gerät ihn meldet. Ist keine Batterie eingebaut, zeigt der Sensor nicht verfügbar an.
+- **Batteriezustand**: der Zustand des Akkus, wie das Gerät ihn meldet. Ist keine Batterie eingebaut, ist der Sensor nicht verfügbar.
 - **Berechnete Laufzeitgrenze (Soll)**: kein Messwert und keine Einstellung, die du direkt ändern kannst. Die Integration berechnet sie aus den Optionen und den PowerChute-Werten. Weicht das Gerät davon ab, schreibt die Integration sie auf das Gerät.
 - **Laufzeitgrenze (Gerät)**: der Wert, den PowerChute tatsächlich eingestellt hat. Vergleiche ihn mit der berechneten Laufzeitgrenze (Soll).
-
-Die Integration schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Diensten `apply_recommended_shutdown_settings` und `run_command_file_test`.
 
 Die Integration schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Diensten `apply_recommended_shutdown_settings` und `run_command_file_test`. Die Dienste können nur Administratoren aufrufen. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
 
@@ -59,7 +57,7 @@ Die Integration führt den Batterie-Selbsttest der USV (Seite Diagnose von Power
 - Das erste Intervall beginnt mit der Einrichtung, daher läuft direkt nach der Installation kein Test.
 - Der Test läuft nur bei Netzspannung (Eingangsspannung größer als 0). Sonst wird er auf eine spätere Abfrage verschoben.
 - Ein Test gilt nur als erledigt, wenn PowerChute ein neues Datum des Selbsttests anzeigt. Sonst wird der Test nach einer Stunde erneut versucht, und das Problem wird einmal protokolliert.
-- Nach einem bestätigten Test speichert die Integration die Restlaufzeit, die PowerChute nach dem Test anzeigt. Die Sensoren **Letzter Batterie-Selbsttest** und **Restlaufzeit nach letztem Selbsttest** zeigen beide Werte. Sie bleiben nach einem Neustart erhalten.
+- Nach einem bestätigten Test speichert die Integration die Restlaufzeit, die PowerChute nach dem Test anzeigt. Die Sensoren **Datum letzter Batterie-Selbsttest** und **Restlaufzeit nach letztem Selbsttest** zeigen beide Werte. Sie bleiben nach einem Neustart erhalten.
 - Dienst `run_battery_selftest` (nur für Administratoren) führt den Test sofort aus. Der Button **Batterie-Selbsttest starten** tut dasselbe.
 - Während des Tests wechselt die USV kurz in den Batteriebetrieb.
 - Offener Punkt: Der Selbsttest prüft den Akku. Die danach angezeigte Laufzeit ist eine Schätzung von PowerChute, keine vollständige Entladungsmessung. Prüfe an deinem Gerät, ob dieser Wert für dich brauchbar ist.
@@ -105,9 +103,9 @@ automation:
   - alias: "USV-Akku niedrig"
     triggers:
       - trigger: numeric_state
-        # Ersetze durch die Entitäts-ID des Sensors „Batterie-Ladung“ deiner USV
-        # (Einstellungen → Geräte & Dienste → Entitäten).
-        entity_id: sensor.your_ups_battery_charge
+        # Beispiel für das Gerät „PowerChute Back-UPS XS 700U“. Prüfe die Entitäts-ID deiner USV
+        # unter Einstellungen → Geräte & Dienste → Entitäten.
+        entity_id: sensor.powerchute_back_ups_xs_700u_battery_charge
         below: 50
     actions:
       - action: notify.mobile_app_handy

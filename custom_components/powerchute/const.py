@@ -30,6 +30,7 @@ DEFAULT_OPTIONS: dict[str, Any] = {
 }
 
 SERVICE_APPLY_RECOMMENDED = "apply_recommended_shutdown_settings"
+SERVICE_RUN_COMMAND_FILE_TEST = "run_command_file_test"
 
 
 def options_with_defaults(options: Any) -> dict[str, Any]:

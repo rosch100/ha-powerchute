@@ -1,7 +1,8 @@
-"""Service that writes the recommended shutdown settings to PowerChute."""
+"""Services that write the shutdown settings and run the command file test of PowerChute."""
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import voluptuous as vol
@@ -19,8 +20,10 @@ from .const import (
     CONF_TURN_OFF_UPS,
     DOMAIN,
     SERVICE_APPLY_RECOMMENDED,
+    SERVICE_RUN_COMMAND_FILE_TEST,
     options_with_defaults,
 )
+from .coordinator import PowerChuteCoordinator
 from .shutdown_recommendation import recommended_runtime_limit
 from .shutdown_settings_form import ShutdownValues
 
@@ -29,14 +32,14 @@ ATTR_ENTRY_ID = "entry_id"
 SERVICE_SCHEMA = vol.Schema({vol.Required(ATTR_ENTRY_ID): cv.string})
 
 
-def _current_integer(data: dict[str, Any], key: str) -> int:
-    """Return a value read from PowerChute as an integer; refuse to guess when missing."""
+def _current_number(data: dict[str, Any], key: str) -> float:
+    """Return a value read from PowerChute; refuse to guess when it is missing."""
     value = parse_number(data.get(key))
     if value is None:
         raise ServiceValidationError(
             f"PowerChute value {key} is not known yet; try again after the next update"
         )
-    return int(value)
+    return value
 
 
 def build_shutdown_values(
@@ -48,8 +51,9 @@ def build_shutdown_values(
         raise ServiceValidationError(
             "PowerChute value shutdown_type is not known yet; try again after the next update"
         )
-    application_delay_seconds = _current_integer(data, "os_shutdown_delay")
-    time_on_battery = _current_integer(data, "time_on_battery_threshold")
+    # Rounded up: rounding down could leave the runtime limit below the application delay.
+    application_delay_seconds = math.ceil(_current_number(data, "os_shutdown_delay"))
+    time_on_battery = int(_current_number(data, "time_on_battery_threshold"))
     os_shutdown_seconds = options[CONF_ASSUMED_OS_SHUTDOWN]
     try:
         runtime_limit = recommended_runtime_limit(
@@ -69,17 +73,22 @@ def build_shutdown_values(
         raise ServiceValidationError(str(err)) from err
 
 
-async def _async_apply_shutdown_settings(
-    hass: HomeAssistant, call: ServiceCall
-) -> None:
-    entry_id: str = call.data[ATTR_ENTRY_ID]
+def _loaded_coordinator(hass: HomeAssistant, entry_id: str) -> PowerChuteCoordinator:
+    """Return the coordinator of a loaded PowerChute entry, or explain why there is none."""
     entry = hass.config_entries.async_get_entry(entry_id)
     if entry is None or entry.domain != DOMAIN:
         raise ServiceValidationError(f"No PowerChute entry with id {entry_id}")
     if entry.state is not ConfigEntryState.LOADED:
         raise ServiceValidationError(f"PowerChute entry {entry_id} is not loaded")
+    return entry.runtime_data
 
-    coordinator = entry.runtime_data
+
+async def _async_apply_shutdown_settings(
+    hass: HomeAssistant, call: ServiceCall
+) -> None:
+    entry_id: str = call.data[ATTR_ENTRY_ID]
+    coordinator = _loaded_coordinator(hass, entry_id)
+    entry = hass.config_entries.async_get_entry(entry_id)
     # Read the device first, so the values come from the current settings and not from
     # an update that may be minutes old.
     await coordinator.async_refresh()
@@ -104,15 +113,30 @@ async def _async_apply_shutdown_settings(
         await coordinator.async_request_refresh()
 
 
+async def _async_run_command_file_test(hass: HomeAssistant, call: ServiceCall) -> None:
+    coordinator = _loaded_coordinator(hass, call.data[ATTR_ENTRY_ID])
+    try:
+        await coordinator.client.async_run_command_file_test()
+    except PowerChuteError as err:
+        raise HomeAssistantError(f"Command file test failed: {err}") from err
+
+
 def async_register_services(hass: HomeAssistant) -> None:
     """Register the PowerChute services (once per Home Assistant start).
 
-    Admin only: the service changes the shutdown behaviour of the host.
+    Admin only: both services can change the shutdown behaviour of the host, and the
+    command file test can shut it down.
     """
 
-    async def _handle(call: ServiceCall) -> None:
+    async def _apply(call: ServiceCall) -> None:
         await _async_apply_shutdown_settings(hass, call)
 
+    async def _run_test(call: ServiceCall) -> None:
+        await _async_run_command_file_test(hass, call)
+
     async_register_admin_service(
-        hass, DOMAIN, SERVICE_APPLY_RECOMMENDED, _handle, schema=SERVICE_SCHEMA
+        hass, DOMAIN, SERVICE_APPLY_RECOMMENDED, _apply, schema=SERVICE_SCHEMA
+    )
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_RUN_COMMAND_FILE_TEST, _run_test, schema=SERVICE_SCHEMA
     )

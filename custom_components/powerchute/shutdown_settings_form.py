@@ -30,6 +30,8 @@ APPLICATION_DELAY: Final = "osShutdownDelay"
 MODE_STATE: Final = "shutdown_setting_name"
 
 _NOT_SUBMITTED: Final = ("submit", "button", "reset", "file")
+# The page has more forms (language switch, logout); a browser sends only this one.
+SETTINGS_FORM_ID: Final = "formpageform"
 
 
 @dataclass(frozen=True)
@@ -74,9 +76,15 @@ class _FormParser(HTMLParser):
         self._select_default: str | None = None
         self._select_chosen: str | None = None
         self._option_selected = False
+        self._in_form = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
+        if tag == "form":
+            self._in_form = values.get("id") == SETTINGS_FORM_ID
+            return
+        if not self._in_form:
+            return
         name = values.get("name")
         if tag == "input" and name:
             kind = (values.get("type") or "text").lower()
@@ -99,6 +107,9 @@ class _FormParser(HTMLParser):
                 self._select_chosen = value
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "form":
+            self._in_form = False
+            return
         if tag == "select" and self._select is not None:
             chosen = self._select_chosen
             if chosen is None:

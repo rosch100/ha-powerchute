@@ -74,7 +74,7 @@ class FakeShutdownPage:
                 f'<input type="hidden" name="{name}" value="{value}"/>'
                 for name, value in self.applied
             )
-            return _Response(200, f"<form>{hidden}</form>")
+            return _Response(200, f'<form id="formpageform">{hidden}</form>')
         raise AssertionError(f"unexpected GET {url}")
 
     def post(self, url: str, data: Any = None, **kwargs: Any) -> _Response:

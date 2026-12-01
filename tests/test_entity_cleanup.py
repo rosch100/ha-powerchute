@@ -11,7 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
 
-async def test_orphaned_sensor_is_removed_and_button_is_kept(
+async def test_orphaned_sensor_and_old_button_are_removed(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def _get_data(self: PowerChuteClient) -> dict[str, str]:
@@ -71,5 +71,5 @@ async def test_orphaned_sensor_is_removed_and_button_is_kept(
         registry.async_get_entity_id(
             "button", DOMAIN, f"powerchute_{host}_run_command_file_test"
         )
-        is not None
+        is None
     )

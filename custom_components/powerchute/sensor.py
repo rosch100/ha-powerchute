@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -76,7 +77,8 @@ def _recommended_runtime_limit(
         return None
     try:
         return recommended_runtime_limit(
-            int(application_delay_seconds),
+            # Rounded up like the service, so both show the same runtime limit.
+            math.ceil(application_delay_seconds),
             options[CONF_ASSUMED_OS_SHUTDOWN],
             options[CONF_SAFETY_MARGIN],
         )

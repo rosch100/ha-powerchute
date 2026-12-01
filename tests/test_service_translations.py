@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 
 import pytest
-from custom_components.powerchute.const import SERVICE_APPLY_RECOMMENDED
+from custom_components.powerchute.const import (
+    SERVICE_APPLY_RECOMMENDED,
+    SERVICE_RUN_COMMAND_FILE_TEST,
+)
 
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "powerchute"
 
@@ -14,9 +17,14 @@ COMPONENT = Path(__file__).parent.parent / "custom_components" / "powerchute"
 @pytest.mark.parametrize(
     "path", ["strings.json", "translations/en.json", "translations/de.json"]
 )
-def test_service_has_name_description_and_entry_field(path: str) -> None:
+@pytest.mark.parametrize(
+    "service_id", [SERVICE_APPLY_RECOMMENDED, SERVICE_RUN_COMMAND_FILE_TEST]
+)
+def test_service_has_name_description_and_entry_field(
+    path: str, service_id: str
+) -> None:
     service = json.loads((COMPONENT / path).read_text(encoding="utf-8"))["services"][
-        SERVICE_APPLY_RECOMMENDED
+        service_id
     ]
     assert service["name"]
     assert service["description"]

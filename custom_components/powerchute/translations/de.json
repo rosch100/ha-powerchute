@@ -68,11 +68,6 @@
     }
   },
   "entity": {
-    "button": {
-      "run_command_file_test": {
-        "name": "Befehlsdatei-Test ausführen"
-      }
-    },
     "sensor": {
       "ups_state": {
         "name": "Status"
@@ -148,6 +143,16 @@
     }
   },
   "services": {
+    "run_command_file_test": {
+      "name": "Befehlsdatei-Test ausführen",
+      "description": "Führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Der Integrationseintrag, dessen USV die Befehlsdatei testet."
+        }
+      }
+    },
     "apply_recommended_shutdown_settings": {
       "name": "Empfohlene Herunterfahr-Einstellungen übernehmen",
       "description": "Schreibt die berechneten Einstellungen für das Herunterfahren nach Prüfung der aktuellen Werte auf die USV.",

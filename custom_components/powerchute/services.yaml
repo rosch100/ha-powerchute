@@ -1,3 +1,11 @@
+run_command_file_test:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: powerchute
+
 apply_recommended_shutdown_settings:
   fields:
     entry_id:

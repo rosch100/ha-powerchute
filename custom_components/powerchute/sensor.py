@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -29,13 +28,11 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import PowerChuteConfigEntry
 from .client import parse_number
 from .const import (
-    CONF_ASSUMED_OS_SHUTDOWN,
-    CONF_SAFETY_MARGIN,
     options_with_defaults,
 )
 from .coordinator import PowerChuteCoordinator
+from .desired_settings import desired_runtime_limit
 from .device import device_info as build_device_info
-from .shutdown_recommendation import recommended_runtime_limit
 
 # Updates come from the coordinator only, so the entities never poll on their own.
 PARALLEL_UPDATES = 0
@@ -72,19 +69,11 @@ def _recommended_runtime_limit(
     data: dict[str, Any], options: dict[str, Any]
 ) -> int | None:
     """Runtime limit that covers the application delay, OS shutdown and safety margin."""
-    application_delay_seconds = parse_number(data.get("os_shutdown_delay"))
-    if application_delay_seconds is None:
-        return None
     try:
-        return recommended_runtime_limit(
-            # Rounded up like the service, so both show the same runtime limit.
-            math.ceil(application_delay_seconds),
-            options[CONF_ASSUMED_OS_SHUTDOWN],
-            options[CONF_SAFETY_MARGIN],
-        )
+        return desired_runtime_limit(data, options)
     except ValueError:
-        # The options cannot be written to PowerChute; the value stays unknown and the
-        # service reports the exact reason when it is called.
+        # Not calculable yet (or the options cannot be written to PowerChute); the value
+        # stays unknown and the service or the log reports the exact reason.
         return None
 
 

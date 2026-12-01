@@ -5,16 +5,27 @@
         "title": "Automatic shutdown settings",
         "data": {
           "safety_margin_seconds": "Safety margin (seconds)",
-          "assumed_os_shutdown_seconds": "Assumed OS shutdown time",
+          "assumed_os_shutdown_seconds": "OS shutdown time",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown",
           "command_file": "Command file"
         },
         "data_description": {
           "safety_margin_seconds": "Added to the calculated runtime limit. Default: 180 seconds.",
-          "assumed_os_shutdown_seconds": "Shutdown time of the operating system until a measured value exists. Default: 180 seconds.",
+          "assumed_os_shutdown_seconds": "Default: the value set on the PowerChute page. Choose a value to override it. If the device value cannot be read, 180 seconds are used.",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown. Same setting as on the PowerChute page.",
           "command_file": "Command file that PowerChute runs before the OS shutdown. Default: host-shutdown.cmd."
         }
+      }
+    }
+  },
+  "selector": {
+    "os_shutdown_source": {
+      "options": {
+        "device": "From the device (default)",
+        "60": "60 s",
+        "120": "120 s",
+        "180": "180 s",
+        "240": "240 s"
       }
     }
   },

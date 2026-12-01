@@ -18,16 +18,22 @@ CONF_TURN_OFF_UPS = "turn_off_ups_after_os_shutdown"
 CONF_COMMAND_FILE = "command_file"
 
 DEFAULT_SAFETY_MARGIN = 180
-DEFAULT_ASSUMED_OS_SHUTDOWN = 180
+# Option value: take the OS shutdown time that PowerChute has set on the device.
+OS_SHUTDOWN_DEVICE = "device"
 DEFAULT_TURN_OFF_UPS = True
 DEFAULT_COMMAND_FILE = "host-shutdown.cmd"
 
 DEFAULT_OPTIONS: dict[str, Any] = {
     CONF_SAFETY_MARGIN: DEFAULT_SAFETY_MARGIN,
-    CONF_ASSUMED_OS_SHUTDOWN: DEFAULT_ASSUMED_OS_SHUTDOWN,
+    CONF_ASSUMED_OS_SHUTDOWN: OS_SHUTDOWN_DEVICE,
     CONF_TURN_OFF_UPS: DEFAULT_TURN_OFF_UPS,
     CONF_COMMAND_FILE: DEFAULT_COMMAND_FILE,
 }
+
+# Automatic correction after a failed write: the first retry waits this long, each further
+# failure doubles the wait up to the maximum (seconds).
+RETRY_FIRST_SECONDS = 30
+RETRY_MAX_SECONDS = 600
 
 SERVICE_APPLY_RECOMMENDED = "apply_recommended_shutdown_settings"
 SERVICE_RUN_COMMAND_FILE_TEST = "run_command_file_test"

@@ -35,6 +35,7 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
+    OS_SHUTDOWN_DEVICE,
     options_with_defaults,
 )
 from .shutdown_recommendation import (
@@ -65,10 +66,16 @@ RECONFIGURE_SCHEMA = vol.Schema(
     }
 )
 
+# "device" first: the value PowerChute has set is the default. The choices are the
+# manual overrides; labels come from the translations (selector "os_shutdown_source").
 _OS_SHUTDOWN_OPTIONS = [
-    selector.SelectOptionDict(value=str(choice), label=f"{choice} s")
-    for choice in OS_SHUTDOWN_CHOICES
+    selector.SelectOptionDict(value=OS_SHUTDOWN_DEVICE, label=OS_SHUTDOWN_DEVICE),
+    *(
+        selector.SelectOptionDict(value=str(choice), label=str(choice))
+        for choice in OS_SHUTDOWN_CHOICES
+    ),
 ]
+_OS_SHUTDOWN_VALUES = [option["value"] for option in _OS_SHUTDOWN_OPTIONS]
 
 # The margin is added to the OS shutdown time. Its range keeps the sum inside the
 # runtime limit field for an application delay of 0 s: the smallest OS shutdown
@@ -87,10 +94,10 @@ OPTIONS_SCHEMA = vol.Schema(
                 selector.SelectSelectorConfig(
                     options=_OS_SHUTDOWN_OPTIONS,
                     mode=selector.SelectSelectorMode.DROPDOWN,
+                    translation_key="os_shutdown_source",
                 )
             ),
-            vol.Coerce(int),
-            vol.In(OS_SHUTDOWN_CHOICES),
+            vol.In(_OS_SHUTDOWN_VALUES),
         ),
         vol.Required(CONF_TURN_OFF_UPS): cv.boolean,
         vol.Required(CONF_COMMAND_FILE): vol.All(cv.string, vol.Length(min=1)),

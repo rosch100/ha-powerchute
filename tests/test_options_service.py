@@ -48,8 +48,13 @@ ENTRY_DATA: dict[str, Any] = {
     CONF_VERIFY_SSL: False,
 }
 
+# Device already shows the calculated settings (360 = 0 delay + 180 OS shutdown + 180 margin),
+# so the automatic reconcile does not write during setup.
 READINGS: dict[str, str] = {
     "os_shutdown_delay": "0",
+    "os_shutdown_countdown": "180",
+    "low_runtime_threshold": "360",
+    "shutdown_mode": "run_limit",
     "time_on_battery_threshold": "300",
     "shutdown_type": "0",
     "RuntimeRemaining": "2",
@@ -69,9 +74,9 @@ def readings(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
     return data
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def applied(monkeypatch: pytest.MonkeyPatch) -> list[ShutdownValues]:
-    """Records the values passed to the write; the write itself is replaced."""
+    """Records the values passed to the write; no test writes to a device."""
     calls: list[ShutdownValues] = []
 
     async def _apply(self: PowerChuteClient, values: ShutdownValues) -> None:

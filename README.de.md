@@ -18,7 +18,7 @@ Die Namen orientieren sich an der Home-Assistant-Integration NUT, wenn es dort e
 
 Die Sensoren für USV-Status, Eingangsspannung, Last, Batterie-Ladung, Batteriestatus und empfohlene Laufzeitgrenze sind standardmäßig aktiv. Batteriespannung und
 Batterielaufzeit sind wie bei der NUT-Integration standardmäßig deaktiviert. USV-Modell, Firmware und Seriennummer stehen in den Geräte-Informationen und nicht als Sensoren, wie bei der NUT-Integration.
-Die Einstellungen sind Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
+Die Einstellungen, das Herstellungsdatum und die Werte des letzten Selbsttests sind Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in den Entitätseinstellungen des Geräts.
 
 | Sensor | Einheit | Standard |
 |---|---|---|
@@ -29,7 +29,7 @@ Die Einstellungen sind Diagnosesensoren und standardmäßig deaktiviert. Aktivie
 | Batteriespannung | V | deaktiviert |
 | Batterielaufzeit | s | deaktiviert |
 | Batteriestatus | | aktiv |
-| Herstellungsdatum | | aktiv |
+| Herstellungsdatum | | deaktiviert |
 | Batteriedatum | | deaktiviert |
 | Ergebnis des Selbsttests | | deaktiviert |
 | Empfindlichkeit für Eingangsleistung | | deaktiviert |
@@ -41,8 +41,8 @@ Die Einstellungen sind Diagnosesensoren und standardmäßig deaktiviert. Aktivie
 | Schwelle Batteriebetrieb | s | deaktiviert |
 | Zeit bis Systemabschaltung | s | deaktiviert |
 | Empfohlene Laufzeitgrenze | s | aktiviert |
-| Letzter Batterie-Selbsttest | | aktiviert |
-| Akkulaufzeit nach letztem Selbsttest | s | aktiviert |
+| Letzter Batterie-Selbsttest | | deaktiviert |
+| Akkulaufzeit nach letztem Selbsttest | s | deaktiviert |
 
 Die Integration schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Diensten `apply_recommended_shutdown_settings` und `run_command_file_test`. Die Dienste können nur Administratoren aufrufen. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
 

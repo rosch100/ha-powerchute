@@ -19,7 +19,7 @@ Names follow the Home Assistant NUT integration where a value has an equivalent 
 
 The status, input voltage, load, battery charge, battery status, and the recommended runtime limit are enabled by default. Battery voltage and battery runtime
 are disabled by default, as in the NUT integration. The model, firmware, and serial number are shown in the device information, not as sensors, as the NUT integration does.
-The settings are diagnostic sensors and are disabled by default. Enable them under the device's
+The settings, the manufacture date, and the last self test values are diagnostic sensors and are disabled by default. Enable them under the device's
 entity settings if you need them.
 
 | Sensor | Unit | Default |
@@ -31,7 +31,7 @@ entity settings if you need them.
 | Battery voltage | V | disabled |
 | Battery runtime | s | disabled |
 | Battery status | | enabled |
-| Manufacture date | | enabled |
+| Manufacture date | | disabled |
 | Battery date | | disabled |
 | Self-test result | | disabled |
 | Input power sensitivity | | disabled |
@@ -43,8 +43,8 @@ entity settings if you need them.
 | Time on battery threshold | s | disabled |
 | OS shutdown time | s | disabled |
 | Recommended runtime limit | s | enabled |
-| Last battery self test | | enabled |
-| Battery runtime after last self test | s | enabled |
+| Last battery self test | | disabled |
+| Battery runtime after last self test | s | disabled |
 
 The integration writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls `apply_recommended_shutdown_settings` and `run_command_file_test`. The services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
 

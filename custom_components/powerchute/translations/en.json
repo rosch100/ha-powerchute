@@ -90,15 +90,6 @@
       "recommended_runtime_limit": {
         "name": "Recommended runtime limit"
       },
-      "ups_model": {
-        "name": "UPS model"
-      },
-      "firmware": {
-        "name": "Firmware"
-      },
-      "serial": {
-        "name": "Serial number"
-      },
       "manufacture_date": {
         "name": "Manufacture date"
       },

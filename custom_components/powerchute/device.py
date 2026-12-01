@@ -20,7 +20,7 @@ def text_or_none(value: Any) -> str | None:
 
 
 def device_info(entry: Any, data: dict[str, Any]) -> DeviceInfo:
-    """Device page information from the UPS model reported by PowerChute."""
+    """Device page information from PowerChute: model, firmware, and serial number."""
     host = entry.data[CONF_HOST]
     model = text_or_none(data.get("ups_model"))
     return DeviceInfo(
@@ -29,5 +29,9 @@ def device_info(entry: Any, data: dict[str, Any]) -> DeviceInfo:
         # Same pattern as PowerMaster+: product name followed by the UPS model.
         name=f"PowerChute {model}" if model else "PowerChute",
         model=model,
+        # Firmware and serial number are shown in the device information, as NUT does
+        # (ups.firmware, ups.serial). PowerChute has no separate hardware version.
+        sw_version=text_or_none(data.get("firmware")),
+        serial_number=text_or_none(data.get("serial")),
         configuration_url=base_url(host, entry.data[CONF_PORT]),
     )

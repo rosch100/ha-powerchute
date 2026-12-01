@@ -18,8 +18,8 @@ way the browser does and reads its pages.
 Names follow the Home Assistant NUT integration where a value has an equivalent there.
 
 The status, input voltage, load, battery charge, battery status, and the recommended runtime limit are enabled by default. Battery voltage and battery runtime
-are disabled by default, as in the NUT integration. The device information and the settings are diagnostic sensors
-and are disabled by default. Enable them under the device's
+are disabled by default, as in the NUT integration. The model, firmware, and serial number are shown in the device information, not as sensors, as the NUT integration does.
+The settings are diagnostic sensors and are disabled by default. Enable them under the device's
 entity settings if you need them.
 
 | Sensor | Unit | Default |
@@ -31,10 +31,7 @@ entity settings if you need them.
 | Battery voltage | V | disabled |
 | Battery runtime | s | disabled |
 | Battery status | | enabled |
-| UPS model | | disabled |
-| Firmware | | disabled |
-| Serial number | | disabled |
-| Manufacture date | | disabled |
+| Manufacture date | | enabled |
 | Battery date | | disabled |
 | Self-test result | | disabled |
 | Input power sensitivity | | disabled |

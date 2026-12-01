@@ -90,15 +90,6 @@
       "recommended_runtime_limit": {
         "name": "Empfohlene Laufzeitgrenze"
       },
-      "ups_model": {
-        "name": "USV-Modell"
-      },
-      "firmware": {
-        "name": "Firmware"
-      },
-      "serial": {
-        "name": "Seriennummer"
-      },
       "manufacture_date": {
         "name": "Herstellungsdatum"
       },

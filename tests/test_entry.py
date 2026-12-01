@@ -24,6 +24,9 @@ SAMPLE_DATA: dict[str, str] = {
     "VoltageDC": "3,5",
     "RuntimeRemaining": "2",
     "ups_model": "Back-UPS XS 700U",
+    "firmware": "924.Z3 .I / 01.01a (1201 - 19)",
+    "serial": "EXAMPLE0000001",
+    "manufacture_date": "Okt. 2017",
     "battery_install_date": "2023-04",
     "high_transfer_voltage": "300",
     "low_runtime_threshold": "180",
@@ -71,10 +74,15 @@ async def test_setup_creates_sensors(hass: HomeAssistant, fake_status: None) -> 
     assert registry.async_get(runtime_id).disabled_by is not None
     assert hass.states.get(runtime_id) is None
     assert hass.states.get(entity_id("DeviceStatus")).state == "Unbekannt, Überlastet"
-    # Diagnostic values are disabled by default: registered, but without a state.
-    model_id = entity_id("ups_model")
-    assert registry.async_get(model_id).disabled_by is not None
-    assert hass.states.get(model_id) is None
+    # Model, firmware and serial number are device information, not sensors.
+    for key in ("ups_model", "firmware", "serial"):
+        assert (
+            registry.async_get_entity_id(
+                "sensor", DOMAIN, f"powerchute_{ENTRY_DATA[CONF_HOST]}_{key}"
+            )
+            is None
+        ), key
+    assert hass.states.get(entity_id("manufacture_date")).state == "Okt. 2017"
 
     device = dr.async_get(hass).async_get_device_by_identifier(
         (DOMAIN, ENTRY_DATA[CONF_HOST]), entry.entry_id
@@ -83,6 +91,8 @@ async def test_setup_creates_sensors(hass: HomeAssistant, fake_status: None) -> 
     assert device.name == "PowerChute Back-UPS XS 700U"
     assert device.model == "Back-UPS XS 700U"
     assert device.manufacturer == "APC"
+    assert device.sw_version == "924.Z3 .I / 01.01a (1201 - 19)"
+    assert device.serial_number == "EXAMPLE0000001"
 
 
 async def test_failed_unload_is_reported_with_reason(

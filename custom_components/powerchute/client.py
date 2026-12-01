@@ -151,7 +151,7 @@ def _serialized[**P, T](
 ) -> Callable[Concatenate[PowerChuteClient, P], Awaitable[T]]:
     """Run one client operation at a time and report transport errors as PowerChuteError.
 
-    PowerChute allows one web session. Polls, the command file button and the service
+    PowerChute allows one web session. Polls, the command file test service and the service
     must therefore not overlap, otherwise they log each other out.
     """
 

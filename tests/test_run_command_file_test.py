@@ -1,4 +1,4 @@
-"""Command file test (the "Test" button of the shutdown page) and its Home Assistant button."""
+"""Command file test (the "Test" button of the shutdown page) and its Home Assistant service."""
 
 from __future__ import annotations
 
@@ -9,13 +9,16 @@ from custom_components.powerchute.client import (
     PowerChuteClient,
     PowerChuteError,
 )
-from custom_components.powerchute.const import CONF_VERIFY_SSL, DOMAIN
+from custom_components.powerchute.const import (
+    CONF_VERIFY_SSL,
+    DOMAIN,
+    SERVICE_RUN_COMMAND_FILE_TEST,
+)
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant.common import MockConfigEntry
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from pytest_homeassistant.common import MockConfigEntry, MockUser
 
 LOGON_HTML = (
     '<form name="loginForm" id="loginForm" method="post" action="j_security_check">'
@@ -33,7 +36,7 @@ def _shutdown_page(selected: str = "host-shutdown.cmd", with_token: bool = True)
         else ""
     )
     return (
-        f"<form>{token}"
+        f'<form id="formpageform">{token}'
         '<select name="cmdfile_select">'
         f'<option value="NONE">Keine Auswahl</option>'
         f'<option value="{selected}" selected="selected">{selected}</option>'
@@ -159,21 +162,14 @@ async def test_test_reports_non_object_result() -> None:
         await _client(fake).async_run_command_file_test()
 
 
-async def test_button_is_disabled_by_default_and_runs_the_test(
-    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    calls: list[str] = []
-
-    async def _run(self: PowerChuteClient) -> str:
-        calls.append("run")
-        return "host-shutdown.cmd"
-
+async def _loaded_entry(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, run: Any
+) -> MockConfigEntry:
     async def _get_data(self: PowerChuteClient) -> dict[str, str]:
         return {"os_shutdown_delay": "0"}
 
-    monkeypatch.setattr(PowerChuteClient, "async_run_command_file_test", _run)
+    monkeypatch.setattr(PowerChuteClient, "async_run_command_file_test", run)
     monkeypatch.setattr(PowerChuteClient, "get_data", _get_data)
-
     entry = MockConfigEntry(
         domain=DOMAIN,
         title="PowerChute",
@@ -189,63 +185,67 @@ async def test_button_is_disabled_by_default_and_runs_the_test(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
+    return entry
 
-    registry = er.async_get(hass)
-    entity = registry.async_get_entity_id(
-        "button", DOMAIN, f"powerchute_{entry.data[CONF_HOST]}_run_command_file_test"
-    )
-    assert entity is not None
-    assert registry.async_get(entity).disabled_by is not None
 
-    registry.async_update_entity(entity, disabled_by=None)
-    await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
+async def test_service_runs_the_command_file_test(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+
+    async def _run(self: PowerChuteClient) -> str:
+        calls.append("run")
+        return "host-shutdown.cmd"
+
+    entry = await _loaded_entry(hass, monkeypatch, _run)
 
     await hass.services.async_call(
-        "button", "press", {"entity_id": entity}, blocking=True
+        DOMAIN,
+        SERVICE_RUN_COMMAND_FILE_TEST,
+        {"entry_id": entry.entry_id},
+        blocking=True,
     )
     assert calls == ["run"]
 
 
-async def test_button_reports_failed_test(
+async def test_service_is_admin_only(
+    hass: HomeAssistant,
+    monkeypatch: pytest.MonkeyPatch,
+    hass_read_only_user: MockUser,
+) -> None:
+    calls: list[str] = []
+
+    async def _run(self: PowerChuteClient) -> str:
+        calls.append("run")
+        return "host-shutdown.cmd"
+
+    entry = await _loaded_entry(hass, monkeypatch, _run)
+
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_RUN_COMMAND_FILE_TEST,
+            {"entry_id": entry.entry_id},
+            blocking=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )
+    assert calls == []
+
+
+async def test_service_reports_failed_test(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def _refuse(self: PowerChuteClient) -> str:
         raise PowerChuteError("no command file is selected in PowerChute")
 
-    async def _get_data(self: PowerChuteClient) -> dict[str, str]:
-        return {"os_shutdown_delay": "0"}
-
-    monkeypatch.setattr(PowerChuteClient, "async_run_command_file_test", _refuse)
-    monkeypatch.setattr(PowerChuteClient, "get_data", _get_data)
-
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title="PowerChute",
-        data={
-            CONF_HOST: "pc.example",
-            CONF_PORT: 6547,
-            CONF_USERNAME: "admin",
-            CONF_PASSWORD: "secret",
-            CONF_VERIFY_SSL: False,
-        },
-    )
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-
-    registry = er.async_get(hass)
-    entity = registry.async_get_entity_id(
-        "button", DOMAIN, f"powerchute_{entry.data[CONF_HOST]}_run_command_file_test"
-    )
-    assert entity is not None
-    registry.async_update_entity(entity, disabled_by=None)
-    await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
+    entry = await _loaded_entry(hass, monkeypatch, _refuse)
 
     with pytest.raises(HomeAssistantError, match="Command file test failed"):
         await hass.services.async_call(
-            "button", "press", {"entity_id": entity}, blocking=True
+            DOMAIN,
+            SERVICE_RUN_COMMAND_FILE_TEST,
+            {"entry_id": entry.entry_id},
+            blocking=True,
         )
 
 

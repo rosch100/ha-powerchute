@@ -68,11 +68,6 @@
     }
   },
   "entity": {
-    "button": {
-      "run_command_file_test": {
-        "name": "Run command file test"
-      }
-    },
     "sensor": {
       "ups_state": {
         "name": "Status"
@@ -148,6 +143,16 @@
     }
   },
   "services": {
+    "run_command_file_test": {
+      "name": "Run command file test",
+      "description": "Runs the command file selected on the PowerChute page once. If the file shuts the host down, the host really shuts down.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "The integration entry whose UPS runs the command file test."
+        }
+      }
+    },
     "apply_recommended_shutdown_settings": {
       "name": "Apply recommended shutdown settings",
       "description": "Writes the calculated shutdown settings to the UPS after checking the readings.",

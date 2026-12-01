@@ -45,7 +45,7 @@ Diagnosesensoren und standardmäßig deaktiviert. Aktiviere sie bei Bedarf in de
 | Zeit bis Systemabschaltung | s | deaktiviert |
 | Empfohlene Laufzeitgrenze | s | aktiviert |
 
-Die Integration schreibt nur die Herunterfahr-Einstellungen, und nur, wenn du den Dienst `apply_recommended_shutdown_settings` aufrufst oder den Button für den Befehlsdatei-Test drückst. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
+Die Integration schreibt nur die Herunterfahr-Einstellungen, und nur, wenn du einen der Dienste `apply_recommended_shutdown_settings` oder `run_command_file_test` aufrufst. Beide Dienste können nur Administratoren aufrufen. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
 
 ## Automatische Herunterfahr-Einstellungen
 
@@ -53,7 +53,7 @@ Die Integration berechnet die Laufzeitgrenze aus der Anwendungsverzögerung, die
 
 - **Empfohlene Laufzeitgrenze** (Sensor): Anwendungsverzögerung + Herunterfahrzeit des Betriebssystems (aufgerundet auf die nächste PowerChute-Stufe) + Sicherheitszuschlag.
 - Dienst `apply_recommended_shutdown_settings`: schreibt den Modus „Laufzeitgrenze“, die Laufzeitgrenze, die Herunterfahrzeit, die Befehlsdatei und die Option, die USV abzuschalten. Vorher liest er die Werte des Geräts neu, danach liest er die Seite erneut und prüft die gespeicherten Werte. Liegt die Grenze außerhalb von 120 bis 480 Sekunden, schreibt er nichts. Den Dienst können nur Administratoren aufrufen.
-- Button „Befehlsdatei-Test ausführen“ (standardmäßig deaktiviert): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren.
+- Dienst `run_command_file_test` (nur für Administratoren): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren. Es ist ein Dienst und kein Button, weil jeder Benutzer, der Entitäten steuern darf, einen Button drücken könnte.
 - Optionen (öffne den Eintrag und wähle **Konfigurieren**): Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), angenommene Herunterfahrzeit des Betriebssystems (Standard 180 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`).
 
 ## Datenaktualisierung
@@ -143,7 +143,7 @@ Beim Löschen des Eintrags werden das Gerät und seine Sensoren entfernt. Das ge
 
 ## Einschränkungen
 
-- Schreibt nur die Herunterfahr-Einstellungen, und nur bei einem Dienstaufruf oder dem Befehlsdatei-Test. Keine anderen Steuerbefehle.
+- Schreibt nur die Herunterfahr-Einstellungen, und nur bei einem Dienstaufruf (`apply_recommended_shutdown_settings` oder `run_command_file_test`). Keine anderen Steuerbefehle.
 - Die Statustexte (zum Beispiel „Unbekannt, Überlastet“) richten sich nach der Sprache der PowerChute-Weboberfläche.
 - Die Integration liest die HTML-Seiten der Weboberfläche. Ein PowerChute-Update kann den Seitenaufbau ändern.
 - Gerätedaten werden über die deutschen und englischen Bezeichnungen der Weboberfläche erkannt. Andere Sprachen werden nicht erkannt.

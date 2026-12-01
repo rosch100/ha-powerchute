@@ -34,7 +34,7 @@ LOGON_HTML = (
 SHUTDOWN_HTML = (FIXTURES / "shutdownsettings.html").read_text(encoding="utf-8")
 # Minimal shutdown page with a selected command file, as needed by the command file test.
 COMMAND_PAGE = (
-    "<form>"
+    '<form id="formpageform">'
     '<input type="hidden" name="formtoken" value="T1"/>'
     '<input type="hidden" name="formtokenid" value="I1"/>'
     '<select name="cmdfile_select">'
@@ -162,7 +162,7 @@ class _ApplySession(_CommandSession):
                     f'<input type="hidden" name="{name}" value="{value}"/>'
                     for name, value in self._submitted
                 )
-                return _Response(200, f"<form>{hidden}</form>")
+                return _Response(200, f'<form id="formpageform">{hidden}</form>')
         if url.endswith("/shutdownsettings"):
             return _Response(200, SHUTDOWN_HTML)
         return super().get(url, **kwargs)

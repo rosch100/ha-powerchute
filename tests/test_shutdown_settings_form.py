@@ -52,8 +52,9 @@ def test_parse_reads_selected_options() -> None:
 
 def test_parse_selects_first_option_when_none_is_selected() -> None:
     html = (
+        '<form id="formpageform">'
         '<select name="first"><option value="a">A</option><option value="b">B</option></select>'
-        '<select name="empty"></select>'
+        '<select name="empty"></select></form>'
     )
 
     assert parse_form_fields(html) == [("first", "a")]
@@ -120,3 +121,13 @@ def test_payload_rejects_negative_app_delay() -> None:
 def test_payload_rejects_time_on_battery_out_of_range() -> None:
     with pytest.raises(ValueError, match="time on battery out of range"):
         _values(time_on_battery=10000)
+
+
+def test_parse_ignores_fields_of_other_forms() -> None:
+    html = (
+        '<form id="localeForm"><select name="locale"><option value="de" selected>DE</option></select></form>'
+        '<form id="formpageform"><input type="hidden" name="formtoken" value="T"/></form>'
+        '<form id="logoutForm"><input type="hidden" name="logout" value="1"/></form>'
+    )
+
+    assert parse_form_fields(html) == [("formtoken", "T")]

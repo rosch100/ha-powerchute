@@ -47,7 +47,7 @@ entity settings if you need them.
 | OS shutdown time | s | disabled |
 | Recommended runtime limit | s | enabled |
 
-The integration writes only the shutdown settings, and only when you call the service `apply_recommended_shutdown_settings` or press the command file test button. See [Automatic shutdown settings](#automatic-shutdown-settings).
+The integration writes only the shutdown settings, and only when you call the service `apply_recommended_shutdown_settings` or `run_command_file_test`. Both services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
 
 ## Automatic shutdown settings
 
@@ -55,7 +55,7 @@ The integration calculates the runtime limit from the application delay that Pow
 
 - **Recommended runtime limit** (sensor): application delay + OS shutdown time (rounded up to the next PowerChute choice) + safety margin.
 - Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option. It reads the device first, reads the page again after the write and checks the stored values. It writes nothing when the limit is outside 120 to 480 seconds. Only administrators can call it.
-- Button "Run command file test" (disabled by default): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down.
+- Service `run_command_file_test` (admin only): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down. It is a service and not a button, because a button can be pressed by every user who may control entities.
 - Options (open the entry and choose **Configure**): safety margin (default 180 s, 60 to 240 s), assumed OS shutdown time (default 180 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`).
 
 ## Data update
@@ -148,7 +148,7 @@ Deleting the entry removes its device and its sensors. The stored password is re
 
 ## Limitations
 
-- Writes only the shutdown settings, and only on a service call or the command file test button. No other control commands.
+- Writes only the shutdown settings, and only on a service call (`apply_recommended_shutdown_settings` or `run_command_file_test`). No other control commands.
 - The status texts (for example "Unbekannt, Überlastet") follow the language of the PowerChute web UI.
 - The integration reads the HTML pages of the web UI. A PowerChute update may change the page layout.
 - Device information is matched by the German and English labels of the web UI. Other languages are not

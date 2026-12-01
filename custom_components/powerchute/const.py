@@ -36,10 +36,6 @@ DEFAULT_OPTIONS: dict[str, Any] = {
     CONF_SELFTEST_INTERVAL_DAYS: DEFAULT_SELFTEST_INTERVAL_DAYS,
 }
 
-# Automatic correction after a failed write: the first retry waits this long, each further
-# failure doubles the wait up to the maximum (seconds).
-RETRY_FIRST_SECONDS = 30
-RETRY_MAX_SECONDS = 600
 # A failed scheduled self test is tried again after this long (seconds).
 SELFTEST_RETRY_SECONDS = 3600
 SELFTEST_STORAGE_VERSION = 1

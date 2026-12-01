@@ -140,13 +140,14 @@ rules:
     comment: Each config entry manages exactly one device; no devices appear after setup.
   entity-category:
     status: done
-    comment: Settings sensors use EntityCategory.DIAGNOSTIC.
+    comment: Settings, manufacture date, and last self test values use EntityCategory.DIAGNOSTIC.
+    # Writable option entities and the two buttons use EntityCategory.CONFIG.
   entity-device-class:
     status: done
     comment: Voltage, battery, and duration sensors use device classes. Text and percentage values have no matching device class.
   entity-disabled-by-default:
     status: done
-    comment: Diagnostic sensors and battery voltage and runtime are disabled by default, as in the NUT integration.
+    comment: Diagnostic sensors (settings, manufacture date, last self test) and battery voltage and runtime are disabled by default, as in the NUT integration.
   entity-translations:
     status: done
     comment: Sensor names come from strings.json and translations.

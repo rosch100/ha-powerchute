@@ -7,8 +7,9 @@ that can be shown to the user.
 from __future__ import annotations
 
 import math
-from typing import Any, Final, Literal
+from typing import Any, Final
 
+from . import shutdown_calibration
 from .client import parse_number
 from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
@@ -17,16 +18,13 @@ from .const import (
     CONF_TURN_OFF_UPS,
     OS_SHUTDOWN_DEVICE,
 )
+from .shutdown_calibration import OsShutdownSource
 from .shutdown_recommendation import (
     ASSUMED_OS_SHUTDOWN,
     OS_SHUTDOWN_CHOICES,
     recommended_runtime_limit,
 )
 from .shutdown_settings_form import ShutdownValues
-
-# Where the OS shutdown time comes from: set by the user, read from the device, or the
-# default because the device value is not readable.
-OsShutdownSource = Literal["manual", "device", "default"]
 
 _MODE: Final = "run_limit"
 
@@ -49,12 +47,14 @@ def os_shutdown_seconds(
     if it is missing or not one of the PowerChute choices, the default applies.
     """
     option = options[CONF_ASSUMED_OS_SHUTDOWN]
-    if option != OS_SHUTDOWN_DEVICE:
-        return int(option), "manual"
+    manual = None if option == OS_SHUTDOWN_DEVICE else int(option)
     device = parse_number(data.get("os_shutdown_countdown"))
-    if device is not None and int(device) in OS_SHUTDOWN_CHOICES:
-        return int(device), "device"
-    return ASSUMED_OS_SHUTDOWN, "default"
+    return shutdown_calibration.os_shutdown_seconds(
+        manual,
+        None if device is None else int(device),
+        OS_SHUTDOWN_CHOICES,
+        ASSUMED_OS_SHUTDOWN,
+    )
 
 
 def desired_runtime_limit(data: dict[str, Any], options: dict[str, Any]) -> int:

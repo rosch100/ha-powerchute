@@ -78,16 +78,16 @@ async def _async_apply_shutdown_settings(
         await coordinator.async_request_refresh()
 
 
-async def _async_run_command_file_test(hass: HomeAssistant, call: ServiceCall) -> None:
-    coordinator = _loaded_coordinator(hass, call.data[ATTR_ENTRY_ID])
+async def run_command_file_test(coordinator: PowerChuteCoordinator) -> None:
+    """Run the command file test on the device; shared by the service and the button."""
     try:
         await coordinator.client.async_run_command_file_test()
     except PowerChuteError as err:
         raise HomeAssistantError(f"Command file test failed: {err}") from err
 
 
-async def _async_run_battery_selftest(hass: HomeAssistant, call: ServiceCall) -> None:
-    coordinator = _loaded_coordinator(hass, call.data[ATTR_ENTRY_ID])
+async def run_battery_selftest(coordinator: PowerChuteCoordinator) -> None:
+    """Run the battery self test; shared by the service and the button."""
     try:
         await coordinator.async_run_selftest()
     except PowerChuteError as err:
@@ -108,10 +108,10 @@ def async_register_services(hass: HomeAssistant) -> None:
         await _async_apply_shutdown_settings(hass, call)
 
     async def _run_test(call: ServiceCall) -> None:
-        await _async_run_command_file_test(hass, call)
+        await run_command_file_test(_loaded_coordinator(hass, call.data[ATTR_ENTRY_ID]))
 
     async def _run_selftest(call: ServiceCall) -> None:
-        await _async_run_battery_selftest(hass, call)
+        await run_battery_selftest(_loaded_coordinator(hass, call.data[ATTR_ENTRY_ID]))
 
     async_register_admin_service(
         hass, DOMAIN, SERVICE_APPLY_RECOMMENDED, _apply, schema=SERVICE_SCHEMA

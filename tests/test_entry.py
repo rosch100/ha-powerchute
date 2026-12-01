@@ -82,7 +82,8 @@ async def test_setup_creates_sensors(hass: HomeAssistant, fake_status: None) -> 
             )
             is None
         ), key
-    assert hass.states.get(entity_id("manufacture_date")).state == "Okt. 2017"
+    # The manufacture date is a diagnostic value: disabled by default.
+    assert registry.async_get(entity_id("manufacture_date")).disabled_by is not None
 
     device = dr.async_get(hass).async_get_device_by_identifier(
         (DOMAIN, ENTRY_DATA[CONF_HOST]), entry.entry_id

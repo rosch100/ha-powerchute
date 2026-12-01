@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from .shutdown_calibration import choice_at_least
+
 # Choices of "Zeit für das Herunterfahren des Betriebssystems" on the PowerChute page (seconds).
 OS_SHUTDOWN_CHOICES: Final[tuple[int, ...]] = (60, 120, 180, 240)
 
@@ -21,9 +23,9 @@ ASSUMED_OS_SHUTDOWN: Final = 180
 
 def os_shutdown_choice(seconds: int) -> int:
     """Return the smallest choice of the PowerChute page that covers `seconds`."""
-    for choice in OS_SHUTDOWN_CHOICES:
-        if choice >= seconds:
-            return choice
+    choice = choice_at_least(seconds, OS_SHUTDOWN_CHOICES)
+    if choice is not None:
+        return choice
     raise ValueError(
         f"OS shutdown time {seconds}s exceeds the largest PowerChute choice "
         f"({OS_SHUTDOWN_CHOICES[-1]}s)"

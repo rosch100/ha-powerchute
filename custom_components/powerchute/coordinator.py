@@ -20,8 +20,6 @@ from .client import PowerChuteAuthError, PowerChuteClient, PowerChuteError, pars
 from .const import (
     CONF_SELFTEST_INTERVAL_DAYS,
     DOMAIN,
-    RETRY_FIRST_SECONDS,
-    RETRY_MAX_SECONDS,
     SCAN_INTERVAL,
     SELFTEST_RETRY_SECONDS,
     SELFTEST_STORAGE_VERSION,
@@ -32,6 +30,7 @@ from .desired_settings import (
     differs_from_device,
     os_shutdown_seconds,
 )
+from .shutdown_calibration import ProblemLog, RetryBackoff
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -100,9 +99,9 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=SCAN_INTERVAL,
         )
         self.client = client
-        self._write_failures = 0
-        self._next_write = 0.0
-        self._problems: dict[str, str] = {}
+        # Monotonic time: the wait between write attempts is not affected by wall clock changes.
+        self._write_backoff = RetryBackoff(clock=lambda: time.monotonic())
+        self._problems = ProblemLog(_LOGGER)
         self._selftest_store = selftest_store(hass, entry.entry_id)
         # One self test at a time: the scheduled test and the service share this lock.
         self._selftest_lock = asyncio.Lock()
@@ -211,13 +210,13 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 await self._async_run_selftest_locked(data)
             except PowerChuteError as err:
                 self._next_selftest = time.monotonic() + SELFTEST_RETRY_SECONDS
-                self._report(
+                self._problems.report(
                     "selftest",
                     f"PowerChute battery self test failed ({err}); "
                     f"retrying in {SELFTEST_RETRY_SECONDS // 60} minutes",
                 )
             else:
-                self._clear("selftest")
+                self._problems.clear("selftest")
 
     async def _async_keep_shutdown_settings_current(self, data: dict[str, Any]) -> None:
         """Write the calculated settings when PowerChute differs from them.
@@ -231,54 +230,38 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             desired = desired_shutdown_values(data, options)
         except ValueError as err:
-            self._report("calculation", str(err))
+            self._problems.report("calculation", str(err))
             return
         _, source = os_shutdown_seconds(data, options)
         if source == "default":
-            self._report(
+            self._problems.report(
                 "os_shutdown",
                 "PowerChute does not report a usable OS shutdown time; "
                 "the default is used until it does",
             )
         else:
-            self._clear("os_shutdown")
+            self._problems.clear("os_shutdown")
         if not differs_from_device(data, desired):
-            self._write_failures = 0
-            self._clear("write")
+            self._write_backoff.reset()
+            self._problems.clear("write")
             return
-        if time.monotonic() < self._next_write:
+        if not self._write_backoff.ready():
             return
         try:
             await self.client.async_apply_shutdown_settings(desired)
         except PowerChuteError as err:
-            self._record_write_failure(err)
+            delay = self._write_backoff.record_failure()
+            self._problems.report(
+                "write",
+                f"PowerChute did not take the shutdown settings ({err}); "
+                f"retrying in {delay} s with the current values",
+            )
             return
-        self._write_failures = 0
-        self._clear("write")
-        self._clear("calculation")
+        self._write_backoff.reset()
+        self._problems.clear("write")
+        self._problems.clear("calculation")
         _LOGGER.info(
             "PowerChute shutdown settings updated: runtime limit %s s, OS shutdown %s s",
             desired.runtime_limit,
             desired.os_shutdown_seconds,
         )
-
-    def _record_write_failure(self, err: PowerChuteError) -> None:
-        self._write_failures += 1
-        delay = min(
-            RETRY_FIRST_SECONDS * 2 ** (self._write_failures - 1), RETRY_MAX_SECONDS
-        )
-        self._next_write = time.monotonic() + delay
-        self._report(
-            "write",
-            f"PowerChute did not take the shutdown settings ({err}); "
-            f"retrying in {delay} s with the current values",
-        )
-
-    def _report(self, category: str, problem: str) -> None:
-        """Log a problem once; the same problem on the next polls stays silent."""
-        if self._problems.get(category) != problem:
-            _LOGGER.warning("%s", problem)
-            self._problems[category] = problem
-
-    def _clear(self, category: str) -> None:
-        self._problems.pop(category, None)

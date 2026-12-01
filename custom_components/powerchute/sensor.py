@@ -153,6 +153,7 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         translation_key="battery_selftest_last_test",
         device_class=SensorDeviceClass.TIMESTAMP,
         numeric=False,
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_selftest_last_test,
     ),
     PCSensorDescription(
@@ -178,6 +179,7 @@ SETTINGS_SENSORS: tuple[PCSensorDescription, ...] = (
         key="manufacture_date",
         translation_key="manufacture_date",
         numeric=False,
+        entity_category=_DIAGNOSTIC,
     ),
     PCSensorDescription(
         key="battery_install_date",

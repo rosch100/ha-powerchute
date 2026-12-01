@@ -41,8 +41,22 @@ Die Einstellungen sind Diagnosesensoren und standardmäßig deaktiviert. Aktivie
 | Schwelle Batteriebetrieb | s | deaktiviert |
 | Zeit bis Systemabschaltung | s | deaktiviert |
 | Empfohlene Laufzeitgrenze | s | aktiviert |
+| Letzter Batterie-Selbsttest | | aktiviert |
+| Akkulaufzeit nach letztem Selbsttest | s | aktiviert |
 
 Die Integration schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Diensten `apply_recommended_shutdown_settings` und `run_command_file_test`. Die Dienste können nur Administratoren aufrufen. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
+
+## Akkulaufzeit-Test
+
+Die Integration führt den Batterie-Selbsttest der USV (Seite Diagnose von PowerChute) einmal pro Intervall aus. Standard: alle 30 Tage. Die Option **Intervall des Batterie-Selbsttests (Tage)** akzeptiert 1 bis 365 Tage.
+
+- Das erste Intervall beginnt mit der Einrichtung, daher läuft direkt nach der Installation kein Test.
+- Der Test läuft nur bei Netzspannung (Eingangsspannung größer als 0). Sonst wird er auf eine spätere Abfrage verschoben.
+- Ein Test gilt nur als erledigt, wenn PowerChute ein neues Datum des Selbsttests anzeigt. Sonst wird der Test nach einer Stunde erneut versucht, und das Problem wird einmal protokolliert.
+- Nach einem bestätigten Test speichert die Integration die Akkulaufzeit, die PowerChute anzeigt. Die Sensoren **Letzter Batterie-Selbsttest** und **Akkulaufzeit nach letztem Selbsttest** zeigen beide Werte. Sie bleiben nach einem Neustart erhalten.
+- Dienst `run_battery_selftest` (nur für Administratoren) führt den Test sofort aus.
+- Während des Tests wechselt die USV kurz in den Batteriebetrieb.
+- Offener Punkt: Der Selbsttest prüft den Akku. Die danach angezeigte Laufzeit ist eine Schätzung von PowerChute, keine vollständige Entladungsmessung. Prüfe an deinem Gerät, ob dieser Wert für dich brauchbar ist.
 
 ## Automatische Herunterfahr-Einstellungen
 
@@ -55,7 +69,7 @@ Die Integration berechnet die Laufzeitgrenze aus der Anwendungsverzögerung, die
 - **Messung der Herunterfahrzeit des Betriebssystems**: Noch nicht umgesetzt. Bis es eine Messung gibt, gilt der Wert des Geräts oder der Wert aus den Optionen.
 - Dienst `apply_recommended_shutdown_settings`: schreibt sofort den Modus „Laufzeitgrenze“, die Laufzeitgrenze, die Herunterfahrzeit, die Befehlsdatei und die Option, die USV abzuschalten. Vorher liest er die Werte des Geräts neu, danach liest er die Seite erneut und prüft die gespeicherten Werte. Den Dienst können nur Administratoren aufrufen.
 - Dienst `run_command_file_test` (nur für Administratoren): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren. Es ist ein Dienst und kein Button, weil jeder Benutzer, der Entitäten steuern darf, einen Button drücken könnte.
-- Optionen (öffne den Eintrag und wähle **Konfigurieren**): Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), Zeit für das Herunterfahren des Betriebssystems (Standard: vom Gerät übernehmen; oder fest 60, 120, 180 oder 240 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`).
+- Optionen (öffne den Eintrag und wähle **Konfigurieren**): Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), Zeit für das Herunterfahren des Betriebssystems (Standard: vom Gerät übernehmen; oder fest 60, 120, 180 oder 240 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`), Intervall des Batterie-Selbsttests (Standard 30 Tage, 1 bis 365).
 
 ## Datenaktualisierung
 
@@ -144,7 +158,7 @@ Beim Löschen des Eintrags werden das Gerät und seine Sensoren entfernt. Das ge
 
 ## Einschränkungen
 
-- Schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Dienstaufrufen (`apply_recommended_shutdown_settings` oder `run_command_file_test`). Keine anderen Steuerbefehle.
+- Schreibt nur die Herunterfahr-Einstellungen: automatisch, wenn sie von den berechneten Werten abweichen, und bei den Dienstaufrufen (`apply_recommended_shutdown_settings` oder `run_command_file_test`). Daneben startet sie den Batterie-Selbsttest (Seite Diagnose). Keine anderen Steuerbefehle.
 - Die Statustexte (zum Beispiel „Unbekannt, Überlastet“) richten sich nach der Sprache der PowerChute-Weboberfläche.
 - Die Integration liest die HTML-Seiten der Weboberfläche. Ein PowerChute-Update kann den Seitenaufbau ändern.
 - Gerätedaten werden über die deutschen und englischen Bezeichnungen der Weboberfläche erkannt. Andere Sprachen werden nicht erkannt.

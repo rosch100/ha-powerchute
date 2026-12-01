@@ -7,13 +7,15 @@
           "safety_margin_seconds": "Sicherheitszuschlag (Sekunden)",
           "assumed_os_shutdown_seconds": "Zeit für das Herunterfahren des Betriebssystems",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten",
-          "command_file": "Befehlsdatei"
+          "command_file": "Befehlsdatei",
+          "selftest_interval_days": "Intervall des Batterie-Selbsttests (Tage)"
         },
         "data_description": {
           "safety_margin_seconds": "Wird zur berechneten Laufzeitgrenze addiert. Standard: 180 Sekunden.",
           "assumed_os_shutdown_seconds": "Standard: der Wert, der auf der PowerChute-Seite eingestellt ist. Ein Wert hier überschreibt ihn. Ist der Gerätewert nicht lesbar, gelten 180 Sekunden.",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten. Entspricht der Einstellung auf der PowerChute-Seite.",
-          "command_file": "Befehlsdatei, die PowerChute vor dem Herunterfahren des Betriebssystems ausführt. Standard: host-shutdown.cmd."
+          "command_file": "Befehlsdatei, die PowerChute vor dem Herunterfahren des Betriebssystems ausführt. Standard: host-shutdown.cmd.",
+          "selftest_interval_days": "Standard: 30 Tage, zwischen 1 und 365. Der Test läuft nur bei Netzspannung. Die Laufzeit, die danach angezeigt wird, wird gespeichert."
         }
       }
     }
@@ -136,6 +138,12 @@
       },
       "os_shutdown_countdown": {
         "name": "Zeit bis Systemabschaltung"
+      },
+      "battery_selftest_last_test": {
+        "name": "Letzter Batterie-Selbsttest"
+      },
+      "battery_selftest_runtime": {
+        "name": "Akkulaufzeit nach letztem Selbsttest"
       }
     }
   },
@@ -162,6 +170,16 @@
         "entry_id": {
           "name": "Konfigurationseintrag",
           "description": "Der Eintrag der Integration, dessen USV die Herunterfahr-Einstellungen erhält."
+        }
+      }
+    },
+    "run_battery_selftest": {
+      "name": "Batterie-Selbsttest ausführen",
+      "description": "Führt jetzt den Batterie-Selbsttest der USV aus und speichert danach die angezeigte Laufzeit. Die USV wechselt dafür kurz in den Batteriebetrieb.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Der Integrationseintrag, dessen USV den Batterie-Selbsttest ausführt."
         }
       }
     }

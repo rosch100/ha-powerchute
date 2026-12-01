@@ -13,3 +13,11 @@ apply_recommended_shutdown_settings:
       selector:
         config_entry:
           integration: powerchute
+
+run_battery_selftest:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: powerchute

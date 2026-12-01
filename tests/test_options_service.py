@@ -14,6 +14,7 @@ from custom_components.powerchute.const import (
     CONF_ASSUMED_OS_SHUTDOWN,
     CONF_COMMAND_FILE,
     CONF_SAFETY_MARGIN,
+    CONF_SELFTEST_INTERVAL_DAYS,
     CONF_TURN_OFF_UPS,
     CONF_VERIFY_SSL,
     DEFAULT_OPTIONS,
@@ -141,11 +142,13 @@ async def test_options_change_reloads_and_updates_sensor(
             CONF_ASSUMED_OS_SHUTDOWN: "120",
             CONF_TURN_OFF_UPS: False,
             CONF_COMMAND_FILE: "my.cmd",
+            CONF_SELFTEST_INTERVAL_DAYS: 90,
         },
     )
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_SELFTEST_INTERVAL_DAYS] == 90
     assert entry.options[CONF_SAFETY_MARGIN] == 240
     entity_id = er.async_get(hass).async_get_entity_id(
         "sensor",

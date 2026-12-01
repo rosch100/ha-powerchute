@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -24,6 +25,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from . import PowerChuteConfigEntry
 from .client import parse_number
@@ -63,6 +65,20 @@ def battery_present(data: dict[str, Any]) -> bool:
     if charge is None or voltage is None:
         return True
     return not (charge == 0 and voltage < BATTERY_MIN_VOLTAGE)
+
+
+def _selftest_last_test(
+    data: dict[str, Any], options: dict[str, Any]
+) -> datetime | None:
+    """Time of the last confirmed battery self test."""
+    value = data.get("selftest_last_test")
+    return None if value is None else dt_util.parse_datetime(value)
+
+
+def _selftest_runtime(data: dict[str, Any], options: dict[str, Any]) -> int | None:
+    """Battery runtime (seconds) that PowerChute showed right after the last self test."""
+    value = data.get("selftest_runtime_seconds")
+    return None if value is None else int(value)
 
 
 def _recommended_runtime_limit(
@@ -131,6 +147,22 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_recommended_runtime_limit,
+    ),
+    PCSensorDescription(
+        key="selftest_last_test",
+        translation_key="battery_selftest_last_test",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        numeric=False,
+        value_fn=_selftest_last_test,
+    ),
+    PCSensorDescription(
+        key="selftest_runtime_seconds",
+        translation_key="battery_selftest_runtime",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        requires_battery=True,
+        value_fn=_selftest_runtime,
     ),
 )
 

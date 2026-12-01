@@ -17,45 +17,47 @@ way the browser does and reads its pages.
 
 Names follow the Home Assistant NUT integration where a value has an equivalent there.
 
-The status, input voltage, load, battery charge, battery status, and the recommended runtime limit are enabled by default. Battery voltage and battery runtime
+The UPS status, input voltage, output load, battery charge, battery status, and the calculated runtime limit (target) are enabled by default. Battery voltage and remaining battery runtime
 are disabled by default, as in the NUT integration. The model, firmware, and serial number are shown in the device information, not as sensors, as the NUT integration does.
 The settings, the manufacture date, and the last self test values are diagnostic sensors and are disabled by default. Enable them under the device's
 entity settings if you need them.
 
 | Sensor | Unit | Default |
 |---|---|---|
-| Status (text) | | enabled |
+| UPS status (text) | | enabled |
 | Input voltage | V | enabled |
-| Load | % | enabled |
+| Output load | % | enabled |
 | Battery charge | % | enabled |
 | Battery voltage | V | disabled |
-| Battery runtime | s | disabled |
+| Remaining battery runtime | s | disabled |
 | Battery status | | enabled |
 | Manufacture date | | disabled |
-| Battery date | | disabled |
-| Self-test result | | disabled |
+| Battery installed on | | disabled |
+| Last battery test result (device) | | disabled |
 | Input power sensitivity | | disabled |
 | Beeper status | | disabled |
 | High voltage transfer | V | disabled |
 | Low voltage transfer | V | disabled |
-| Overload setting | % | disabled |
-| Low battery runtime | s | disabled |
-| Time on battery threshold | s | disabled |
-| OS shutdown time | s | disabled |
-| Recommended runtime limit | s | enabled |
+| Overload threshold (device) | % | disabled |
+| Runtime limit (device) | s | disabled |
+| Time on battery before shutdown (device) | s | disabled |
+| OS shutdown time (device) | s | disabled |
+| Calculated runtime limit (target) | s | enabled |
 | Last battery self test | | disabled |
-| Battery runtime after last self test | s | disabled |
+| Remaining runtime after last self test | s | disabled |
+
+The values marked "(device)" show the settings on the PowerChute page. The **calculated runtime limit (target)** is not a measurement, and you cannot change it directly. The integration calculates it from the options and the PowerChute values, and writes it to the device when the runtime limit (device) differs.
 
 The integration writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls `apply_recommended_shutdown_settings` and `run_command_file_test`. The services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
 
-## Battery runtime test
+## Battery self test
 
 The integration runs the battery self test of the UPS (diagnostics page of PowerChute) once per interval. Default: every 30 days. The option **Battery self test interval (days)** accepts 1 to 365 days.
 
 - The first interval starts at the setup, so no test runs right after the installation.
 - The test runs only while mains power is present (input voltage above 0). Otherwise it is postponed to a later poll.
 - A test counts as done only when PowerChute shows a new self test date. Otherwise the test is retried after one hour, and the problem is logged once.
-- After a confirmed test, the battery runtime that PowerChute shows is stored. The sensors **Last battery self test** and **Battery runtime after last self test** show both values. They survive a restart.
+- After a confirmed test, the remaining runtime that PowerChute shows is stored. The sensors **Last battery self test** and **Remaining runtime after last self test** show both values. They survive a restart.
 - Service `run_battery_selftest` (admin only) runs the test now. The button **Run battery self test** does the same.
 - During the test the UPS switches to battery power for a short time.
 - Open point: the self test checks the battery. The runtime shown afterwards is PowerChute's own estimate, not a full discharge measurement. Check on your device whether this value is useful for you.
@@ -65,14 +67,14 @@ The integration runs the battery self test of the UPS (diagnostics page of Power
 The integration calculates the runtime limit from the application delay that PowerChute reports, the time for the operating system to shut down, and a safety margin (options). The limit must be between 120 and 480 seconds, the range of the PowerChute field. Outside that range the sensor shows no value.
 
 - **OS shutdown time**: by default the value that is set on the PowerChute page is used (option **From the device**). You can choose a fixed value from 60, 120, 180 or 240 seconds in the options instead. If the device value cannot be read or is not one of these choices, 180 seconds are used and a warning is logged.
-- **Recommended runtime limit** (sensor): application delay + OS shutdown time (rounded up to the next PowerChute choice) + safety margin.
+- **Calculated runtime limit (target)** (sensor): application delay + OS shutdown time (rounded up to the next PowerChute choice) + safety margin.
 - **Automatic writing**: when the device does not show the calculated values, the integration writes them. This happens on every poll, so every change of the calculated limit is applied. The values are checked after each write. Changes made on the PowerChute page are overwritten by the next automatic write.
 - **Failed writes**: the integration retries automatically, at the first poll after the wait (at least 30 seconds, then doubling up to 10 minutes). Every retry is calculated again from the values that are current at that time. A limit outside 120 to 480 seconds is never written.
 - **Measurement of the OS shutdown time**: not implemented yet. The time is taken from the device or from the option until a measurement exists.
 - Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option right away. It reads the device first, reads the page again after the write and checks the stored values. Only administrators can call it.
 - Service `run_command_file_test` (admin only): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down. The button **Run command file test** does the same. Every user who may control the entities can press that button, so only grant control of the PowerChute entities to users you trust with a host shutdown.
 - Options (open the entry and choose **Configure**): safety margin (default 180 s, 60 to 240 s), OS shutdown time (default: from the device; or a fixed value 60, 120, 180 or 240 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`), battery self test interval (default 30 days, 1 to 365).
-- The same options are entities in the configuration category: the number entities **Safety margin** and **Battery self test interval**, the select **OS shutdown time setting**, the switch **Switch off the UPS after the OS shutdown**, and the text entity **Command file**. A change reloads the integration and calculates the settings again.
+- The same options are entities in the configuration category: the number entities **Safety margin** and **Battery self test interval**, the select **Assumed OS shutdown time (setting)**, the switch **Switch off the UPS after the OS shutdown**, and the text entity **Command file**. A change reloads the integration and calculates the settings again.
 
 ## Data update
 

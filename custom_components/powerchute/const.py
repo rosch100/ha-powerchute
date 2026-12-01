@@ -16,27 +16,37 @@ CONF_SAFETY_MARGIN = "safety_margin_seconds"
 CONF_ASSUMED_OS_SHUTDOWN = "assumed_os_shutdown_seconds"
 CONF_TURN_OFF_UPS = "turn_off_ups_after_os_shutdown"
 CONF_COMMAND_FILE = "command_file"
+CONF_SELFTEST_INTERVAL_DAYS = "selftest_interval_days"
 
 DEFAULT_SAFETY_MARGIN = 180
 # Option value: take the OS shutdown time that PowerChute has set on the device.
 OS_SHUTDOWN_DEVICE = "device"
 DEFAULT_TURN_OFF_UPS = True
 DEFAULT_COMMAND_FILE = "host-shutdown.cmd"
+# The battery self test runs this often (days); the user can change it in the options.
+DEFAULT_SELFTEST_INTERVAL_DAYS = 30
+MIN_SELFTEST_INTERVAL_DAYS = 1
+MAX_SELFTEST_INTERVAL_DAYS = 365
 
 DEFAULT_OPTIONS: dict[str, Any] = {
     CONF_SAFETY_MARGIN: DEFAULT_SAFETY_MARGIN,
     CONF_ASSUMED_OS_SHUTDOWN: OS_SHUTDOWN_DEVICE,
     CONF_TURN_OFF_UPS: DEFAULT_TURN_OFF_UPS,
     CONF_COMMAND_FILE: DEFAULT_COMMAND_FILE,
+    CONF_SELFTEST_INTERVAL_DAYS: DEFAULT_SELFTEST_INTERVAL_DAYS,
 }
 
 # Automatic correction after a failed write: the first retry waits this long, each further
 # failure doubles the wait up to the maximum (seconds).
 RETRY_FIRST_SECONDS = 30
 RETRY_MAX_SECONDS = 600
+# A failed scheduled self test is tried again after this long (seconds).
+SELFTEST_RETRY_SECONDS = 3600
+SELFTEST_STORAGE_VERSION = 1
 
 SERVICE_APPLY_RECOMMENDED = "apply_recommended_shutdown_settings"
 SERVICE_RUN_COMMAND_FILE_TEST = "run_command_file_test"
+SERVICE_RUN_BATTERY_SELFTEST = "run_battery_selftest"
 
 
 def options_with_defaults(options: Any) -> dict[str, Any]:

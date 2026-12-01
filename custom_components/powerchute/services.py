@@ -15,6 +15,7 @@ from .client import PowerChuteError, PowerChuteUnverifiedError
 from .const import (
     DOMAIN,
     SERVICE_APPLY_RECOMMENDED,
+    SERVICE_RUN_BATTERY_SELFTEST,
     SERVICE_RUN_COMMAND_FILE_TEST,
     options_with_defaults,
 )
@@ -85,11 +86,22 @@ async def _async_run_command_file_test(hass: HomeAssistant, call: ServiceCall) -
         raise HomeAssistantError(f"Command file test failed: {err}") from err
 
 
+async def _async_run_battery_selftest(hass: HomeAssistant, call: ServiceCall) -> None:
+    coordinator = _loaded_coordinator(hass, call.data[ATTR_ENTRY_ID])
+    try:
+        await coordinator.async_run_selftest()
+    except PowerChuteError as err:
+        raise HomeAssistantError(f"Battery self test failed: {err}") from err
+    finally:
+        # Show the new self test values, whether the test was confirmed or not.
+        await coordinator.async_request_refresh()
+
+
 def async_register_services(hass: HomeAssistant) -> None:
     """Register the PowerChute services (once per Home Assistant start).
 
-    Admin only: both services can change the shutdown behaviour of the host, and the
-    command file test can shut it down.
+    Admin only: the apply service changes the shutdown behaviour of the host, the command
+    file test can shut the host down, and the self test puts the UPS on battery briefly.
     """
 
     async def _apply(call: ServiceCall) -> None:
@@ -98,9 +110,15 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def _run_test(call: ServiceCall) -> None:
         await _async_run_command_file_test(hass, call)
 
+    async def _run_selftest(call: ServiceCall) -> None:
+        await _async_run_battery_selftest(hass, call)
+
     async_register_admin_service(
         hass, DOMAIN, SERVICE_APPLY_RECOMMENDED, _apply, schema=SERVICE_SCHEMA
     )
     async_register_admin_service(
         hass, DOMAIN, SERVICE_RUN_COMMAND_FILE_TEST, _run_test, schema=SERVICE_SCHEMA
+    )
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_RUN_BATTERY_SELFTEST, _run_selftest, schema=SERVICE_SCHEMA
     )

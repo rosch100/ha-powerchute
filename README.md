@@ -43,8 +43,22 @@ entity settings if you need them.
 | Time on battery threshold | s | disabled |
 | OS shutdown time | s | disabled |
 | Recommended runtime limit | s | enabled |
+| Last battery self test | | enabled |
+| Battery runtime after last self test | s | enabled |
 
 The integration writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls `apply_recommended_shutdown_settings` and `run_command_file_test`. The services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
+
+## Battery runtime test
+
+The integration runs the battery self test of the UPS (diagnostics page of PowerChute) once per interval. Default: every 30 days. The option **Battery self test interval (days)** accepts 1 to 365 days.
+
+- The first interval starts at the setup, so no test runs right after the installation.
+- The test runs only while mains power is present (input voltage above 0). Otherwise it is postponed to a later poll.
+- A test counts as done only when PowerChute shows a new self test date. Otherwise the test is retried after one hour, and the problem is logged once.
+- After a confirmed test, the battery runtime that PowerChute shows is stored. The sensors **Last battery self test** and **Battery runtime after last self test** show both values. They survive a restart.
+- Service `run_battery_selftest` (admin only) runs the test now.
+- During the test the UPS switches to battery power for a short time.
+- Open point: the self test checks the battery. The runtime shown afterwards is PowerChute's own estimate, not a full discharge measurement. Check on your device whether this value is useful for you.
 
 ## Automatic shutdown settings
 
@@ -57,7 +71,7 @@ The integration calculates the runtime limit from the application delay that Pow
 - **Measurement of the OS shutdown time**: not implemented yet. The time is taken from the device or from the option until a measurement exists.
 - Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option right away. It reads the device first, reads the page again after the write and checks the stored values. Only administrators can call it.
 - Service `run_command_file_test` (admin only): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down. It is a service and not a button, because a button can be pressed by every user who may control entities.
-- Options (open the entry and choose **Configure**): safety margin (default 180 s, 60 to 240 s), OS shutdown time (default: from the device; or a fixed value 60, 120, 180 or 240 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`).
+- Options (open the entry and choose **Configure**): safety margin (default 180 s, 60 to 240 s), OS shutdown time (default: from the device; or a fixed value 60, 120, 180 or 240 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`), battery self test interval (default 30 days, 1 to 365).
 
 ## Data update
 
@@ -149,7 +163,7 @@ Deleting the entry removes its device and its sensors. The stored password is re
 
 ## Limitations
 
-- Writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls (`apply_recommended_shutdown_settings` or `run_command_file_test`). No other control commands.
+- Writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls (`apply_recommended_shutdown_settings` or `run_command_file_test`). Besides that it starts the battery self test (diagnostics page), and no other control commands.
 - The status texts (for example "Unbekannt, Überlastet") follow the language of the PowerChute web UI.
 - The integration reads the HTML pages of the web UI. A PowerChute update may change the page layout.
 - Device information is matched by the German and English labels of the web UI. Other languages are not

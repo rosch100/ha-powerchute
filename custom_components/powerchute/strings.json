@@ -7,13 +7,15 @@
           "safety_margin_seconds": "Safety margin (seconds)",
           "assumed_os_shutdown_seconds": "OS shutdown time",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown",
-          "command_file": "Command file"
+          "command_file": "Command file",
+          "selftest_interval_days": "Battery self test interval (days)"
         },
         "data_description": {
           "safety_margin_seconds": "Added to the calculated runtime limit. Default: 180 seconds.",
           "assumed_os_shutdown_seconds": "Default: the value set on the PowerChute page. Choose a value to override it. If the device value cannot be read, 180 seconds are used.",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown. Same setting as on the PowerChute page.",
-          "command_file": "Command file that PowerChute runs before the OS shutdown. Default: host-shutdown.cmd."
+          "command_file": "Command file that PowerChute runs before the OS shutdown. Default: host-shutdown.cmd.",
+          "selftest_interval_days": "Default: 30 days, between 1 and 365. The test runs only while mains power is present. The runtime shown after the test is recorded."
         }
       }
     }
@@ -136,6 +138,12 @@
       },
       "os_shutdown_countdown": {
         "name": "OS shutdown time"
+      },
+      "battery_selftest_last_test": {
+        "name": "Last battery self test"
+      },
+      "battery_selftest_runtime": {
+        "name": "Battery runtime after last self test"
       }
     }
   },
@@ -162,6 +170,16 @@
         "entry_id": {
           "name": "Config entry",
           "description": "The integration entry whose UPS receives the shutdown settings."
+        }
+      }
+    },
+    "run_battery_selftest": {
+      "name": "Run battery self test",
+      "description": "Runs the battery self test of the UPS now and records the runtime shown afterwards. The UPS switches to battery power briefly.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "The integration entry whose UPS runs the battery self test."
         }
       }
     }

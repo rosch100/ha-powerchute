@@ -30,11 +30,14 @@ from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
     CONF_COMMAND_FILE,
     CONF_SAFETY_MARGIN,
+    CONF_SELFTEST_INTERVAL_DAYS,
     CONF_TURN_OFF_UPS,
     CONF_VERIFY_SSL,
     DEFAULT_PORT,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
+    MAX_SELFTEST_INTERVAL_DAYS,
+    MIN_SELFTEST_INTERVAL_DAYS,
     OS_SHUTDOWN_DEVICE,
     options_with_defaults,
 )
@@ -101,6 +104,10 @@ OPTIONS_SCHEMA = vol.Schema(
         ),
         vol.Required(CONF_TURN_OFF_UPS): cv.boolean,
         vol.Required(CONF_COMMAND_FILE): vol.All(cv.string, vol.Length(min=1)),
+        vol.Required(CONF_SELFTEST_INTERVAL_DAYS): vol.All(
+            vol.Coerce(int),
+            vol.Range(min=MIN_SELFTEST_INTERVAL_DAYS, max=MAX_SELFTEST_INTERVAL_DAYS),
+        ),
     }
 )
 

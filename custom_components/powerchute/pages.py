@@ -173,4 +173,6 @@ def diagnostics_values(page: PageValues) -> dict[str, str]:
     result: dict[str, str] = {}
     if "LastReplaceBatteryTestStatus" in page.fields:
         result["last_test_status"] = page.fields["LastReplaceBatteryTestStatus"]
+    if "SelfTestDate" in page.fields:
+        result["selftest_date"] = page.fields["SelfTestDate"]
     return result

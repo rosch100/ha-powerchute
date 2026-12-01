@@ -12,6 +12,7 @@ import functools
 import logging
 import re
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Concatenate, Final
 
@@ -49,6 +50,11 @@ STATUS_PATH: Final = "status"
 LOGON_PATH: Final = "logon"
 LOGOFF_PATH: Final = "logoff"
 CMDFILE_TEST_PATH: Final = "ajaxsdcmdfiletest"
+# Form field and value of the self test on the diagnostics page (its "Diagnose initiieren").
+SELFTEST_FIELD: Final = "new_Diagnostic_name"
+SELFTEST_VALUE: Final = "Diagnostic.value.selftest"
+# Shown by PowerChute while no self test date is known (German UI text, as on the device).
+SELFTEST_NO_DATE: Final = ("Unbekannt", "Unknown")
 VALUE_PREFIX: Final = "value_"
 LOGIN_FORM_ID: Final = "loginForm"
 # PowerChute allows one logged-in user at a time and shows this text instead of the login.
@@ -73,6 +79,14 @@ class PowerChuteUnverifiedError(PowerChuteError):
 
 class PowerChuteBusyError(PowerChuteError):
     """Another user is logged in to PowerChute. This is not an authentication failure."""
+
+
+@dataclass(frozen=True)
+class SelfTestResult:
+    """What the diagnostics page shows after a confirmed self test."""
+
+    date: str
+    status: str
 
 
 def _is_already_logged_in(html: str) -> bool:
@@ -315,6 +329,62 @@ class PowerChuteClient:
                     "command file test returned no result; the command may have run"
                 )
             return str(reported)
+        finally:
+            await self._async_logoff_quietly()
+
+    @_serialized
+    async def async_run_battery_selftest(self) -> SelfTestResult:
+        """Start the battery self test (diagnostics page) and confirm it by its new date.
+
+        PowerChute shows the date of the last self test. A changed date confirms that the
+        test ran. Without a changed date the outcome is unknown, so the error is
+        PowerChuteUnverifiedError: the test may still run.
+        """
+        try:
+            html = await self._fetch_page(DIAGNOSTICS_PATH)
+            before = diagnostics_values(parse_page(html)).get("selftest_date")
+            fields = dict(parse_form_fields(html))
+            token = fields.get("formtoken")
+            token_id = fields.get("formtokenid")
+            if token is None or token_id is None:
+                raise PowerChuteError("diagnostics page has no form token")
+            payload = {
+                **fields,
+                SELFTEST_FIELD: SELFTEST_VALUE,
+                "old_Diagnostic_name": "Diagnostic.value.none",
+                "apply": "Übernehmen",
+            }
+            post_failure: str | None = None
+            try:
+                async with self._session.post(
+                    f"{self._base}{DIAGNOSTICS_PATH}",
+                    data=payload,
+                    allow_redirects=True,
+                ) as resp:
+                    if resp.status != 200:
+                        post_failure = f"self test request failed: HTTP {resp.status}"
+                    else:
+                        posted_html = await resp.text()
+                        if _is_already_logged_in(posted_html):
+                            raise PowerChuteBusyError(
+                                "another user is logged in to PowerChute"
+                            )
+                        if _is_login_page(posted_html):
+                            raise PowerChuteAuthError("login rejected by PowerChute")
+            except (aiohttp.ClientError, TimeoutError) as err:
+                post_failure = f"no answer to the self test request: {err}"
+            after_values = diagnostics_values(
+                parse_page(await self._fetch_page(DIAGNOSTICS_PATH))
+            )
+            after = after_values.get("selftest_date")
+            if after in (None, *SELFTEST_NO_DATE) or after == before:
+                detail = post_failure or "PowerChute shows no new self test date"
+                raise PowerChuteUnverifiedError(
+                    f"the self test is not confirmed ({detail}); it may still run"
+                )
+            return SelfTestResult(
+                date=after, status=after_values.get("last_test_status", "")
+            )
         finally:
             await self._async_logoff_quietly()
 

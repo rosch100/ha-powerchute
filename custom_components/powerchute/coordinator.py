@@ -2,22 +2,29 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
-from typing import Any
+from datetime import timedelta
+from typing import Any, Final
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
-from .client import PowerChuteAuthError, PowerChuteClient, PowerChuteError
+from .client import PowerChuteAuthError, PowerChuteClient, PowerChuteError, parse_number
 from .const import (
+    CONF_SELFTEST_INTERVAL_DAYS,
     DOMAIN,
     RETRY_FIRST_SECONDS,
     RETRY_MAX_SECONDS,
     SCAN_INTERVAL,
+    SELFTEST_RETRY_SECONDS,
+    SELFTEST_STORAGE_VERSION,
     options_with_defaults,
 )
 from .desired_settings import (
@@ -27,6 +34,53 @@ from .desired_settings import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# The status page shows the battery runtime in minutes.
+_MINUTES_TO_SECONDS: Final = 60
+
+
+def _on_mains(data: dict[str, Any]) -> bool:
+    """True when the UPS reports an input voltage; without mains the self test is skipped."""
+    voltage = parse_number(data.get("InputVoltage"))
+    return voltage is not None and voltage > 0
+
+
+def _runtime_seconds(data: dict[str, Any]) -> int | None:
+    minutes = parse_number(data.get("RuntimeRemaining"))
+    return None if minutes is None else round(minutes * _MINUTES_TO_SECONDS)
+
+
+def selftest_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    """Storage of the self test record of one entry; also used when the entry is removed."""
+    return Store(hass, SELFTEST_STORAGE_VERSION, f"{DOMAIN}_selftest_{entry_id}")
+
+
+def _record_is_valid(record: dict[str, Any]) -> bool:
+    """Both times must be ISO time strings; the last test is missing until the first test."""
+    due_from = record.get("due_from")
+    last_test = record.get("last_test")
+    if not isinstance(due_from, str) or dt_util.parse_datetime(due_from) is None:
+        return False
+    if last_test is None:
+        return True
+    return isinstance(last_test, str) and dt_util.parse_datetime(last_test) is not None
+
+
+def _selftest_due(state: dict[str, Any], interval: timedelta) -> bool:
+    base = dt_util.parse_datetime(state["last_test"] or state["due_from"])
+    if base is None:
+        raise ValueError("stored self test time is not a valid date")
+    return dt_util.utcnow() - base >= interval
+
+
+def _selftest_values(state: dict[str, Any]) -> dict[str, Any]:
+    """Self test values for the sensors; values that do not exist yet stay out of the data."""
+    values: dict[str, Any] = {}
+    if state["last_test"] is not None:
+        values["selftest_last_test"] = state["last_test"]
+    if state["runtime_seconds"] is not None:
+        values["selftest_runtime_seconds"] = str(state["runtime_seconds"])
+    return values
 
 
 class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -49,6 +103,12 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._write_failures = 0
         self._next_write = 0.0
         self._problems: dict[str, str] = {}
+        self._selftest_store = selftest_store(hass, entry.entry_id)
+        # One self test at a time: the scheduled test and the service share this lock.
+        self._selftest_lock = asyncio.Lock()
+        # {"due_from": ISO time, "last_test": ISO time or None, "runtime_seconds": int or None}
+        self._selftest_state: dict[str, Any] | None = None
+        self._next_selftest = 0.0
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -58,7 +118,106 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except (PowerChuteError, aiohttp.ClientError, TimeoutError) as err:
             raise UpdateFailed(f"PowerChute not reachable: {err}") from err
         await self._async_keep_shutdown_settings_current(data)
+        state = await self._async_load_selftest_state()
+        await self._async_scheduled_selftest(data)
+        data.update(_selftest_values(state))
         return data
+
+    async def _async_load_selftest_state(self) -> dict[str, Any]:
+        """Load the self test record; a new entry starts its first interval now.
+
+        The first scheduled test therefore runs one interval after the setup, never
+        directly after the installation. An invalid record is logged and replaced.
+        """
+        if self._selftest_state is None:
+            stored = await self._selftest_store.async_load()
+            if stored is not None and not _record_is_valid(stored):
+                _LOGGER.warning(
+                    "The stored battery self test record is invalid; "
+                    "the interval starts again now"
+                )
+                stored = None
+            if stored is None:
+                stored = {
+                    "due_from": dt_util.utcnow().isoformat(),
+                    "last_test": None,
+                    "runtime_seconds": None,
+                }
+                await self._selftest_store.async_save(stored)
+            self._selftest_state = stored
+        return self._selftest_state
+
+    async def async_run_selftest(self) -> None:
+        """Run the battery self test now (service), confirm it and record the runtime.
+
+        Raises PowerChuteError when the test cannot be started, is not confirmed, or the
+        UPS has no mains power.
+        """
+        async with self._selftest_lock:
+            readings = await self.client.get_data()
+            await self._async_run_selftest_locked(readings)
+
+    async def _async_run_selftest_locked(self, readings: dict[str, Any]) -> None:
+        state = await self._async_load_selftest_state()
+        if not _on_mains(readings):
+            raise PowerChuteError(
+                "the battery self test needs mains power; try again when the UPS is on mains"
+            )
+        result = await self.client.async_run_battery_selftest()
+        runtime_seconds: int | None = None
+        try:
+            runtime_seconds = _runtime_seconds(await self.client.get_data())
+        except PowerChuteError as err:
+            _LOGGER.warning(
+                "PowerChute battery self test confirmed (%s), but the runtime could not be read: %s",
+                result.date,
+                err,
+            )
+        else:
+            if runtime_seconds is None:
+                _LOGGER.warning(
+                    "PowerChute shows no battery runtime after the self test (%s)",
+                    result.date,
+                )
+        state["last_test"] = dt_util.utcnow().isoformat()
+        state["runtime_seconds"] = runtime_seconds
+        await self._selftest_store.async_save(state)
+        _LOGGER.info(
+            "PowerChute battery self test confirmed: %s, status %r",
+            result.date,
+            result.status,
+        )
+
+    async def _async_scheduled_selftest(self, data: dict[str, Any]) -> None:
+        """Run the self test when the interval has passed, with mains power present.
+
+        A failed test is tried again after SELFTEST_RETRY_SECONDS, and reported once.
+        """
+        state = await self._async_load_selftest_state()
+        options = options_with_defaults(self.config_entry.options)
+        interval = timedelta(days=options[CONF_SELFTEST_INTERVAL_DAYS])
+        if not _selftest_due(state, interval):
+            return
+        if time.monotonic() < self._next_selftest:
+            return
+        if not _on_mains(data):
+            _LOGGER.debug("PowerChute battery self test postponed: no mains power")
+            return
+        async with self._selftest_lock:
+            # A service call may have run the test while this poll waited for the lock.
+            if not _selftest_due(state, interval):
+                return
+            try:
+                await self._async_run_selftest_locked(data)
+            except PowerChuteError as err:
+                self._next_selftest = time.monotonic() + SELFTEST_RETRY_SECONDS
+                self._report(
+                    "selftest",
+                    f"PowerChute battery self test failed ({err}); "
+                    f"retrying in {SELFTEST_RETRY_SECONDS // 60} minutes",
+                )
+            else:
+                self._clear("selftest")
 
     async def _async_keep_shutdown_settings_current(self, data: dict[str, Any]) -> None:
         """Write the calculated settings when PowerChute differs from them.

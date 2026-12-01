@@ -18,7 +18,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .client import PowerChuteClient, base_url
 from .const import CONF_VERIFY_SSL, DOMAIN
-from .coordinator import PowerChuteCoordinator
+from .coordinator import PowerChuteCoordinator, selftest_store
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
@@ -78,6 +78,11 @@ async def _async_options_updated(
 ) -> None:
     """Reload the entry so that the sensors use the changed options."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:
+    """Remove the stored battery self test record together with the entry."""
+    await selftest_store(hass, entry.entry_id).async_remove()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:

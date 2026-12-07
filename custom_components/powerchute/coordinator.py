@@ -16,7 +16,13 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .client import PowerChuteAuthError, PowerChuteClient, PowerChuteError, parse_number
+from .client import (
+    PowerChuteAuthError,
+    PowerChuteClient,
+    PowerChuteError,
+    PowerChuteSelftestFailed,
+    parse_number,
+)
 from .const import (
     CONF_SELFTEST_INTERVAL_DAYS,
     DOMAIN,
@@ -29,6 +35,12 @@ from .desired_settings import (
     desired_shutdown_values,
     differs_from_device,
     os_shutdown_seconds,
+)
+from .diagnostic_actions import (
+    diagnostic_actions_store,
+    empty_diagnostic_actions_state,
+    recorded_at,
+    selftest_status_failed,
 )
 from .shutdown_calibration import ProblemLog, RetryBackoff
 
@@ -82,6 +94,16 @@ def _selftest_values(state: dict[str, Any]) -> dict[str, Any]:
     return values
 
 
+def _action_values(state: dict[str, Any]) -> dict[str, Any]:
+    """Command-file test values for the sensors."""
+    values: dict[str, Any] = {}
+    if state.get("last_command_file_test") is not None:
+        values["last_command_file_test"] = state["last_command_file_test"]
+    if state.get("last_command_file_test_result") is not None:
+        values["last_command_file_test_result"] = state["last_command_file_test_result"]
+    return values
+
+
 class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Polls the PowerChute pages once per interval and keeps the shutdown settings current."""
 
@@ -103,10 +125,12 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._write_backoff = RetryBackoff(clock=lambda: time.monotonic())
         self._problems = ProblemLog(_LOGGER)
         self._selftest_store = selftest_store(hass, entry.entry_id)
+        self._actions_store = diagnostic_actions_store(hass, entry.entry_id)
         # One self test at a time: the scheduled test and the service share this lock.
         self._selftest_lock = asyncio.Lock()
         # {"due_from": ISO time, "last_test": ISO time or None, "runtime_seconds": int or None}
         self._selftest_state: dict[str, Any] | None = None
+        self._actions_state: dict[str, Any] | None = None
         self._next_selftest = 0.0
 
     async def _async_update_data(self) -> dict[str, Any]:
@@ -120,7 +144,25 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         state = await self._async_load_selftest_state()
         await self._async_scheduled_selftest(data)
         data.update(_selftest_values(state))
+        data.update(_action_values(await self._async_load_actions_state()))
         return data
+
+    async def _async_load_actions_state(self) -> dict[str, Any]:
+        if self._actions_state is None:
+            stored = await self._actions_store.async_load()
+            self._actions_state = (
+                stored
+                if isinstance(stored, dict)
+                else empty_diagnostic_actions_state()
+            )
+        return self._actions_state
+
+    async def async_record_command_file_test(self, result: str) -> None:
+        """Remember the command-file test API result for sensors."""
+        state = await self._async_load_actions_state()
+        state["last_command_file_test"] = recorded_at()
+        state["last_command_file_test_result"] = result
+        await self._actions_store.async_save(state)
 
     async def _async_load_selftest_state(self) -> dict[str, Any]:
         """Load the self test record; a new entry starts its first interval now.
@@ -186,6 +228,10 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             result.date,
             result.status,
         )
+        if selftest_status_failed(result.status):
+            raise PowerChuteSelftestFailed(
+                f"battery self test finished with status: {result.status}"
+            )
 
     async def _async_scheduled_selftest(self, data: dict[str, Any]) -> None:
         """Run the self test when the interval has passed, with mains power present.
@@ -208,6 +254,10 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return
             try:
                 await self._async_run_selftest_locked(data)
+            except PowerChuteSelftestFailed as err:
+                # The test completed; sensors show the device failure — do not retry.
+                self._problems.clear("selftest")
+                _LOGGER.warning("PowerChute scheduled battery self test: %s", err)
             except PowerChuteError as err:
                 self._next_selftest = time.monotonic() + SELFTEST_RETRY_SECONDS
                 self._problems.report(

@@ -19,6 +19,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from .client import PowerChuteClient, base_url
 from .const import CONF_VERIFY_SSL, DOMAIN
 from .coordinator import PowerChuteCoordinator, selftest_store
+from .diagnostic_actions import diagnostic_actions_store
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [
@@ -89,8 +90,9 @@ async def _async_options_updated(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:
-    """Remove the stored battery self test record together with the entry."""
+    """Remove persisted diagnostic stores together with the entry."""
     await selftest_store(hass, entry.entry_id).async_remove()
+    await diagnostic_actions_store(hass, entry.entry_id).async_remove()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:

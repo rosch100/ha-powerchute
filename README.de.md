@@ -33,7 +33,8 @@ Aktiv sind nur die Werte, die für Abschaltentscheidungen und den Batterietest w
 | Laufzeitgrenze (Gerät) | s | Diagnose | aktiv |
 | Herunterfahrzeit des Betriebssystems (Gerät) | s | Diagnose | aktiv |
 | Zeit im Batteriebetrieb bis Abschaltung (Gerät) | s | Diagnose | aktiv |
-| Ergebnis des letzten Batterie-Selbsttests (Gerät) | | Diagnose | deaktiviert |
+| Ergebnis des letzten Batterie-Selbsttests (Gerät) | | Diagnose | aktiv |
+| Letzter Befehlsdatei-Test / Ergebnis | Zeitstempel / Text | Diagnose | aktiv |
 | Herstellungsdatum | | Diagnose | deaktiviert |
 | Batterie eingebaut am | | Diagnose | deaktiviert |
 | Überlastschwelle (Gerät) | % | Diagnose | deaktiviert |
@@ -57,7 +58,7 @@ Die Integration führt den Batterie-Selbsttest der USV (Seite Diagnose von Power
 - Das erste Intervall beginnt mit der Einrichtung, daher läuft direkt nach der Installation kein Test.
 - Der Test läuft nur bei Netzspannung (Eingangsspannung größer als 0). Sonst wird er auf eine spätere Abfrage verschoben.
 - Ein Test gilt nur als erledigt, wenn PowerChute ein neues Datum des Selbsttests anzeigt. Sonst wird der Test nach einer Stunde erneut versucht, und das Problem wird einmal protokolliert.
-- Nach einem bestätigten Test speichert die Integration die Restlaufzeit, die PowerChute nach dem Test anzeigt. Die Sensoren **Datum letzter Batterie-Selbsttest** und **Restlaufzeit nach letztem Selbsttest** zeigen beide Werte. Sie bleiben nach einem Neustart erhalten.
+- Nach einem bestätigten Test speichert die Integration die Restlaufzeit, die PowerChute nach dem Test anzeigt. Die Sensoren **Datum letzter Batterie-Selbsttest**, **Restlaufzeit nach letztem Selbsttest** und **Ergebnis des letzten Batterie-Selbsttests (Gerät)** zeigen das Ergebnis. Sie bleiben nach einem Neustart erhalten. Ein fehlgeschlagenes Geräte-Ergebnis erscheint nach Button/Dienst als Fehler in der UI.
 - Dienst `run_battery_selftest` (nur für Administratoren) führt den Test sofort aus. Der Button **Batterie-Selbsttest starten** tut dasselbe.
 - Während des Tests wechselt die USV kurz in den Batteriebetrieb.
 - Offener Punkt: Der Selbsttest prüft den Akku. Die danach angezeigte Laufzeit ist eine Schätzung von PowerChute, keine vollständige Entladungsmessung. Prüfe an deinem Gerät, ob dieser Wert für dich brauchbar ist.
@@ -72,7 +73,7 @@ Die Integration berechnet die Laufzeitgrenze aus der Anwendungsverzögerung, die
 - **Fehlgeschlagenes Schreiben**: Die Integration wiederholt den Versuch automatisch, bei der ersten Abfrage nach Ablauf der Wartezeit. Die Wartezeit beträgt mindestens 30 Sekunden und verdoppelt sich danach bis höchstens 10 Minuten. Bei jedem Versuch wird die Grenze mit den dann aktuellen Werten neu berechnet. Eine Grenze außerhalb von 120 bis 480 Sekunden wird nie geschrieben.
 - **Messung der Herunterfahrzeit des Betriebssystems**: Noch nicht umgesetzt. Bis es eine Messung gibt, gilt der Wert des Geräts oder der Wert aus den Optionen.
 - Dienst `apply_recommended_shutdown_settings`: schreibt sofort den Modus „Laufzeitgrenze“, die Laufzeitgrenze, die Herunterfahrzeit, die Befehlsdatei und die Option, die USV abzuschalten. Vorher liest er die Werte des Geräts neu, danach liest er die Seite erneut und prüft die gespeicherten Werte. Den Dienst können nur Administratoren aufrufen.
-- Dienst `run_command_file_test` (nur für Administratoren): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren. Der Button **Befehlsdatei-Test starten** tut dasselbe. Jeder Benutzer, der die Entitäten steuern darf, kann diesen Button drücken. Gib die Steuerung der PowerChute-Entitäten deshalb nur Benutzern, denen du ein Herunterfahren des Hosts zutraust.
+- Dienst `run_command_file_test` (nur für Administratoren): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren. Der Button **Befehlsdatei-Test starten** tut dasselbe. Die Sensoren **Letzter Befehlsdatei-Test** und **Ergebnis letzter Befehlsdatei-Test** zeigen den letzten erfolgreichen Lauf. Jeder Benutzer, der die Entitäten steuern darf, kann diesen Button drücken. Gib die Steuerung der PowerChute-Entitäten deshalb nur Benutzern, denen du ein Herunterfahren des Hosts zutraust.
 - Optionen (öffne den Eintrag und wähle **Konfigurieren**): Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), Zeit für das Herunterfahren des Betriebssystems (Standard: vom Gerät übernehmen; oder fest 60, 120, 180 oder 240 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`), Intervall des Batterie-Selbsttests (Standard 30 Tage, 1 bis 365).
 - Dieselben Optionen gibt es als Entitäten in der Kategorie Konfiguration: die Zahl-Entitäten **Sicherheitszuschlag** und **Intervall des Batterie-Selbsttests**, die Auswahl **Angenommene Herunterfahrzeit des Betriebssystems (Einstellung)**, den Schalter **USV nach dem Herunterfahren des Betriebssystems abschalten** und das Textfeld **Befehlsdatei**. Eine Änderung lädt die Integration neu und berechnet die Einstellungen neu.
 

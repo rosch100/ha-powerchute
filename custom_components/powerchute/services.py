@@ -21,6 +21,7 @@ from .const import (
 )
 from .coordinator import PowerChuteCoordinator
 from .desired_settings import desired_shutdown_values
+from .diagnostic_actions import selftest_status_failed
 from .shutdown_settings_form import ShutdownValues
 
 ATTR_ENTRY_ID = "entry_id"
@@ -81,9 +82,12 @@ async def _async_apply_shutdown_settings(
 async def run_command_file_test(coordinator: PowerChuteCoordinator) -> None:
     """Run the command file test on the device; shared by the service and the button."""
     try:
-        await coordinator.client.async_run_command_file_test()
+        result = await coordinator.client.async_run_command_file_test()
+        await coordinator.async_record_command_file_test(result)
     except PowerChuteError as err:
         raise HomeAssistantError(f"Command file test failed: {err}") from err
+    finally:
+        await coordinator.async_request_refresh()
 
 
 async def run_battery_selftest(coordinator: PowerChuteCoordinator) -> None:
@@ -95,6 +99,13 @@ async def run_battery_selftest(coordinator: PowerChuteCoordinator) -> None:
     finally:
         # Show the new self test values, whether the test was confirmed or not.
         await coordinator.async_request_refresh()
+    if coordinator.data and selftest_status_failed(
+        coordinator.data.get("last_test_status")
+    ):
+        raise HomeAssistantError(
+            "Battery self test finished with result: "
+            f"{coordinator.data.get('last_test_status')}"
+        )
 
 
 def async_register_services(hass: HomeAssistant) -> None:

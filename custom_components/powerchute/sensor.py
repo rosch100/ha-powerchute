@@ -93,6 +93,20 @@ def _recommended_runtime_limit(
         return None
 
 
+def _command_file_test_result(
+    data: dict[str, Any], options: dict[str, Any]
+) -> str | None:
+    value = data.get("last_command_file_test_result")
+    return value if isinstance(value, str) and value else None
+
+
+def _command_file_test_time(
+    data: dict[str, Any], options: dict[str, Any]
+) -> datetime | None:
+    value = data.get("last_command_file_test")
+    return None if value is None else dt_util.parse_datetime(value)
+
+
 SENSORS: tuple[PCSensorDescription, ...] = (
     PCSensorDescription(
         key="DeviceStatus",
@@ -171,6 +185,23 @@ SENSORS: tuple[PCSensorDescription, ...] = (
         value_fn=_selftest_runtime,
         entity_registry_enabled_default=True,
     ),
+    PCSensorDescription(
+        key="last_command_file_test",
+        translation_key="last_command_file_test",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        numeric=False,
+        value_fn=_command_file_test_time,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=True,
+    ),
+    PCSensorDescription(
+        key="last_command_file_test_result",
+        translation_key="last_command_file_test_result",
+        numeric=False,
+        value_fn=_command_file_test_result,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=True,
+    ),
 )
 
 
@@ -206,7 +237,7 @@ SETTINGS_SENSORS: tuple[PCSensorDescription, ...] = (
         translation_key="last_test_status",
         numeric=False,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
+        entity_registry_enabled_default=True,
     ),
     PCSensorDescription(
         key="sensitivity",

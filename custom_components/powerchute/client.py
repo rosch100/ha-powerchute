@@ -81,6 +81,10 @@ class PowerChuteBusyError(PowerChuteError):
     """Another user is logged in to PowerChute. This is not an authentication failure."""
 
 
+class PowerChuteSelftestFailed(PowerChuteError):
+    """The self-test ran and the device reported a failed battery result."""
+
+
 @dataclass(frozen=True)
 class SelfTestResult:
     """What the diagnostics page shows after a confirmed self test."""

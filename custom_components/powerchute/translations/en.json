@@ -144,6 +144,12 @@
       },
       "battery_selftest_runtime": {
         "name": "Remaining runtime after last self test"
+      },
+      "last_command_file_test": {
+        "name": "Last command file test"
+      },
+      "last_command_file_test_result": {
+        "name": "Last command file test result"
       }
     },
     "button": {

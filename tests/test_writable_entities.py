@@ -266,10 +266,10 @@ async def test_command_file_button_runs_the_test(
 
     async def _run(self: PowerChuteClient) -> str:
         calls.append("command file")
-        return "done"
+        return "host-shutdown.cmd"
 
     monkeypatch.setattr(PowerChuteClient, "async_run_command_file_test", _run)
-    await _setup(hass)
+    entry = await _setup(hass)
 
     await hass.services.async_call(
         "button",
@@ -277,8 +277,13 @@ async def test_command_file_button_runs_the_test(
         {"entity_id": _entity_id(hass, "button", "button_run_command_file_test")},
         blocking=True,
     )
+    await hass.async_block_till_done()
 
     assert calls == ["command file"]
+    assert (
+        entry.runtime_data.data["last_command_file_test_result"] == "host-shutdown.cmd"
+    )
+    assert entry.runtime_data.data.get("last_command_file_test") is not None
 
 
 async def test_failed_selftest_button_reports_the_reason(

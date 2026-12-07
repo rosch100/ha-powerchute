@@ -33,7 +33,7 @@ permissions: {}
 
 jobs:
   ci:
-    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@e5ab5b9d0a48043fb9606e958cffe75e23caf6b3 # v1.0.1
+    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@ff1b22742d98618ff6803f598412e901128de466 # main
     permissions:
       contents: read
       pull-requests: write

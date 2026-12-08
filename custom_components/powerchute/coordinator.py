@@ -315,11 +315,12 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
     async def _async_keep_shutdown_settings_current(self, data: dict[str, Any]) -> None:
-        """Write the calculated settings when opted in and PowerChute differs from them.
+        """Write calculated settings when automatic apply is enabled and the device differs.
 
-        Off by default: enable automatic apply in the options, or call the admin service.
-        Every poll recalculates from the fresh readings. A failure never fails the poll;
-        the next attempt waits (backoff) and uses values current at that time.
+        Every poll recalculates from the fresh readings, so after a failed write the next
+        attempt uses the values that are current at that time. A failure never fails the
+        poll itself; it is logged. The next attempt is made at the first poll after the wait
+        has passed, and the wait grows with each failure.
         """
         options = options_with_defaults(self.config_entry.options)
         if not options[CONF_AUTO_APPLY_SHUTDOWN_SETTINGS]:

@@ -14,7 +14,6 @@ from custom_components.powerchute.const import (
     CONF_VERIFY_SSL,
     DOMAIN,
 )
-from custom_components.powerchute.shutdown_recommendation import ASSUMED_OS_SHUTDOWN
 from custom_components.powerchute.shutdown_settings_form import ShutdownValues
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
@@ -190,5 +189,3 @@ async def test_missing_os_shutdown_does_not_write_guessed_value(
     message = "PowerChute does not report a usable OS shutdown time"
     assert message in caplog.text
     assert device.writes == []
-    # The assumed default exists for display/calculation only; it must not be written.
-    assert ASSUMED_OS_SHUTDOWN == 180

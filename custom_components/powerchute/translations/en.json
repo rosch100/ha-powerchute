@@ -183,6 +183,9 @@
       }
     },
     "switch": {
+      "auto_apply_shutdown_settings": {
+        "name": "Write calculated shutdown settings automatically"
+      },
       "turn_off_ups": {
         "name": "Switch off the UPS after the OS shutdown"
       }

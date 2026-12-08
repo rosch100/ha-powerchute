@@ -28,7 +28,6 @@ DEFAULT_COMMAND_FILE = "host-shutdown.cmd"
 DEFAULT_SELFTEST_INTERVAL_DAYS = 30
 MIN_SELFTEST_INTERVAL_DAYS = 1
 MAX_SELFTEST_INTERVAL_DAYS = 365
-# Off by default: writing UPS settings requires an explicit opt-in or the admin service.
 DEFAULT_AUTO_APPLY_SHUTDOWN_SETTINGS = False
 
 DEFAULT_OPTIONS: dict[str, Any] = {

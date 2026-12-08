@@ -29,7 +29,6 @@ from pytest_homeassistant.common import MockConfigEntry
 
 
 def test_password_fields_use_password_text_selector() -> None:
-    """Passwords must be masked in the UI (HACS review requirement)."""
     for schema in (USER_SCHEMA, REAUTH_SCHEMA, RECONFIGURE_SCHEMA):
         field = schema.schema[vol.Required(CONF_PASSWORD)]
         assert isinstance(field, selector.TextSelector)

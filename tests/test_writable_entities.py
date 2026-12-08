@@ -8,6 +8,7 @@ import pytest
 from custom_components.powerchute.client import PowerChuteClient, PowerChuteError
 from custom_components.powerchute.const import (
     CONF_ASSUMED_OS_SHUTDOWN,
+    CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
     CONF_COMMAND_FILE,
     CONF_SAFETY_MARGIN,
     CONF_SELFTEST_INTERVAL_DAYS,
@@ -76,6 +77,7 @@ def _entity_id(hass: HomeAssistant, domain: str, key: str) -> str:
         ("number", "option_safety_margin_seconds"),
         ("number", "option_selftest_interval_days"),
         ("select", "option_assumed_os_shutdown_seconds"),
+        ("switch", "option_auto_apply_shutdown_settings"),
         ("switch", "option_turn_off_ups_after_os_shutdown"),
         ("text", "option_command_file"),
         ("button", "button_run_battery_selftest"),
@@ -195,6 +197,27 @@ async def test_switch_writes_the_ups_option(
     )
     await hass.async_block_till_done()
     assert entry.options[CONF_TURN_OFF_UPS] is True
+
+
+async def test_switch_writes_auto_apply_option(
+    hass: HomeAssistant, enable_custom_integrations: None, fake_status: None
+) -> None:
+    entry = await _setup(hass)
+    entity_id = _entity_id(hass, "switch", "option_auto_apply_shutdown_settings")
+
+    assert hass.states.get(entity_id).state == "off"
+
+    await hass.services.async_call(
+        "switch", "turn_on", {"entity_id": entity_id}, blocking=True
+    )
+    await hass.async_block_till_done()
+    assert entry.options[CONF_AUTO_APPLY_SHUTDOWN_SETTINGS] is True
+
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": entity_id}, blocking=True
+    )
+    await hass.async_block_till_done()
+    assert entry.options[CONF_AUTO_APPLY_SHUTDOWN_SETTINGS] is False
 
 
 async def test_command_file_text_writes_the_name(

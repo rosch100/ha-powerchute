@@ -28,6 +28,7 @@ from .client import (
 )
 from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
+    CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
     CONF_COMMAND_FILE,
     CONF_SAFETY_MARGIN,
     CONF_SELFTEST_INTERVAL_DAYS,
@@ -47,24 +48,28 @@ from .shutdown_recommendation import (
     OS_SHUTDOWN_CHOICES,
 )
 
+_PASSWORD_SELECTOR = selector.TextSelector(
+    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+)
+
 USER_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_HOST): cv.string,
         vol.Optional(CONF_PORT, default=DEFAULT_PORT): cv.port,
         vol.Required(CONF_USERNAME): cv.string,
-        vol.Required(CONF_PASSWORD): cv.string,
+        vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
         vol.Optional(CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL): cv.boolean,
     }
 )
 
-REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): cv.string})
+REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR})
 
 # The host is part of every entity ID and unique ID, so it cannot be changed here.
 RECONFIGURE_SCHEMA = vol.Schema(
     {
         vol.Optional(CONF_PORT, default=DEFAULT_PORT): cv.port,
         vol.Required(CONF_USERNAME): cv.string,
-        vol.Required(CONF_PASSWORD): cv.string,
+        vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
         vol.Optional(CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL): cv.boolean,
     }
 )
@@ -89,6 +94,7 @@ MAX_SAFETY_MARGIN = MAX_RUNTIME_LIMIT - OS_SHUTDOWN_CHOICES[-1]
 
 OPTIONS_SCHEMA = vol.Schema(
     {
+        vol.Required(CONF_AUTO_APPLY_SHUTDOWN_SETTINGS): cv.boolean,
         vol.Required(CONF_SAFETY_MARGIN): vol.All(
             vol.Coerce(int), vol.Range(min=MIN_SAFETY_MARGIN, max=MAX_SAFETY_MARGIN)
         ),

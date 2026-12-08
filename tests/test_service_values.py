@@ -8,12 +8,14 @@ from custom_components.powerchute.const import (
     CONF_COMMAND_FILE,
     CONF_SAFETY_MARGIN,
     CONF_TURN_OFF_UPS,
+    OS_SHUTDOWN_DEVICE,
 )
 from custom_components.powerchute.sensor import _recommended_runtime_limit
 from custom_components.powerchute.services import build_shutdown_values
 from custom_components.powerchute.shutdown_recommendation import (
     recommended_runtime_limit,
 )
+from homeassistant.exceptions import ServiceValidationError
 
 OPTIONS = {
     CONF_ASSUMED_OS_SHUTDOWN: 180,
@@ -54,3 +56,9 @@ def test_sensor_and_service_agree_on_fractional_delay() -> None:
     service_value = build_shutdown_values(_data("100.5"), OPTIONS).runtime_limit
 
     assert sensor_value == service_value
+
+
+def test_build_shutdown_values_refuses_guessed_os_shutdown() -> None:
+    options = {**OPTIONS, CONF_ASSUMED_OS_SHUTDOWN: OS_SHUTDOWN_DEVICE}
+    with pytest.raises(ServiceValidationError, match="usable OS shutdown time"):
+        build_shutdown_values(_data("100"), options)

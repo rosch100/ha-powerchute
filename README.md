@@ -47,10 +47,10 @@ Only the values for shutdown decisions and the battery test are enabled by defau
 Terms:
 
 - **Battery condition**: the battery state as the device reports it. Without an installed battery the sensor shows unavailable.
-- **Calculated runtime limit (target)**: not a measured value and not a setting you can change directly. The integration calculates it from the options and the PowerChute values. If the device differs, the integration writes it to the device.
+- **Calculated runtime limit (target)**: not a measured value and not a setting you can change directly. The integration calculates it from the options and the PowerChute values. With automatic apply enabled, differing values are written to the device.
 - **Runtime limit (device)**: the value PowerChute actually has set. Compare it with the calculated runtime limit (target).
 
-The integration writes only the shutdown settings: automatically when they differ from the calculated values, and on the service calls `apply_recommended_shutdown_settings` and `run_command_file_test`. The services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
+The integration writes only the shutdown settings: optionally on each poll when automatic apply is enabled (off by default), and on the service calls `apply_recommended_shutdown_settings` and `run_command_file_test`. The services are admin only. See [Automatic shutdown settings](#automatic-shutdown-settings).
 
 ## Battery self test
 
@@ -68,14 +68,14 @@ The integration runs the battery self test of the UPS (diagnostics page of Power
 
 The integration calculates the runtime limit from the application delay that PowerChute reports, the time for the operating system to shut down, and a safety margin (options). The limit must be between 120 and 480 seconds, the range of the PowerChute field. Outside that range the sensor shows no value.
 
-- **OS shutdown time**: by default the value that is set on the PowerChute page is used (option **From the device**). You can choose a fixed value from 60, 120, 180 or 240 seconds in the options instead. If the device value cannot be read or is not one of these choices, 180 seconds are used and a warning is logged.
+- **OS shutdown time**: by default the value that is set on the PowerChute page is used (option **From the device**). You can choose a fixed value from 60, 120, 180 or 240 seconds in the options instead. If the device value cannot be read or is not one of these choices, sensors may still show a calculated estimate, but nothing is written until a usable device value exists or you set a fixed value in the options.
 - **Calculated runtime limit (target)** (sensor): application delay + OS shutdown time (rounded up to the next PowerChute choice) + safety margin.
-- **Automatic writing**: when the device does not show the calculated values, the integration writes them. This happens on every poll, so every change of the calculated limit is applied. The values are checked after each write. Changes made on the PowerChute page are overwritten by the next automatic write.
-- **Failed writes**: the integration retries automatically, at the first poll after the wait (at least 30 seconds, then doubling up to 10 minutes). Every retry is calculated again from the values that are current at that time. A limit outside 120 to 480 seconds is never written.
+- **Automatic writing**: off by default. Enable **Write calculated shutdown settings automatically** in the options if you want the integration to write when the device differs. Then every poll can apply changes, and changes made on the PowerChute page are overwritten by the next automatic write. The values are checked after each write.
+- **Failed writes**: with automatic writing enabled, the integration retries at the first poll after the wait (at least 30 seconds, then doubling up to 10 minutes). Every retry is calculated again from the values that are current at that time. A limit outside 120 to 480 seconds is never written.
 - **Measurement of the OS shutdown time**: not implemented yet. The time is taken from the device or from the option until a measurement exists.
-- Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option right away. It reads the device first, reads the page again after the write and checks the stored values. Only administrators can call it.
+- Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option right away, without enabling automatic writing. It refuses to write when the OS shutdown time would be a guess. It reads the device first, reads the page again after the write and checks the stored values. Only administrators can call it.
 - Service `run_command_file_test` (admin only): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down. The button **Run command file test** does the same. The sensors **Last command file test** and **Last command file test result** show the last successful run. Every user who may control the entities can press that button, so only grant control of the PowerChute entities to users you trust with a host shutdown.
-- Options (open the entry and choose **Configure**): safety margin (default 180 s, 60 to 240 s), OS shutdown time (default: from the device; or a fixed value 60, 120, 180 or 240 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`), battery self test interval (default 30 days, 1 to 365).
+- Options (open the entry and choose **Configure**): automatic writing (default off), safety margin (default 180 s, 60 to 240 s), OS shutdown time (default: from the device; or a fixed value 60, 120, 180 or 240 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`), battery self test interval (default 30 days, 1 to 365).
 - The same options are entities in the configuration category: the number entities **Safety margin** and **Battery self test interval**, the select **Assumed OS shutdown time (setting)**, the switch **Switch off the UPS after the OS shutdown**, and the text entity **Command file**. A change reloads the integration and calculates the settings again.
 
 ## Data update
@@ -168,7 +168,7 @@ Deleting the entry removes its device and its sensors. The stored password is re
 
 ## Limitations
 
-- Writes the shutdown settings on the UPS: automatically when they differ from the calculated values, and on the service call `apply_recommended_shutdown_settings`. It writes its own options when you change the entities or the options. Besides that it starts the battery self test (diagnostics page) and the command file test, through the services and the buttons. No other control commands.
+- Writes the shutdown settings on the UPS: when automatic apply is enabled and the device differs from the calculated values, and on the service call `apply_recommended_shutdown_settings`. It writes its own options when you change the entities or the options. Besides that it starts the battery self test (diagnostics page) and the command file test, through the services and the buttons. No other control commands.
 - The status texts (for example "Unbekannt, Überlastet") follow the language of the PowerChute web UI.
 - The integration reads the HTML pages of the web UI. A PowerChute update may change the page layout.
 - Device information is matched by the German and English labels of the web UI. Other languages are not

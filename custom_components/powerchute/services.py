@@ -20,7 +20,7 @@ from .const import (
     options_with_defaults,
 )
 from .coordinator import PowerChuteCoordinator
-from .desired_settings import desired_shutdown_values
+from .desired_settings import desired_shutdown_values, os_shutdown_seconds
 from .diagnostic_actions import selftest_status_failed
 from .shutdown_settings_form import ShutdownValues
 
@@ -28,15 +28,24 @@ ATTR_ENTRY_ID = "entry_id"
 
 SERVICE_SCHEMA = vol.Schema({vol.Required(ATTR_ENTRY_ID): cv.string})
 
+_MISSING_OS_SHUTDOWN = (
+    "PowerChute does not report a usable OS shutdown time; "
+    "set the OS shutdown time in the options or on the device before applying"
+)
+
 
 def build_shutdown_values(
     data: dict[str, Any], options: dict[str, Any]
 ) -> ShutdownValues:
     """Return the shutdown settings to write, from current readings and the options."""
     try:
-        return desired_shutdown_values(data, options)
+        values = desired_shutdown_values(data, options)
     except ValueError as err:
         raise ServiceValidationError(str(err)) from err
+    _, source = os_shutdown_seconds(data, options)
+    if source == "default":
+        raise ServiceValidationError(_MISSING_OS_SHUTDOWN)
+    return values
 
 
 def _loaded_coordinator(hass: HomeAssistant, entry_id: str) -> PowerChuteCoordinator:

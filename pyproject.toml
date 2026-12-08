@@ -1,6 +1,6 @@
 [project]
 name = "ha-powerchute"
-version = "0.4.4"
+version = "0.5.0"
 description = "Home Assistant custom integration for APC PowerChute Serial Shutdown (local web UI)"
 readme = "README.md"
 requires-python = ">=3.13"

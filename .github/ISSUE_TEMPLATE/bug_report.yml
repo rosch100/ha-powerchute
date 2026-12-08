@@ -60,7 +60,7 @@ body:
     attributes:
       label: PowerChute integration version
       description: Settings → Devices & services → PowerChute (HACS shows the installed version).
-      placeholder: "0.4.4"
+      placeholder: "0.5.0"
     validations:
       required: true
   - type: input

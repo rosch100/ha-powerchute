@@ -8,26 +8,37 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import PowerChuteConfigEntry
-from .controls import PowerChuteControl
+from .controls import IntegrationControl
 from .device import device_info as build_device_info
-from .services import run_battery_selftest, run_command_file_test
+from .services import (
+    run_battery_selftest,
+    run_command_file_test,
+    start_os_shutdown_measurement,
+)
 
 # Each press starts a test on the device; they run one at a time.
 PARALLEL_UPDATES = 1
 
 
-class RunBatterySelftestButton(PowerChuteControl, ButtonEntity):
+class RunBatterySelftestButton(IntegrationControl, ButtonEntity):
     """Starts the battery self test now; the UPS switches to battery briefly."""
 
     async def async_press(self) -> None:
         await run_battery_selftest(self._entry.runtime_data)
 
 
-class RunCommandFileTestButton(PowerChuteControl, ButtonEntity):
+class RunCommandFileTestButton(IntegrationControl, ButtonEntity):
     """Runs the command file test now; a host shutdown in that file shuts the host down."""
 
     async def async_press(self) -> None:
         await run_command_file_test(self._entry.runtime_data)
+
+
+class StartOsShutdownMeasurementButton(IntegrationControl, ButtonEntity):
+    """Starts a guided OS shutdown measurement (or ping when a target is set)."""
+
+    async def async_press(self) -> None:
+        await start_os_shutdown_measurement(self._entry.runtime_data)
 
 
 async def async_setup_entry(
@@ -44,6 +55,12 @@ async def async_setup_entry(
             ),
             RunCommandFileTestButton(
                 entry, info, "button_run_command_file_test", "run_command_file_test"
+            ),
+            StartOsShutdownMeasurementButton(
+                entry,
+                info,
+                "button_start_os_shutdown_measurement",
+                "start_os_shutdown_measurement",
             ),
         ]
     )

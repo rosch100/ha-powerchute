@@ -13,6 +13,7 @@ from custom_components.powerchute.const import (
     CONF_TURN_OFF_UPS,
     DEFAULT_OPTIONS,
     OS_SHUTDOWN_DEVICE,
+    OS_SHUTDOWN_MEASURED,
 )
 from custom_components.powerchute.desired_settings import (
     desired_runtime_limit,
@@ -48,6 +49,17 @@ def test_manual_option_wins_over_the_device_value() -> None:
 
 def test_device_value_is_used_with_device_option() -> None:
     assert os_shutdown_seconds(DATA, _options()) == (180, "device")
+
+
+def test_measured_option_uses_store_value_rounded_up() -> None:
+    data = {**DATA, "measured_os_shutdown_seconds": "61"}
+    options = _options(**{CONF_ASSUMED_OS_SHUTDOWN: OS_SHUTDOWN_MEASURED})
+    assert os_shutdown_seconds(data, options) == (120, "measured")
+
+
+def test_measured_option_without_value_falls_back_to_default() -> None:
+    options = _options(**{CONF_ASSUMED_OS_SHUTDOWN: OS_SHUTDOWN_MEASURED})
+    assert os_shutdown_seconds(DATA, options) == (ASSUMED_OS_SHUTDOWN, "default")
 
 
 def test_device_value_outside_the_choices_falls_back_to_default() -> None:

@@ -20,6 +20,7 @@ from .client import PowerChuteClient, base_url
 from .const import CONF_VERIFY_SSL, DOMAIN
 from .coordinator import PowerChuteCoordinator, selftest_store
 from .diagnostic_actions import diagnostic_actions_store
+from .os_shutdown_measure import os_shutdown_store
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [
@@ -93,6 +94,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) 
     """Remove persisted diagnostic stores together with the entry."""
     await selftest_store(hass, entry.entry_id).async_remove()
     await diagnostic_actions_store(hass, entry.entry_id).async_remove()
+    await os_shutdown_store(hass, entry.entry_id).async_remove()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -> None:

@@ -8,23 +8,24 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import PowerChuteConfigEntry
-from .const import CONF_ASSUMED_OS_SHUTDOWN, OS_SHUTDOWN_DEVICE
-from .controls import PowerChuteOptionControl
+from .const import CONF_ASSUMED_OS_SHUTDOWN, OS_SHUTDOWN_DEVICE, OS_SHUTDOWN_MEASURED
+from .controls import OptionControl
 from .device import device_info as build_device_info
 from .shutdown_recommendation import OS_SHUTDOWN_CHOICES
 
 # Option changes are written one at a time.
 PARALLEL_UPDATES = 1
 
-# Same values as the options flow: "device" first, then the manual choices.
+# Same values as the options flow: device, measurement, then the manual choices.
 OS_SHUTDOWN_VALUES: list[str] = [
     OS_SHUTDOWN_DEVICE,
+    OS_SHUTDOWN_MEASURED,
     *(str(choice) for choice in OS_SHUTDOWN_CHOICES),
 ]
 
 
-class AssumedOsShutdownSelect(PowerChuteOptionControl, SelectEntity):
-    """Choose the OS shutdown time from the device or a fixed value."""
+class AssumedOsShutdownSelect(OptionControl, SelectEntity):
+    """Choose the OS shutdown time from the device, a measurement, or a fixed value."""
 
     _attr_options = OS_SHUTDOWN_VALUES
 

@@ -30,6 +30,7 @@ from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
     CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
     CONF_COMMAND_FILE,
+    CONF_PING_TARGET,
     CONF_SAFETY_MARGIN,
     CONF_SELFTEST_INTERVAL_DAYS,
     CONF_TURN_OFF_UPS,
@@ -40,6 +41,7 @@ from .const import (
     MAX_SELFTEST_INTERVAL_DAYS,
     MIN_SELFTEST_INTERVAL_DAYS,
     OS_SHUTDOWN_DEVICE,
+    OS_SHUTDOWN_MEASURED,
     options_with_defaults,
 )
 from .shutdown_recommendation import (
@@ -74,10 +76,11 @@ RECONFIGURE_SCHEMA = vol.Schema(
     }
 )
 
-# "device" first: the value PowerChute has set is the default. The choices are the
-# manual overrides; labels come from the translations (selector "os_shutdown_source").
+# "device" first, then measured, then the manual overrides. Labels come from the
+# translations (selector "os_shutdown_source").
 _OS_SHUTDOWN_OPTIONS = [
     selector.SelectOptionDict(value=OS_SHUTDOWN_DEVICE, label=OS_SHUTDOWN_DEVICE),
+    selector.SelectOptionDict(value=OS_SHUTDOWN_MEASURED, label=OS_SHUTDOWN_MEASURED),
     *(
         selector.SelectOptionDict(value=str(choice), label=str(choice))
         for choice in OS_SHUTDOWN_CHOICES
@@ -114,6 +117,7 @@ OPTIONS_SCHEMA = vol.Schema(
             vol.Coerce(int),
             vol.Range(min=MIN_SELFTEST_INTERVAL_DAYS, max=MAX_SELFTEST_INTERVAL_DAYS),
         ),
+        vol.Optional(CONF_PING_TARGET, default=""): cv.string,
     }
 )
 

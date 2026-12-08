@@ -86,6 +86,7 @@ ENABLED_BY_DEFAULT = {
     "low_runtime_threshold",
     "os_shutdown_countdown",
     "time_on_battery_threshold",
+    "measured_os_shutdown_seconds",
 }
 
 

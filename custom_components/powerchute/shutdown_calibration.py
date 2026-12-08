@@ -14,9 +14,9 @@ import logging
 from collections.abc import Callable, Sequence
 from typing import Final, Literal
 
-# Where the OS shutdown time comes from: set by the user, read from the device, or the
-# default because the device value is not usable.
-OsShutdownSource = Literal["manual", "device", "default"]
+# Where the OS shutdown time comes from: set by the user, measured, read from the device,
+# or the default because no usable value exists.
+OsShutdownSource = Literal["manual", "measured", "device", "default"]
 
 # A failed write is retried after this many seconds; each further failure doubles the wait.
 RETRY_FIRST_SECONDS: Final = 30
@@ -39,14 +39,21 @@ def os_shutdown_seconds(
     device: int | None,
     choices: Sequence[int],
     default: int,
+    measured: int | None = None,
 ) -> tuple[int, OsShutdownSource]:
     """Return the OS shutdown time and where it comes from.
 
-    A manual value (not None) always wins. Without one, the value the device shows is used
-    if it is one of its choices. Otherwise the default applies; the caller reports that.
+    Priority: manual, then measured (rounded up to a choice), then device (exact choice),
+    then default. Pass `measured` only when the options ask for the measurement; otherwise
+    leave it None so a device value is not overridden.
     """
     if manual is not None:
         return manual, "manual"
+    if measured is not None:
+        choice = choice_at_least(measured, choices)
+        if choice is not None:
+            return choice, "measured"
+        return default, "default"
     if device is not None and device in choices:
         return device, "device"
     return default, "default"

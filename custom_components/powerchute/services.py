@@ -16,6 +16,7 @@ from .const import (
     CONF_PING_TARGET,
     DOMAIN,
     SERVICE_APPLY_RECOMMENDED,
+    SERVICE_REPORT_TESTED_DEVICE,
     SERVICE_RUN_BATTERY_SELFTEST,
     SERVICE_RUN_COMMAND_FILE_TEST,
     SERVICE_START_OS_SHUTDOWN_MEASUREMENT,
@@ -25,6 +26,7 @@ from .coordinator import PowerChuteCoordinator
 from .desired_settings import desired_shutdown_values, os_shutdown_seconds
 from .diagnostic_actions import selftest_status_failed
 from .shutdown_settings_form import ShutdownValues
+from .tested_device_report import publish_tested_device_report
 
 ATTR_ENTRY_ID = "entry_id"
 
@@ -133,6 +135,19 @@ async def start_os_shutdown_measurement(coordinator: PowerChuteCoordinator) -> N
     await coordinator.async_request_refresh()
 
 
+async def report_tested_device(
+    hass: HomeAssistant, coordinator: PowerChuteCoordinator
+) -> str:
+    """Create a notification with a prefilled GitHub tested-device link."""
+    if not coordinator.data:
+        raise ServiceValidationError(
+            "UPS data is not available yet; wait for a successful update"
+        )
+    return await publish_tested_device_report(
+        hass, coordinator.config_entry.entry_id, coordinator.data
+    )
+
+
 def async_register_services(hass: HomeAssistant) -> None:
     """Register the PowerChute services (once per Home Assistant start).
 
@@ -154,6 +169,11 @@ def async_register_services(hass: HomeAssistant) -> None:
             _loaded_coordinator(hass, call.data[ATTR_ENTRY_ID])
         )
 
+    async def _report_tested_device(call: ServiceCall) -> None:
+        await report_tested_device(
+            hass, _loaded_coordinator(hass, call.data[ATTR_ENTRY_ID])
+        )
+
     async_register_admin_service(
         hass, DOMAIN, SERVICE_APPLY_RECOMMENDED, _apply, schema=SERVICE_SCHEMA
     )
@@ -168,5 +188,12 @@ def async_register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_START_OS_SHUTDOWN_MEASUREMENT,
         _start_measurement,
+        schema=SERVICE_SCHEMA,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_REPORT_TESTED_DEVICE,
+        _report_tested_device,
         schema=SERVICE_SCHEMA,
     )

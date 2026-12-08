@@ -169,6 +169,9 @@
       },
       "start_os_shutdown_measurement": {
         "name": "Start OS shutdown measurement"
+      },
+      "report_tested_device": {
+        "name": "Report tested device"
       }
     },
     "number": {
@@ -252,6 +255,16 @@
         "entry_id": {
           "name": "Config entry",
           "description": "The integration entry that stores the measured OS shutdown time."
+        }
+      }
+    },
+    "report_tested_device": {
+      "name": "Report tested device",
+      "description": "Creates a notification with a prefilled GitHub issue form for the supported-devices list. Nothing is uploaded automatically.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "The integration entry whose UPS model is reported."
         }
       }
     }

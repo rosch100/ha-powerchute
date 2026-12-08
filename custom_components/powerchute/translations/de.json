@@ -169,6 +169,9 @@
       },
       "start_os_shutdown_measurement": {
         "name": "OS-Abschaltzeit messen"
+      },
+      "report_tested_device": {
+        "name": "Getestetes Gerät melden"
       }
     },
     "number": {
@@ -252,6 +255,16 @@
         "entry_id": {
           "name": "Konfigurationseintrag",
           "description": "Der Integrationseintrag, der die gemessene OS-Abschaltzeit speichert."
+        }
+      }
+    },
+    "report_tested_device": {
+      "name": "Getestetes Gerät melden",
+      "description": "Erzeugt eine Benachrichtigung mit vorausgefülltem GitHub-Issue-Formular für die Geräteliste. Es wird nichts automatisch hochgeladen.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Der Integrationseintrag, dessen USV-Modell gemeldet wird."
         }
       }
     }

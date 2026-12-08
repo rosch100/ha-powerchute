@@ -1,0 +1,101 @@
+name: Bug report
+description: Report a problem with the PowerChute integration
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for bugs only. For ideas, open a feature request.
+        To report a working UPS model, use **Tested device**.
+
+        Search [existing issues](https://github.com/rosch100/ha-powerchute/issues) first.
+
+        Do not attach `home-assistant.log`, backups, or passwords.
+        Prefer **Download diagnostics** (Settings → Devices & services → PowerChute → ⋮).
+        Drag the JSON into the diagnostics field below.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I restarted Home Assistant after installing or updating the integration.
+          required: true
+        - label: This report covers a single bug (open separate issues for other problems).
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you were trying to do and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Without steps to reproduce, the issue is hard to fix.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Environment
+  - type: input
+    id: ha-version
+    attributes:
+      label: Home Assistant Core version
+      description: Settings → System → Repairs → ⋮ → System information.
+      placeholder: "2026.12.0"
+    validations:
+      required: true
+  - type: input
+    id: integration-version
+    attributes:
+      label: PowerChute integration version
+      description: Settings → Devices & services → PowerChute (HACS shows the installed version).
+      placeholder: "0.4.4"
+    validations:
+      required: true
+  - type: input
+    id: powerchute-version
+    attributes:
+      label: PowerChute Serial Shutdown version
+      placeholder: "1.6.0.301"
+    validations:
+      required: true
+  - type: input
+    id: ups-model
+    attributes:
+      label: UPS model
+      description: As shown on the Home Assistant device page or in PowerChute.
+      placeholder: "Back-UPS XS 700U"
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Details
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics information
+      description: Download diagnostics from the integration card, then drag-and-drop the JSON file here (do not paste secrets).
+      placeholder: drag-and-drop the diagnostics data file here
+  - type: textarea
+    id: logs
+    attributes:
+      label: Useful log excerpt
+      description: Error messages or stack traces. Paste text only. Do not attach `.log` files.
+      render: txt
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Last working version, related automations, or anything else.

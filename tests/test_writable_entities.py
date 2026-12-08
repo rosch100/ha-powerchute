@@ -29,7 +29,10 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.common import (
+    MockConfigEntry,
+    async_get_persistent_notifications,
+)
 
 from test_entry import SAMPLE_DATA
 
@@ -349,3 +352,29 @@ async def test_failed_command_file_button_reports_the_reason(
             {"entity_id": _entity_id(hass, "button", "button_run_command_file_test")},
             blocking=True,
         )
+
+
+async def test_report_tested_device_button_creates_notification(
+    hass: HomeAssistant, enable_custom_integrations: None, fake_status: None
+) -> None:
+    entry = await _setup(hass)
+    entity = er.async_get(hass).async_get(
+        _entity_id(hass, "button", "button_report_tested_device")
+    )
+    assert entity is not None
+    assert entity.entity_category is EntityCategory.DIAGNOSTIC
+
+    await hass.services.async_call(
+        "button",
+        "press",
+        {"entity_id": _entity_id(hass, "button", "button_report_tested_device")},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+
+    notifications = async_get_persistent_notifications(hass)
+    notification_id = f"powerchute_tested_device_report_{entry.entry_id}"
+    assert notification_id in notifications
+    message = notifications[notification_id]["message"]
+    assert "tested_device.yml" in message
+    assert "Back-UPS XS 700U" in message

@@ -52,6 +52,7 @@ SERVICE_APPLY_RECOMMENDED = "apply_recommended_shutdown_settings"
 SERVICE_RUN_COMMAND_FILE_TEST = "run_command_file_test"
 SERVICE_RUN_BATTERY_SELFTEST = "run_battery_selftest"
 SERVICE_START_OS_SHUTDOWN_MEASUREMENT = "start_os_shutdown_measurement"
+SERVICE_REPORT_TESTED_DEVICE = "report_tested_device"
 
 
 def options_with_defaults(options: Any) -> dict[str, Any]:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -11,6 +12,7 @@ from . import PowerChuteConfigEntry
 from .controls import IntegrationControl
 from .device import device_info as build_device_info
 from .services import (
+    report_tested_device,
     run_battery_selftest,
     run_command_file_test,
     start_os_shutdown_measurement,
@@ -41,6 +43,15 @@ class StartOsShutdownMeasurementButton(IntegrationControl, ButtonEntity):
         await start_os_shutdown_measurement(self._entry.runtime_data)
 
 
+class ReportTestedDeviceButton(IntegrationControl, ButtonEntity):
+    """Opens a prefilled GitHub tested-device form via a persistent notification."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    async def async_press(self) -> None:
+        await report_tested_device(self.hass, self._entry.runtime_data)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: PowerChuteConfigEntry,
@@ -61,6 +72,12 @@ async def async_setup_entry(
                 info,
                 "button_start_os_shutdown_measurement",
                 "start_os_shutdown_measurement",
+            ),
+            ReportTestedDeviceButton(
+                entry,
+                info,
+                "button_report_tested_device",
+                "report_tested_device",
             ),
         ]
     )

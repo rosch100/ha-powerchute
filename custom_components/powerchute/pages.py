@@ -28,6 +28,8 @@ HELPABOUT_LABELS: Final[dict[str, str]] = {
     "Manufacture Date": "manufacture_date",
     "Seriennummer": "serial",
     "Serial Number": "serial",
+    "Agent-Version für PowerChute Serial Shutdown": "agent_version",
+    "PowerChute Serial Shutdown Agent Version": "agent_version",
 }
 
 

@@ -24,6 +24,7 @@ from .client import (
     parse_number,
 )
 from .const import (
+    CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
     CONF_SELFTEST_INTERVAL_DAYS,
     DOMAIN,
     SCAN_INTERVAL,
@@ -43,6 +44,7 @@ from .diagnostic_actions import (
     selftest_status_failed,
 )
 from .shutdown_calibration import ProblemLog, RetryBackoff
+from .shutdown_settings_form import ShutdownValues
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -151,9 +153,7 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if self._actions_state is None:
             stored = await self._actions_store.async_load()
             self._actions_state = (
-                stored
-                if isinstance(stored, dict)
-                else empty_diagnostic_actions_state()
+                stored if isinstance(stored, dict) else empty_diagnostic_actions_state()
             )
         return self._actions_state
 
@@ -268,35 +268,33 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             else:
                 self._problems.clear("selftest")
 
-    async def _async_keep_shutdown_settings_current(self, data: dict[str, Any]) -> None:
-        """Write the calculated settings when PowerChute differs from them.
-
-        Every poll recalculates from the fresh readings, so after a failed write the next
-        attempt uses the values that are current at that time. A failure never fails the
-        poll itself; it is logged. The next attempt is made at the first poll after the wait
-        has passed, and the wait grows with each failure.
-        """
-        options = options_with_defaults(self.config_entry.options)
+    def _desired_shutdown_for_auto_apply(
+        self, data: dict[str, Any], options: dict[str, Any]
+    ) -> ShutdownValues | None:
+        """Return values to write, or None when this poll must skip the write."""
         try:
             desired = desired_shutdown_values(data, options)
         except ValueError as err:
             self._problems.report("calculation", str(err))
-            return
+            return None
         _, source = os_shutdown_seconds(data, options)
         if source == "default":
             self._problems.report(
                 "os_shutdown",
                 "PowerChute does not report a usable OS shutdown time; "
-                "the default is used until it does",
+                "automatic apply is skipped until the device reports one "
+                "or the OS shutdown time is set in the options",
             )
-        else:
-            self._problems.clear("os_shutdown")
+            return None
+        self._problems.clear("os_shutdown")
         if not differs_from_device(data, desired):
             self._write_backoff.reset()
             self._problems.clear("write")
-            return
-        if not self._write_backoff.ready():
-            return
+            return None
+        return desired
+
+    async def _async_write_shutdown_settings(self, desired: ShutdownValues) -> None:
+        """Apply calculated shutdown settings; failures only delay the next attempt."""
         try:
             await self.client.async_apply_shutdown_settings(desired)
         except PowerChuteError as err:
@@ -315,3 +313,18 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             desired.runtime_limit,
             desired.os_shutdown_seconds,
         )
+
+    async def _async_keep_shutdown_settings_current(self, data: dict[str, Any]) -> None:
+        """Write the calculated settings when opted in and PowerChute differs from them.
+
+        Off by default: enable automatic apply in the options, or call the admin service.
+        Every poll recalculates from the fresh readings. A failure never fails the poll;
+        the next attempt waits (backoff) and uses values current at that time.
+        """
+        options = options_with_defaults(self.config_entry.options)
+        if not options[CONF_AUTO_APPLY_SHUTDOWN_SETTINGS]:
+            return
+        desired = self._desired_shutdown_for_auto_apply(data, options)
+        if desired is None or not self._write_backoff.ready():
+            return
+        await self._async_write_shutdown_settings(desired)

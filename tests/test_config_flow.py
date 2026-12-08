@@ -3,11 +3,17 @@
 from typing import Any
 
 import pytest
+import voluptuous as vol
 from custom_components.powerchute.client import (
     PowerChuteAuthError,
     PowerChuteBusyError,
     PowerChuteClient,
     PowerChuteError,
+)
+from custom_components.powerchute.config_flow import (
+    REAUTH_SCHEMA,
+    RECONFIGURE_SCHEMA,
+    USER_SCHEMA,
 )
 from custom_components.powerchute.const import (
     CONF_VERIFY_SSL,
@@ -18,7 +24,17 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import selector
 from pytest_homeassistant.common import MockConfigEntry
+
+
+def test_password_fields_use_password_text_selector() -> None:
+    """Passwords must be masked in the UI (HACS review requirement)."""
+    for schema in (USER_SCHEMA, REAUTH_SCHEMA, RECONFIGURE_SCHEMA):
+        field = schema.schema[vol.Required(CONF_PASSWORD)]
+        assert isinstance(field, selector.TextSelector)
+        assert field.config["type"] == selector.TextSelectorType.PASSWORD
+
 
 USER_INPUT: dict[str, Any] = {
     CONF_HOST: "pc.example",

@@ -17,6 +17,7 @@ CONF_ASSUMED_OS_SHUTDOWN = "assumed_os_shutdown_seconds"
 CONF_TURN_OFF_UPS = "turn_off_ups_after_os_shutdown"
 CONF_COMMAND_FILE = "command_file"
 CONF_SELFTEST_INTERVAL_DAYS = "selftest_interval_days"
+CONF_AUTO_APPLY_SHUTDOWN_SETTINGS = "auto_apply_shutdown_settings"
 
 DEFAULT_SAFETY_MARGIN = 180
 # Option value: take the OS shutdown time that PowerChute has set on the device.
@@ -27,6 +28,8 @@ DEFAULT_COMMAND_FILE = "host-shutdown.cmd"
 DEFAULT_SELFTEST_INTERVAL_DAYS = 30
 MIN_SELFTEST_INTERVAL_DAYS = 1
 MAX_SELFTEST_INTERVAL_DAYS = 365
+# Off by default: writing UPS settings requires an explicit opt-in or the admin service.
+DEFAULT_AUTO_APPLY_SHUTDOWN_SETTINGS = False
 
 DEFAULT_OPTIONS: dict[str, Any] = {
     CONF_SAFETY_MARGIN: DEFAULT_SAFETY_MARGIN,
@@ -34,6 +37,7 @@ DEFAULT_OPTIONS: dict[str, Any] = {
     CONF_TURN_OFF_UPS: DEFAULT_TURN_OFF_UPS,
     CONF_COMMAND_FILE: DEFAULT_COMMAND_FILE,
     CONF_SELFTEST_INTERVAL_DAYS: DEFAULT_SELFTEST_INTERVAL_DAYS,
+    CONF_AUTO_APPLY_SHUTDOWN_SETTINGS: DEFAULT_AUTO_APPLY_SHUTDOWN_SETTINGS,
 }
 
 # A failed scheduled self test is tried again after this long (seconds).

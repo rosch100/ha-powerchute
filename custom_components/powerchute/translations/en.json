@@ -4,6 +4,7 @@
       "init": {
         "title": "Automatic shutdown settings",
         "data": {
+          "auto_apply_shutdown_settings": "Write calculated shutdown settings automatically",
           "safety_margin_seconds": "Safety margin (seconds)",
           "assumed_os_shutdown_seconds": "OS shutdown time",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown",
@@ -11,8 +12,9 @@
           "selftest_interval_days": "Battery self test interval (days)"
         },
         "data_description": {
+          "auto_apply_shutdown_settings": "Off by default. When enabled, differing calculated shutdown settings are written on each poll. You can always write them with the admin service apply_recommended_shutdown_settings.",
           "safety_margin_seconds": "Added to the calculated runtime limit. Default: 180 seconds.",
-          "assumed_os_shutdown_seconds": "Default: the value set on the PowerChute page. Choose a value to override it. If the device value cannot be read, 180 seconds are used.",
+          "assumed_os_shutdown_seconds": "Default: the value set on the PowerChute page. Choose a value to override it. If the device value cannot be read, calculated values are shown but not written until a usable value is available or you set one here.",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown. Same setting as on the PowerChute page.",
           "command_file": "Command file that PowerChute runs before the OS shutdown. Default: host-shutdown.cmd.",
           "selftest_interval_days": "Default: 30 days, between 1 and 365. The test runs only while mains power is present. The runtime shown after the test is recorded."

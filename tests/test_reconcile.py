@@ -9,7 +9,11 @@ from typing import Any
 import pytest
 from custom_components.powerchute import coordinator as coordinator_module
 from custom_components.powerchute.client import PowerChuteClient, PowerChuteError
-from custom_components.powerchute.const import CONF_VERIFY_SSL, DOMAIN
+from custom_components.powerchute.const import (
+    CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
+    CONF_VERIFY_SSL,
+    DOMAIN,
+)
 from custom_components.powerchute.shutdown_recommendation import ASSUMED_OS_SHUTDOWN
 from custom_components.powerchute.shutdown_settings_form import ShutdownValues
 from homeassistant.config_entries import ConfigEntryState
@@ -34,6 +38,8 @@ START_READINGS: dict[str, str] = {
     "time_on_battery_threshold": "300",
     "shutdown_type": "0",
 }
+
+AUTO_APPLY = {CONF_AUTO_APPLY_SHUTDOWN_SETTINGS: True}
 
 
 class _Device:
@@ -69,8 +75,12 @@ class _Device:
         monkeypatch.setattr(PowerChuteClient, "async_apply_shutdown_settings", _apply)
 
 
-async def _setup(hass: HomeAssistant) -> MockConfigEntry:
-    entry = MockConfigEntry(domain=DOMAIN, title="PowerChute", data=ENTRY_DATA)
+async def _setup(
+    hass: HomeAssistant, options: dict[str, Any] | None = None
+) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="PowerChute", data=ENTRY_DATA, options=options or {}
+    )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -78,11 +88,22 @@ async def _setup(hass: HomeAssistant) -> MockConfigEntry:
     return entry
 
 
-async def test_mode_mismatch_is_written_with_calculated_values(
+async def test_auto_apply_off_by_default_does_not_write(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     device = _Device(monkeypatch)
     entry = await _setup(hass)
+
+    assert device.writes == []
+    await entry.runtime_data.async_refresh()
+    assert device.writes == []
+
+
+async def test_mode_mismatch_is_written_when_auto_apply_enabled(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    device = _Device(monkeypatch)
+    entry = await _setup(hass, AUTO_APPLY)
 
     assert len(device.writes) == 1
     written = device.writes[0]
@@ -100,7 +121,7 @@ async def test_failed_write_waits_then_recalculates_with_current_values(
 ) -> None:
     device = _Device(monkeypatch)
     device.fail_next_writes = 1
-    entry = await _setup(hass)
+    entry = await _setup(hass, AUTO_APPLY)
     coordinator = entry.runtime_data
     assert device.writes == []
 
@@ -123,7 +144,7 @@ async def test_failed_writes_double_the_wait(
 ) -> None:
     device = _Device(monkeypatch)
     device.fail_next_writes = 2
-    entry = await _setup(hass)
+    entry = await _setup(hass, AUTO_APPLY)
     coordinator = entry.runtime_data
 
     # First failure at setup: retry after 30 s.
@@ -148,14 +169,14 @@ async def test_missing_delay_skips_the_write_without_error(
     device = _Device(monkeypatch)
     device.readings.pop("os_shutdown_delay")
     caplog.set_level(logging.WARNING)
-    entry = await _setup(hass)
+    entry = await _setup(hass, AUTO_APPLY)
 
     await entry.runtime_data.async_refresh()
     assert device.writes == []
     assert "os_shutdown_delay is not known yet" in caplog.text
 
 
-async def test_default_shutdown_time_is_reported_once(
+async def test_missing_os_shutdown_does_not_write_guessed_value(
     hass: HomeAssistant,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
@@ -163,10 +184,11 @@ async def test_default_shutdown_time_is_reported_once(
     device = _Device(monkeypatch)
     device.readings.pop("os_shutdown_countdown")
     caplog.set_level(logging.WARNING)
-    entry = await _setup(hass)
+    entry = await _setup(hass, AUTO_APPLY)
     await entry.runtime_data.async_refresh()
 
     message = "PowerChute does not report a usable OS shutdown time"
-    assert caplog.text.count(message) == 1
-    # The default is used for the write, so the runtime limit uses the default time.
-    assert device.writes[0].os_shutdown_seconds == ASSUMED_OS_SHUTDOWN
+    assert message in caplog.text
+    assert device.writes == []
+    # The assumed default exists for display/calculation only; it must not be written.
+    assert ASSUMED_OS_SHUTDOWN == 180

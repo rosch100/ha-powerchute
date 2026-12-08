@@ -4,6 +4,7 @@
       "init": {
         "title": "Automatische Abschalteinstellungen",
         "data": {
+          "auto_apply_shutdown_settings": "Berechnete Herunterfahr-Einstellungen automatisch schreiben",
           "safety_margin_seconds": "Sicherheitszuschlag (Sekunden)",
           "assumed_os_shutdown_seconds": "Zeit für das Herunterfahren des Betriebssystems",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten",
@@ -11,8 +12,9 @@
           "selftest_interval_days": "Intervall des Batterie-Selbsttests (Tage)"
         },
         "data_description": {
+          "auto_apply_shutdown_settings": "Standardmäßig aus. Wenn aktiv, werden abweichende berechnete Herunterfahr-Einstellungen bei jeder Abfrage geschrieben. Du kannst sie jederzeit mit dem Admin-Dienst apply_recommended_shutdown_settings schreiben.",
           "safety_margin_seconds": "Wird zur berechneten Laufzeitgrenze addiert. Standard: 180 Sekunden.",
-          "assumed_os_shutdown_seconds": "Standard: der Wert, der auf der PowerChute-Seite eingestellt ist. Ein Wert hier überschreibt ihn. Ist der Gerätewert nicht lesbar, gelten 180 Sekunden.",
+          "assumed_os_shutdown_seconds": "Standard: der Wert, der auf der PowerChute-Seite eingestellt ist. Ein Wert hier überschreibt ihn. Ist der Gerätewert nicht lesbar, werden berechnete Werte angezeigt, aber nicht geschrieben, bis ein nutzbarer Wert vorliegt oder du hier einen setzt.",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten. Entspricht der Einstellung auf der PowerChute-Seite.",
           "command_file": "Befehlsdatei, die PowerChute vor dem Herunterfahren des Betriebssystems ausführt. Standard: host-shutdown.cmd.",
           "selftest_interval_days": "Standard: 30 Tage, zwischen 1 und 365. Der Test läuft nur bei Netzspannung. Die Laufzeit, die danach angezeigt wird, wird gespeichert."

@@ -12,6 +12,7 @@ from custom_components.powerchute.client import (
 )
 from custom_components.powerchute.const import (
     CONF_ASSUMED_OS_SHUTDOWN,
+    CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
     CONF_COMMAND_FILE,
     CONF_SAFETY_MARGIN,
     CONF_SELFTEST_INTERVAL_DAYS,
@@ -49,8 +50,8 @@ ENTRY_DATA: dict[str, Any] = {
     CONF_VERIFY_SSL: False,
 }
 
-# Device already shows the calculated settings (360 = 0 delay + 180 OS shutdown + 180 margin),
-# so the automatic reconcile does not write during setup.
+# Device already shows the calculated settings (360 = 0 delay + 180 OS shutdown + 180 margin).
+# Automatic apply is off by default, so setup never writes.
 READINGS: dict[str, str] = {
     "os_shutdown_delay": "0",
     "os_shutdown_countdown": "180",
@@ -138,6 +139,7 @@ async def test_options_change_reloads_and_updates_sensor(
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
+            CONF_AUTO_APPLY_SHUTDOWN_SETTINGS: False,
             CONF_SAFETY_MARGIN: 240,
             CONF_ASSUMED_OS_SHUTDOWN: "120",
             CONF_TURN_OFF_UPS: False,
@@ -169,6 +171,7 @@ async def test_options_reject_unknown_shutdown_time(
         await hass.config_entries.options.async_configure(
             result["flow_id"],
             {
+                CONF_AUTO_APPLY_SHUTDOWN_SETTINGS: False,
                 CONF_SAFETY_MARGIN: 180,
                 CONF_ASSUMED_OS_SHUTDOWN: "90",
                 CONF_TURN_OFF_UPS: True,
@@ -364,6 +367,7 @@ async def test_options_reject_safety_margin_above_what_fits(
         await hass.config_entries.options.async_configure(
             result["flow_id"],
             {
+                CONF_AUTO_APPLY_SHUTDOWN_SETTINGS: False,
                 CONF_SAFETY_MARGIN: 241,
                 CONF_ASSUMED_OS_SHUTDOWN: "180",
                 CONF_TURN_OFF_UPS: True,
@@ -383,6 +387,7 @@ async def test_options_reject_safety_margin_below_the_minimum(
         await hass.config_entries.options.async_configure(
             result["flow_id"],
             {
+                CONF_AUTO_APPLY_SHUTDOWN_SETTINGS: False,
                 CONF_SAFETY_MARGIN: 59,
                 CONF_ASSUMED_OS_SHUTDOWN: "60",
                 CONF_TURN_OFF_UPS: True,
@@ -401,6 +406,7 @@ async def test_options_reject_empty_command_file(
         await hass.config_entries.options.async_configure(
             result["flow_id"],
             {
+                CONF_AUTO_APPLY_SHUTDOWN_SETTINGS: False,
                 CONF_SAFETY_MARGIN: 180,
                 CONF_ASSUMED_OS_SHUTDOWN: "180",
                 CONF_TURN_OFF_UPS: True,

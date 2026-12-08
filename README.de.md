@@ -120,8 +120,16 @@ Ersetze `notify.mobile_app_handy` durch deinen eigenen Benachrichtigungsdienst.
 
 ## Unterstützte Geräte
 
-- USV-Geräte, die von PowerChute Serial Shutdown 1.6.x verwaltet werden.
-- Getestet: APC Back-UPS XS 700U. Andere Modelle sind nicht getestet.
+<!-- supported-devices:start -->
+USV-Geräte, die über **PowerChute Serial Shutdown** verwaltet werden (bekannte Agent-Versionen: 1.6.x).
+
+| Hersteller | Modell | Agent-Version | USV-Firmware | Hardware | Ergebnis | Hinweise |
+|---|---|---|---|---|---|---|
+| APC | Back-UPS XS 700U | 1.6.x | — | — | funktioniert | — |
+
+Weitere funktionierende Modelle bitte über das Issue-Formular **Tested device** melden. Neue Meldungen werden automatisch in diese Liste übernommen.
+<!-- supported-devices:end -->
+
 
 ## Voraussetzungen
 
@@ -172,6 +180,12 @@ Beim Löschen des Eintrags werden das Gerät und seine Sensoren entfernt. Das ge
 - Gerätedaten werden über die deutschen und englischen Bezeichnungen der Weboberfläche erkannt. Andere Sprachen werden nicht erkannt.
 - Nicht lesbar über PowerChute (Back-UPS XS 700U): Batterie-Grenzwerte (10 %/50 %), Batterietyp, Batterie-Nennspannung, Netz-Nennspannung, Nennleistung, Alarmtext, Timer und USB-Kennungen. PowerChute zeigt nur Werte, die die USV meldet. SNMP ist für Back-UPS nicht verfügbar. Diese Werte sind nur über USB-HID erreichbar.
 - Keine automatische Erkennung: Die Integration wird über die Host-Adresse hinzugefügt.
+
+## Buy me a coffee
+
+Gefällt dir diese Integration? Dann lade mich gerne auf einen Kaffee ein! ☕ Deine Unterstützung hilft mir dabei, weiter an coolen Features zu arbeiten.
+
+[![Buy Me A Coffee](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=rosch100&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff)](https://buymeacoffee.com/rosch100)
 
 ## Lizenz
 

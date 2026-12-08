@@ -139,6 +139,10 @@ def test_helpabout_labels_are_read() -> None:
     assert page.labels["USV-Modell"] == "Back-UPS XS 700U"
     assert page.labels["Seriennummer"] == "EXAMPLE0000001"
     assert page.labels["Firmwareversion"].startswith("924.Z3")
+    assert (
+        page.labels["Agent-Version für PowerChute Serial Shutdown"] == "1.6.1.301"
+    )
+    assert helpabout_values(page)["agent_version"] == "1.6.1.301"
 
 
 def test_field_without_value_is_not_stored() -> None:
@@ -156,12 +160,15 @@ def test_helpabout_english_labels_are_mapped() -> None:
         "<div class='x'><label>UPS Model</label></div><div>Back-UPS XS 700U</div>"
         "<div><label>Serial Number</label></div><div>EXAMPLE0000001</div>"
         "<div><label>Firmware Revision</label></div><div>924.Z3</div>"
+        "<div><label>PowerChute Serial Shutdown Agent Version</label></div>"
+        "<div>1.6.1.301</div>"
     )
 
     assert helpabout_values(page) == {
         "ups_model": "Back-UPS XS 700U",
         "serial": "EXAMPLE0000001",
         "firmware": "924.Z3",
+        "agent_version": "1.6.1.301",
     }
 
 
@@ -184,6 +191,7 @@ async def test_login_then_read_all_pages() -> None:
 
     assert data["InputVoltage"] == "228,0"
     assert data["ups_model"] == "Back-UPS XS 700U"
+    assert data["agent_version"] == "1.6.1.301"
     assert data["battery_install_date"] == "2023-04"
     assert data["high_transfer_voltage"] == "300"
     assert data["low_runtime_threshold"] == "180"

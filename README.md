@@ -122,8 +122,16 @@ Replace `notify.mobile_app_phone` with your own notification service.
 
 ## Supported devices
 
-- UPS devices managed by PowerChute Serial Shutdown 1.6.x.
-- Tested: APC Back-UPS XS 700U. Other models are not tested.
+<!-- supported-devices:start -->
+UPS devices managed by **PowerChute Serial Shutdown** (known agent versions: 1.6.x).
+
+| Manufacturer | Model | Agent version | UPS firmware | Hardware | Result | Notes |
+|---|---|---|---|---|---|---|
+| APC | Back-UPS XS 700U | 1.6.x | — | — | works | — |
+
+Please report other working models with the **Tested device** issue template. New reports are merged into this list automatically.
+<!-- supported-devices:end -->
+
 
 ## Requirements
 
@@ -177,6 +185,12 @@ Deleting the entry removes its device and its sensors. The stored password is re
   matched.
 - Not readable via PowerChute (Back-UPS XS 700U): battery thresholds (10 %/50 %), battery type, battery nominal voltage, mains nominal voltage, nominal power, alarm text, timers, and USB IDs. PowerChute only shows values the UPS reports. SNMP is not available for Back-UPS. These values are only reachable via USB HID.
 - No automatic discovery: add the integration by its host address.
+
+## Buy me a coffee
+
+Like this integration? Feel free to buy me a coffee! ☕ Your support helps me continue working on cool features.
+
+[![Buy Me A Coffee](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=rosch100&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff)](https://buymeacoffee.com/rosch100)
 
 ## License
 

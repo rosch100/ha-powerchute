@@ -1,0 +1,207 @@
+# Open and auto-merge a PR that adds a community-tested UPS to docs/supported-devices.json.
+name: Tested device
+
+# yamllint disable-line rule:truthy
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+concurrency:
+  group: tested-device-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  update-supported-devices:
+    if: >-
+      github.event.issue.state == 'open' &&
+      contains(join(github.event.issue.labels.*.name, ','), 'tested-device') &&
+      !contains(join(github.event.issue.labels.*.name, ','), 'tested-device-published') &&
+      !contains(join(github.event.issue.labels.*.name, ','), 'tested-device-duplicate')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Ensure publish labels exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh label create tested-device-published \
+            --description "Tested-device report published to the supported list" \
+            --color 0E8A16 || true
+          gh label create tested-device-duplicate \
+            --description "Tested-device report matched an existing list entry" \
+            --color CFD3D7 || true
+
+      - name: Parse issue form
+        id: parse
+        uses: issue-ops/parser@v4
+        with:
+          body: ${{ github.event.issue.body }}
+          issue-form-template: tested_device.yml
+
+      - name: Write parsed device JSON
+        env:
+          DEVICE_JSON: ${{ steps.parse.outputs.json }}
+        run: |
+          printf '%s\n' "${DEVICE_JSON}" > "${RUNNER_TEMP}/device.json"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Apply device report
+        id: apply
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          python3 scripts/supported_devices.py apply \
+            --data-file "${RUNNER_TEMP}/device.json" \
+            --issue "${ISSUE_NUMBER}" \
+            > "${RUNNER_TEMP}/apply.json"
+          python3 - <<'PY' >> "${GITHUB_OUTPUT}"
+          import json
+          import os
+          from pathlib import Path
+
+          data = json.loads(
+              (Path(os.environ["RUNNER_TEMP"]) / "apply.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+          delimiter = "APPLY_FIELD_EOF"
+          for key in ("mode", "manufacturer", "model"):
+              print(f"{key}<<{delimiter}")
+              print(str(data[key]))
+              print(delimiter)
+          PY
+
+      - name: Derive branch name
+        id: meta
+        if: steps.apply.outputs.mode != 'noop'
+        env:
+          MANUFACTURER: ${{ steps.apply.outputs.manufacturer }}
+          MODEL: ${{ steps.apply.outputs.model }}
+          MODE: ${{ steps.apply.outputs.mode }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          slug="$(printf '%s-%s' "${MANUFACTURER}" "${MODEL}" \
+            | tr '[:upper:]' '[:lower:]' \
+            | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//; s/-+/-/g')"
+          echo "branch=device-${slug}-issue-${ISSUE_NUMBER}" >> "${GITHUB_OUTPUT}"
+          if [[ "${MODE}" == "add" ]]; then
+            echo "title_mode=Add" >> "${GITHUB_OUTPUT}"
+            echo "body_mode=adds" >> "${GITHUB_OUTPUT}"
+          else
+            echo "title_mode=Update" >> "${GITHUB_OUTPUT}"
+            echo "body_mode=updates" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Create pull request
+        id: cpr
+        if: steps.apply.outputs.mode != 'noop'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: >-
+            ${{ steps.meta.outputs.title_mode }} tested device:
+            ${{ steps.apply.outputs.manufacturer }}
+            ${{ steps.apply.outputs.model }}
+          title: >-
+            ${{ steps.meta.outputs.title_mode }} tested device:
+            ${{ steps.apply.outputs.manufacturer }}
+            ${{ steps.apply.outputs.model }}
+          body: |
+            This pull request ${{ steps.meta.outputs.body_mode }} a community-tested UPS:
+
+            - Manufacturer: `${{ steps.apply.outputs.manufacturer }}`
+            - Model: `${{ steps.apply.outputs.model }}`
+            - Source issue: #${{ github.event.issue.number }}
+
+            SSOT: `docs/supported-devices.json` (README sections regenerated).
+            Merged automatically by the tested-device workflow.
+          branch: ${{ steps.meta.outputs.branch }}
+          delete-branch: true
+          labels: tested-device, documentation
+
+      - name: Merge pull request
+        id: merge
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+        run: |
+          set -euo pipefail
+          gh pr merge "${PR_NUMBER}" --squash --delete-branch
+
+      - name: Close issue as published
+        if: steps.merge.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+        run: |
+          set -euo pipefail
+          gh issue comment "${ISSUE_NUMBER}" --body "$(cat <<EOF
+          Thanks for the device report.
+
+          Pull request ${PR_URL} was merged automatically and updated the supported-devices list.
+          EOF
+          )"
+          gh issue edit "${ISSUE_NUMBER}" --add-label tested-device-published
+          gh issue close "${ISSUE_NUMBER}" --reason completed
+
+      - name: Close issue as duplicate or unchanged
+        if: >-
+          always() &&
+          !cancelled() &&
+          steps.apply.outcome == 'success' &&
+          steps.merge.outcome != 'success' &&
+          (steps.apply.outputs.mode == 'noop' ||
+           steps.cpr.outputs.pull-request-number == '')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          MODE: ${{ steps.apply.outputs.mode }}
+        run: |
+          set -euo pipefail
+          if [[ "${MODE}" == "noop" ]]; then
+            body="$(cat <<EOF
+          Thanks for the device report.
+
+          This UPS is already listed with the same details, so no list change was needed.
+          EOF
+          )"
+          else
+            body="$(cat <<EOF
+          Thanks for the device report.
+
+          The apply step produced no pull request (no file changes). The supported-devices list was left unchanged.
+          EOF
+          )"
+          fi
+          gh issue comment "${ISSUE_NUMBER}" --body "${body}"
+          gh issue edit "${ISSUE_NUMBER}" --add-label tested-device-duplicate
+          gh issue close "${ISSUE_NUMBER}" --reason not_planned
+
+      - name: Comment on workflow failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          gh issue comment "${ISSUE_NUMBER}" --body "$(cat <<EOF
+          The tested-device workflow failed while processing this report.
+          The issue was left open for investigation.
+          EOF
+          )"

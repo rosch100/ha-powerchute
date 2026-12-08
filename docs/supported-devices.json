@@ -1,0 +1,20 @@
+{
+  "software": {
+    "name": "PowerChute Serial Shutdown",
+    "versions": [
+      "1.6.x"
+    ]
+  },
+  "devices": [
+    {
+      "manufacturer": "APC",
+      "model": "Back-UPS XS 700U",
+      "software_version": "1.6.x",
+      "firmware": null,
+      "hw_version": null,
+      "result": "works",
+      "notes": "",
+      "issue": null
+    }
+  ]
+}

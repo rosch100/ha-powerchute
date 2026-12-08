@@ -183,6 +183,9 @@
       }
     },
     "switch": {
+      "auto_apply_shutdown_settings": {
+        "name": "Berechnete Herunterfahr-Einstellungen automatisch schreiben"
+      },
       "turn_off_ups": {
         "name": "USV nach dem Herunterfahren des Betriebssystems abschalten"
       }

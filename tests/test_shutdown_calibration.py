@@ -28,6 +28,24 @@ def test_manual_value_wins_over_the_device() -> None:
     assert os_shutdown_seconds(120, 240, CHOICES, 180) == (120, "manual")
 
 
+def test_manual_value_wins_over_measured() -> None:
+    assert os_shutdown_seconds(120, 240, CHOICES, 180, measured=90) == (120, "manual")
+
+
+def test_measured_rounds_up_before_device() -> None:
+    assert os_shutdown_seconds(None, 240, CHOICES, 180, measured=61) == (
+        120,
+        "measured",
+    )
+
+
+def test_unusable_measured_gives_the_default() -> None:
+    assert os_shutdown_seconds(None, 240, CHOICES, 180, measured=241) == (
+        180,
+        "default",
+    )
+
+
 def test_device_value_is_used_when_it_is_a_choice() -> None:
     assert os_shutdown_seconds(None, 240, CHOICES, 180) == (240, "device")
 

@@ -43,6 +43,17 @@ from .diagnostic_actions import (
     recorded_at,
     selftest_status_failed,
 )
+from .os_shutdown_measure import (
+    async_complete_guided_if_pending,
+    async_load_measurement_state,
+    async_mark_guided_pending,
+    async_progress_ping_measurement,
+    async_start_ping_measurement,
+    async_try_record_from_host_logs,
+    measurement_sensor_values,
+    os_shutdown_store,
+)
+from .os_shutdown_measurement import empty_measurement_state
 from .shutdown_calibration import ProblemLog, RetryBackoff
 from .shutdown_settings_form import ShutdownValues
 
@@ -128,12 +139,17 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._problems = ProblemLog(_LOGGER)
         self._selftest_store = selftest_store(hass, entry.entry_id)
         self._actions_store = diagnostic_actions_store(hass, entry.entry_id)
+        self._os_shutdown_store = os_shutdown_store(hass, entry.entry_id)
         # One self test at a time: the scheduled test and the service share this lock.
         self._selftest_lock = asyncio.Lock()
+        # One measurement update at a time: poll and start share this lock.
+        self._os_shutdown_lock = asyncio.Lock()
         # {"due_from": ISO time, "last_test": ISO time or None, "runtime_seconds": int or None}
         self._selftest_state: dict[str, Any] | None = None
         self._actions_state: dict[str, Any] | None = None
+        self._os_shutdown_state: dict[str, Any] | None = None
         self._next_selftest = 0.0
+        self._os_shutdown_logs_checked = False
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -142,12 +158,72 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise ConfigEntryAuthFailed(str(err)) from err
         except (PowerChuteError, aiohttp.ClientError, TimeoutError) as err:
             raise UpdateFailed(f"PowerChute not reachable: {err}") from err
+        try:
+            measurement = await self._async_refresh_os_shutdown_measurement()
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("OS shutdown measurement refresh failed: %s", err)
+            measurement = self._os_shutdown_state or empty_measurement_state()
+        data.update(measurement_sensor_values(measurement))
         await self._async_keep_shutdown_settings_current(data)
         state = await self._async_load_selftest_state()
         await self._async_scheduled_selftest(data)
         data.update(_selftest_values(state))
         data.update(_action_values(await self._async_load_actions_state()))
         return data
+
+    async def _async_load_os_shutdown_state(self) -> dict[str, Any]:
+        if self._os_shutdown_state is None:
+            self._os_shutdown_state = await async_load_measurement_state(
+                self._os_shutdown_store
+            )
+        return self._os_shutdown_state
+
+    async def _async_refresh_os_shutdown_measurement(self) -> dict[str, Any]:
+        """Load measurement; on HassOS try host logs once or when a guided run is pending."""
+        async with self._os_shutdown_lock:
+            state = await self._async_load_os_shutdown_state()
+            if state.get("pending") and state.get("ping_target"):
+                state = await async_progress_ping_measurement(
+                    self._os_shutdown_store, state
+                )
+                self._os_shutdown_state = state
+                return state
+            state = await async_complete_guided_if_pending(
+                self.hass,
+                self._os_shutdown_store,
+                state,
+                source="custom.powerchute",
+            )
+            self._os_shutdown_state = state
+            if state.get("seconds") is not None and not state.get("pending"):
+                return state
+            if self._os_shutdown_logs_checked and not state.get("pending"):
+                return state
+            updated = await async_try_record_from_host_logs(
+                self.hass,
+                self._os_shutdown_store,
+                state,
+                source="custom.powerchute",
+            )
+            self._os_shutdown_logs_checked = True
+            self._os_shutdown_state = updated
+            return updated
+
+    async def async_start_os_shutdown_measurement(
+        self, *, ping_target: str | None = None
+    ) -> None:
+        """Start a guided measurement or arm a ping observer (progressed on polls)."""
+        async with self._os_shutdown_lock:
+            state = await self._async_load_os_shutdown_state()
+            if ping_target:
+                self._os_shutdown_state = await async_start_ping_measurement(
+                    self._os_shutdown_store, state, ping_target
+                )
+                return
+            self._os_shutdown_state = await async_mark_guided_pending(
+                self._os_shutdown_store, state
+            )
+            self._os_shutdown_logs_checked = False
 
     async def _async_load_actions_state(self) -> dict[str, Any]:
         if self._actions_state is None:
@@ -282,8 +358,8 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._problems.report(
                 "os_shutdown",
                 "PowerChute does not report a usable OS shutdown time; "
-                "automatic apply is skipped until the device reports one "
-                "or the OS shutdown time is set in the options",
+                "automatic apply is skipped until the device reports one, "
+                "a measurement exists, or the OS shutdown time is set in the options",
             )
             return None
         self._problems.clear("os_shutdown")

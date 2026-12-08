@@ -16,14 +16,14 @@ from .const import (
     MAX_SELFTEST_INTERVAL_DAYS,
     MIN_SELFTEST_INTERVAL_DAYS,
 )
-from .controls import PowerChuteOptionControl
+from .controls import OptionControl
 from .device import device_info as build_device_info
 
 # Option changes are written one at a time.
 PARALLEL_UPDATES = 1
 
 
-class PowerChuteNumber(PowerChuteOptionControl, NumberEntity):
+class PowerChuteNumber(OptionControl, NumberEntity):
     """A number option of the entry."""
 
     _attr_mode = NumberMode.BOX

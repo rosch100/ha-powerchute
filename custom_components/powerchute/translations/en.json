@@ -9,15 +9,17 @@
           "assumed_os_shutdown_seconds": "OS shutdown time",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown",
           "command_file": "Command file",
-          "selftest_interval_days": "Battery self test interval (days)"
+          "selftest_interval_days": "Battery self test interval (days)",
+          "os_shutdown_ping_target": "Ping target for OS shutdown measurement"
         },
         "data_description": {
           "auto_apply_shutdown_settings": "Off by default. When enabled, differing calculated shutdown settings are written on each poll. You can always write them with the admin service apply_recommended_shutdown_settings.",
           "safety_margin_seconds": "Added to the calculated runtime limit. Default: 180 seconds.",
-          "assumed_os_shutdown_seconds": "Default: the value set on the PowerChute page. Choose a value to override it. If the device value cannot be read, calculated values are shown but not written until a usable value is available or you set one here.",
+          "assumed_os_shutdown_seconds": "Default: the value set on the PowerChute page. Choose From measurement to use a measured value, or a fixed value. If no usable value exists, calculated values may still show but are not written.",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown. Same setting as on the PowerChute page.",
           "command_file": "Command file that PowerChute runs before the OS shutdown. Default: host-shutdown.cmd.",
-          "selftest_interval_days": "Default: 30 days, between 1 and 365. The test runs only while mains power is present. The runtime shown after the test is recorded."
+          "selftest_interval_days": "Default: 30 days, between 1 and 365. The test runs only while mains power is present. The runtime shown after the test is recorded.",
+          "os_shutdown_ping_target": "Optional. When set, Start OS shutdown measurement pings this host until it is unreachable (external observer). Leave empty for a guided/HassOS journal measurement."
         }
       }
     }
@@ -26,6 +28,7 @@
     "os_shutdown_source": {
       "options": {
         "device": "From the device (default)",
+        "measured": "From measurement",
         "60": "60 s",
         "120": "120 s",
         "180": "180 s",
@@ -152,6 +155,9 @@
       },
       "last_command_file_test_result": {
         "name": "Last command file test result"
+      },
+      "measured_os_shutdown_seconds": {
+        "name": "Measured OS shutdown time"
       }
     },
     "button": {
@@ -160,6 +166,9 @@
       },
       "run_command_file_test": {
         "name": "Run command file test"
+      },
+      "start_os_shutdown_measurement": {
+        "name": "Start OS shutdown measurement"
       }
     },
     "number": {
@@ -175,6 +184,7 @@
         "name": "Assumed OS shutdown time (setting)",
         "state": {
           "device": "From the device (default)",
+          "measured": "From measurement",
           "60": "60 s",
           "120": "120 s",
           "180": "180 s",
@@ -193,6 +203,9 @@
     "text": {
       "command_file": {
         "name": "Command file"
+      },
+      "os_shutdown_ping_target": {
+        "name": "Ping target for OS shutdown measurement"
       }
     }
   },
@@ -229,6 +242,16 @@
         "entry_id": {
           "name": "Config entry",
           "description": "The integration entry whose UPS runs the battery self test."
+        }
+      }
+    },
+    "start_os_shutdown_measurement": {
+      "name": "Start OS shutdown measurement",
+      "description": "On HassOS, host logs of the previous boot are used when available. Otherwise starts a guided measurement, or pings the configured target until unreachable.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "The integration entry that stores the measured OS shutdown time."
         }
       }
     }

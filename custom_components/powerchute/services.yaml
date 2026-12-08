@@ -21,3 +21,11 @@ run_battery_selftest:
       selector:
         config_entry:
           integration: powerchute
+
+start_os_shutdown_measurement:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: powerchute

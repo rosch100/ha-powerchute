@@ -17,6 +17,7 @@ from .const import (
     CONF_SAFETY_MARGIN,
     CONF_TURN_OFF_UPS,
     OS_SHUTDOWN_DEVICE,
+    OS_SHUTDOWN_MEASURED,
 )
 from .shutdown_calibration import OsShutdownSource
 from .shutdown_recommendation import (
@@ -43,15 +44,31 @@ def os_shutdown_seconds(
 ) -> tuple[int, OsShutdownSource]:
     """Return the OS shutdown time and where it comes from.
 
-    A value set in the options wins. With "device", the value PowerChute has set is used;
-    if it is missing or not one of the PowerChute choices, the default applies.
+    Manual option values win. "measured" uses the store value when present. "device" uses
+    the PowerChute page value when it is a known choice. Otherwise the default applies.
     """
     option = options[CONF_ASSUMED_OS_SHUTDOWN]
-    manual = None if option == OS_SHUTDOWN_DEVICE else int(option)
     device = parse_number(data.get("os_shutdown_countdown"))
+    device_int = None if device is None else int(device)
+    if option == OS_SHUTDOWN_MEASURED:
+        measured = parse_number(data.get("measured_os_shutdown_seconds"))
+        return shutdown_calibration.os_shutdown_seconds(
+            None,
+            None,
+            OS_SHUTDOWN_CHOICES,
+            ASSUMED_OS_SHUTDOWN,
+            measured=None if measured is None else int(measured),
+        )
+    if option == OS_SHUTDOWN_DEVICE:
+        return shutdown_calibration.os_shutdown_seconds(
+            None,
+            device_int,
+            OS_SHUTDOWN_CHOICES,
+            ASSUMED_OS_SHUTDOWN,
+        )
     return shutdown_calibration.os_shutdown_seconds(
-        manual,
-        None if device is None else int(device),
+        int(option),
+        device_int,
         OS_SHUTDOWN_CHOICES,
         ASSUMED_OS_SHUTDOWN,
     )

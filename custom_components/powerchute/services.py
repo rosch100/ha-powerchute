@@ -13,10 +13,12 @@ from homeassistant.helpers.service import async_register_admin_service
 
 from .client import PowerChuteError, PowerChuteUnverifiedError
 from .const import (
+    CONF_PING_TARGET,
     DOMAIN,
     SERVICE_APPLY_RECOMMENDED,
     SERVICE_RUN_BATTERY_SELFTEST,
     SERVICE_RUN_COMMAND_FILE_TEST,
+    SERVICE_START_OS_SHUTDOWN_MEASUREMENT,
     options_with_defaults,
 )
 from .coordinator import PowerChuteCoordinator
@@ -30,7 +32,8 @@ SERVICE_SCHEMA = vol.Schema({vol.Required(ATTR_ENTRY_ID): cv.string})
 
 _MISSING_OS_SHUTDOWN = (
     "PowerChute does not report a usable OS shutdown time; "
-    "set the OS shutdown time in the options or on the device before applying"
+    "set the OS shutdown time in the options, use a measurement, "
+    "or set it on the device before applying"
 )
 
 
@@ -117,6 +120,19 @@ async def run_battery_selftest(coordinator: PowerChuteCoordinator) -> None:
         )
 
 
+async def start_os_shutdown_measurement(coordinator: PowerChuteCoordinator) -> None:
+    """Start guided OS shutdown measurement, or ping when a target is configured."""
+    entry = coordinator.config_entry
+    ping_target = options_with_defaults(entry.options).get(CONF_PING_TARGET) or None
+    if isinstance(ping_target, str):
+        ping_target = ping_target.strip() or None
+    try:
+        await coordinator.async_start_os_shutdown_measurement(ping_target=ping_target)
+    except ValueError as err:
+        raise ServiceValidationError(str(err)) from err
+    await coordinator.async_request_refresh()
+
+
 def async_register_services(hass: HomeAssistant) -> None:
     """Register the PowerChute services (once per Home Assistant start).
 
@@ -133,6 +149,11 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def _run_selftest(call: ServiceCall) -> None:
         await run_battery_selftest(_loaded_coordinator(hass, call.data[ATTR_ENTRY_ID]))
 
+    async def _start_measurement(call: ServiceCall) -> None:
+        await start_os_shutdown_measurement(
+            _loaded_coordinator(hass, call.data[ATTR_ENTRY_ID])
+        )
+
     async_register_admin_service(
         hass, DOMAIN, SERVICE_APPLY_RECOMMENDED, _apply, schema=SERVICE_SCHEMA
     )
@@ -141,4 +162,11 @@ def async_register_services(hass: HomeAssistant) -> None:
     )
     async_register_admin_service(
         hass, DOMAIN, SERVICE_RUN_BATTERY_SELFTEST, _run_selftest, schema=SERVICE_SCHEMA
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_START_OS_SHUTDOWN_MEASUREMENT,
+        _start_measurement,
+        schema=SERVICE_SCHEMA,
     )

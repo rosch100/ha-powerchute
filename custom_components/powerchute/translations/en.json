@@ -40,7 +40,7 @@
     "step": {
       "user": {
         "title": "Connect PowerChute",
-        "description": "Enter the address of the PowerChute Serial Shutdown web UI and a PowerChute user account.",
+        "description": "Enter hostname, IP address, or PowerChute URL, plus port and account. Scheme and path in the address are stripped automatically.",
         "data": {
           "host": "Host",
           "port": "Port",

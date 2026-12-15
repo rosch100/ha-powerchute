@@ -35,7 +35,7 @@ Aktiv sind nur die Werte, die für Abschaltentscheidungen und den Batterietest w
 | Zeit im Batteriebetrieb bis Abschaltung (Gerät) | s | Diagnose | aktiv |
 | Ergebnis des letzten Batterie-Selbsttests (Gerät) | | Diagnose | aktiv |
 | Letzter Befehlsdatei-Test / Ergebnis | Zeitstempel / Text | Diagnose | aktiv |
-| Gemessene OS-Abschaltzeit | s | Diagnose | aktiv |
+| Gemessene Betriebssystem-Abschaltzeit | s | Diagnose | aktiv |
 | Herstellungsdatum | | Diagnose | deaktiviert |
 | Batterie eingebaut am | | Diagnose | deaktiviert |
 | Überlastschwelle (Gerät) | % | Diagnose | deaktiviert |
@@ -50,7 +50,7 @@ Begriffe:
 - **Berechnete Laufzeitgrenze (Soll)**: kein Messwert und keine Einstellung, die du direkt ändern kannst. Die Integration berechnet sie aus den Optionen und den PowerChute-Werten. Mit aktivem automatischem Schreiben werden abweichende Werte auf das Gerät geschrieben.
 - **Laufzeitgrenze (Gerät)**: der Wert, den PowerChute tatsächlich eingestellt hat. Vergleiche ihn mit der berechneten Laufzeitgrenze (Soll).
 
-Die Integration schreibt nur die Herunterfahr-Einstellungen: optional bei jeder Abfrage, wenn automatisches Schreiben aktiviert ist (standardmäßig aus), und beim Dienstaufruf `apply_recommended_shutdown_settings`. Admin-Dienste decken außerdem den Befehlsdatei-Test, den Batterie-Selbsttest und die OS-Abschaltzeit-Messung ab. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
+Die Integration schreibt nur die Herunterfahr-Einstellungen: optional bei jeder Abfrage, wenn automatisches Schreiben aktiviert ist (standardmäßig aus), und beim Dienstaufruf `apply_recommended_shutdown_settings`. Admin-Dienste decken außerdem den Befehlsdatei-Test, den Batterie-Selbsttest und die Betriebssystem-Abschaltzeit-Messung ab. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
 
 ## Batterie-Selbsttest
 
@@ -72,12 +72,12 @@ Die Integration berechnet die Laufzeitgrenze aus der Anwendungsverzögerung, die
 - **Berechnete Laufzeitgrenze (Soll)** (Sensor): Anwendungsverzögerung + Zeit für das Herunterfahren des Betriebssystems (aufgerundet auf die nächste PowerChute-Stufe) + Sicherheitszuschlag.
 - **Automatisches Schreiben**: standardmäßig aus. Aktiviere **Berechnete Herunterfahr-Einstellungen automatisch schreiben** in den Optionen, wenn die Integration bei Abweichungen schreiben soll. Dann kann jede Abfrage Änderungen übernehmen, und Änderungen auf der PowerChute-Seite überschreibt das nächste automatische Schreiben. Nach jedem Schreiben prüft die Integration die gespeicherten Werte.
 - **Fehlgeschlagenes Schreiben**: Mit aktivem automatischem Schreiben wiederholt die Integration den Versuch bei der ersten Abfrage nach Ablauf der Wartezeit. Die Wartezeit beträgt mindestens 30 Sekunden und verdoppelt sich danach bis höchstens 10 Minuten. Bei jedem Versuch wird die Grenze mit den dann aktuellen Werten neu berechnet. Eine Grenze außerhalb von 120 bis 480 Sekunden wird nie geschrieben.
-- **Messung der Herunterfahrzeit des Betriebssystems**: Unter Home Assistant OS werden die Host-Logs des vorherigen Boots über den Supervisor ausgewertet, wenn möglich. Sonst **OS-Abschaltzeit messen** (geführter Lauf nach Neustart oder optional Ping eines externen Ziels bis unerreichbar — nur Untergrenze). Der Diagnose-Sensor **Gemessene OS-Abschaltzeit** zeigt den gespeicherten Wert. Mit **Aus Messung** in der Option wird er für Empfehlung und automatisches Schreiben genutzt.
-- Dienst `start_os_shutdown_measurement` (nur für Administratoren): startet eine geführte Messung oder pinged das konfigurierte Ziel bis unerreichbar. Der Button **OS-Abschaltzeit messen** tut dasselbe für Nutzer mit Entitätssteuerung.
+- **Messung der Herunterfahrzeit des Betriebssystems**: Unter Home Assistant OS werden die Host-Logs des vorherigen Boots über den Supervisor ausgewertet, wenn möglich. Sonst **Betriebssystem-Abschaltzeit messen** (geführter Lauf nach Neustart oder optional Ping eines externen Ziels bis unerreichbar — nur Untergrenze). Der Diagnose-Sensor **Gemessene Betriebssystem-Abschaltzeit** zeigt den gespeicherten Wert. Mit **Aus Messung** in der Option wird er für Empfehlung und automatisches Schreiben genutzt.
+- Dienst `start_os_shutdown_measurement` (nur für Administratoren): startet eine geführte Messung oder pinged das konfigurierte Ziel bis unerreichbar. Der Button **Betriebssystem-Abschaltzeit messen** tut dasselbe für Nutzer mit Entitätssteuerung.
 - Dienst `apply_recommended_shutdown_settings`: schreibt sofort den Modus „Laufzeitgrenze“, die Laufzeitgrenze, die Herunterfahrzeit, die Befehlsdatei und die Option, die USV abzuschalten, ohne automatisches Schreiben zu aktivieren. Er verweigert das Schreiben, wenn die Herunterfahrzeit geraten wäre. Vorher liest er die Werte des Geräts neu, danach liest er die Seite erneut und prüft die gespeicherten Werte. Den Dienst können nur Administratoren aufrufen.
 - Dienst `run_command_file_test` (nur für Administratoren): führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Fährt die Datei den Host herunter, wird er wirklich heruntergefahren. Der Button **Befehlsdatei-Test starten** tut dasselbe. Die Sensoren **Letzter Befehlsdatei-Test** und **Ergebnis letzter Befehlsdatei-Test** zeigen den letzten erfolgreichen Lauf. Jeder Benutzer, der die Entitäten steuern darf, kann diesen Button drücken. Gib die Steuerung der PowerChute-Entitäten deshalb nur Benutzern, denen du ein Herunterfahren des Hosts zutraust.
-- Optionen (öffne den Eintrag und wähle **Konfigurieren**): automatisches Schreiben (Standard aus), Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), Zeit für das Herunterfahren des Betriebssystems (Standard: vom Gerät übernehmen; oder **Aus Messung**; oder fest 60, 120, 180 oder 240 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`), optionales Ping-Ziel für die OS-Abschaltzeit-Messung, Intervall des Batterie-Selbsttests (Standard 30 Tage, 1 bis 365).
-- Dieselben Optionen gibt es als Entitäten in der Kategorie Konfiguration: die Schalter **Berechnete Herunterfahr-Einstellungen automatisch schreiben** und **USV nach dem Herunterfahren des Betriebssystems abschalten**, die Zahl-Entitäten **Sicherheitszuschlag** und **Intervall des Batterie-Selbsttests**, die Auswahl **Angenommene Herunterfahrzeit des Betriebssystems (Einstellung)**, die Textfelder **Befehlsdatei** und **Ping-Ziel für OS-Abschaltzeit-Messung** (optional; standardmäßig deaktiviert) sowie den Button **OS-Abschaltzeit messen**. Eine Änderung an einer Options-Entität lädt die Integration neu und berechnet die Einstellungen neu.
+- Optionen (öffne den Eintrag und wähle **Konfigurieren**): automatisches Schreiben (Standard aus), Sicherheitszuschlag (Standard 180 s, 60 bis 240 s), Zeit für das Herunterfahren des Betriebssystems (Standard: vom Gerät übernehmen; oder **Aus Messung**; oder fest 60, 120, 180 oder 240 s), USV nach dem Herunterfahren abschalten (Standard an), Befehlsdatei (Standard `host-shutdown.cmd`), optionales Ping-Ziel für die Betriebssystem-Abschaltzeit-Messung, Intervall des Batterie-Selbsttests (Standard 30 Tage, 1 bis 365).
+- Dieselben Optionen gibt es als Entitäten in der Kategorie Konfiguration: die Schalter **Berechnete Herunterfahr-Einstellungen automatisch schreiben** und **USV nach dem Herunterfahren des Betriebssystems abschalten**, die Zahl-Entitäten **Sicherheitszuschlag** und **Intervall des Batterie-Selbsttests**, die Auswahl **Angenommene Herunterfahrzeit des Betriebssystems (Einstellung)**, die Textfelder **Befehlsdatei** und **Ping-Ziel für Betriebssystem-Abschaltzeit-Messung** (optional; standardmäßig deaktiviert) sowie den Button **Betriebssystem-Abschaltzeit messen**. Eine Änderung an einer Options-Entität lädt die Integration neu und berechnet die Einstellungen neu.
 
 ## Datenaktualisierung
 
@@ -88,7 +88,7 @@ erreichbar, zeigen die Sensoren bis zur nächsten erfolgreichen Aktualisierung �
 ## Einrichtung
 
 1. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **PowerChute**.
-2. Gib den Host (zum Beispiel `192.168.1.10`), den Port (`6547`) und ein PowerChute-Benutzerkonto ein.
+2. Gib den Host (Hostname, IP oder PowerChute-URL — Schema/Pfad werden entfernt), den Port (`6547`) und ein PowerChute-Benutzerkonto ein.
 3. Lass **HTTPS-Zertifikat prüfen** nur aktiviert, wenn PowerChute ein vertrauenswürdiges Zertifikat hat.
    PowerChute nutzt standardmäßig ein selbstsigniertes Zertifikat, deshalb muss die Option meist deaktiviert werden.
 
@@ -174,7 +174,7 @@ Beim Löschen des Eintrags werden das Gerät und seine Sensoren entfernt. Das ge
 
 ## Einschränkungen
 
-- Schreibt die Herunterfahr-Einstellungen am Gerät: wenn automatisches Schreiben aktiv ist und das Gerät von den berechneten Werten abweicht, und beim Dienstaufruf `apply_recommended_shutdown_settings`. Die Optionen schreibt sie in ihre eigene Konfiguration, wenn du die Entitäten oder die Optionen änderst. Daneben startet sie den Batterie-Selbsttest (Seite Diagnose), den Befehlsdatei-Test und die OS-Abschaltzeit-Messung (geführt/Ping), über die Dienste und die Buttons. Keine anderen Steuerbefehle.
+- Schreibt die Herunterfahr-Einstellungen am Gerät: wenn automatisches Schreiben aktiv ist und das Gerät von den berechneten Werten abweicht, und beim Dienstaufruf `apply_recommended_shutdown_settings`. Die Optionen schreibt sie in ihre eigene Konfiguration, wenn du die Entitäten oder die Optionen änderst. Daneben startet sie den Batterie-Selbsttest (Seite Diagnose), den Befehlsdatei-Test und die Betriebssystem-Abschaltzeit-Messung (geführt/Ping), über die Dienste und die Buttons. Keine anderen Steuerbefehle.
 - Die Statustexte (zum Beispiel „Unbekannt, Überlastet“) richten sich nach der Sprache der PowerChute-Weboberfläche.
 - Die Integration liest die HTML-Seiten der Weboberfläche. Ein PowerChute-Update kann den Seitenaufbau ändern.
 - Gerätedaten werden über die deutschen und englischen Bezeichnungen der Weboberfläche erkannt. Andere Sprachen werden nicht erkannt.

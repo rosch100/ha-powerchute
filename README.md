@@ -90,7 +90,7 @@ successful update.
 ## Setup
 
 1. Open **Settings → Devices & services → Add integration** and choose **PowerChute**.
-2. Enter the host (for example `192.168.1.10`), the port (`6547`), and a PowerChute user account.
+2. Enter the host (hostname, IP, or PowerChute URL — scheme/path are stripped), the port (`6547`), and a PowerChute user account.
 3. Leave **Verify the HTTPS certificate** enabled only if PowerChute has a trusted certificate.
    PowerChute uses a self-signed certificate by default, so the option usually has to be disabled.
 

@@ -65,7 +65,10 @@ def test_upsert_and_render_roundtrip(tmp_path: Path, monkeypatch) -> None:
     devices_path.write_text(
         json.dumps(
             {
-                "software": {"name": "PowerChute Serial Shutdown", "versions": ["1.6.x"]},
+                "software": {
+                    "name": "PowerChute Serial Shutdown",
+                    "versions": ["1.6.x"],
+                },
                 "devices": [],
             },
             indent=2,
@@ -211,9 +214,7 @@ def test_upsert_noop_when_unchanged() -> None:
     assert len(data["devices"]) == 1
 
 
-def test_apply_report_noop_does_not_rewrite_files(
-    tmp_path: Path, monkeypatch
-) -> None:
+def test_apply_report_noop_does_not_rewrite_files(tmp_path: Path, monkeypatch) -> None:
     """Unchanged apply leaves the SSOT and README files untouched."""
     devices_path = tmp_path / "supported-devices.json"
     readme_en = tmp_path / "README.md"
@@ -238,9 +239,7 @@ def test_apply_report_noop_does_not_rewrite_files(
     )
     section = render_section(payload, "en")
     section_de = render_section(payload, "de")
-    readme_en.write_text(
-        f"{MARKER_START}\n{section}\n{MARKER_END}\n", encoding="utf-8"
-    )
+    readme_en.write_text(f"{MARKER_START}\n{section}\n{MARKER_END}\n", encoding="utf-8")
     readme_de.write_text(
         f"{MARKER_START}\n{section_de}\n{MARKER_END}\n", encoding="utf-8"
     )

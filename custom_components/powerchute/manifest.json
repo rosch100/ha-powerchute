@@ -1,6 +1,9 @@
 {
   "domain": "powerchute",
   "name": "PowerChute",
+  "after_dependencies": [
+    "hassio"
+  ],
   "codeowners": [
     "@rosch100"
   ],

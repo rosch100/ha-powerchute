@@ -139,6 +139,7 @@ async def test_complete_guided_uses_host_logs(
     assert updated["method"] == METHOD_GUIDED
     store.async_save.assert_awaited()
 
+
 @pytest.mark.asyncio
 async def test_progress_ping_clears_unparseable_started_at() -> None:
     store = MagicMock()

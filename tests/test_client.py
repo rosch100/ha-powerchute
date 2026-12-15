@@ -139,9 +139,7 @@ def test_helpabout_labels_are_read() -> None:
     assert page.labels["USV-Modell"] == "Back-UPS XS 700U"
     assert page.labels["Seriennummer"] == "EXAMPLE0000001"
     assert page.labels["Firmwareversion"].startswith("924.Z3")
-    assert (
-        page.labels["Agent-Version für PowerChute Serial Shutdown"] == "1.6.1.301"
-    )
+    assert page.labels["Agent-Version für PowerChute Serial Shutdown"] == "1.6.1.301"
     assert helpabout_values(page)["agent_version"] == "1.6.1.301"
 
 

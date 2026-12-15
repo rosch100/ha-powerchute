@@ -100,9 +100,7 @@ def _command_file_test_result(
     return value if isinstance(value, str) and value else None
 
 
-def _measured_os_shutdown(
-    data: dict[str, Any], options: dict[str, Any]
-) -> int | None:
+def _measured_os_shutdown(data: dict[str, Any], options: dict[str, Any]) -> int | None:
     value = data.get("measured_os_shutdown_seconds")
     return None if value is None else int(value)
 

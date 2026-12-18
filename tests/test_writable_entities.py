@@ -5,11 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from custom_components.powerchute.client import PowerChuteClient, PowerChuteError
+from custom_components.powerchute.client import (
+    PowerChuteClient,
+    PowerChuteError,
+    validate_command_file_name,
+)
 from custom_components.powerchute.const import (
     CONF_ASSUMED_OS_SHUTDOWN,
     CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
-    CONF_COMMAND_FILE,
     CONF_ENABLE_SCHEDULED_SELFTEST,
     CONF_SAFETY_MARGIN,
     CONF_SELFTEST_INTERVAL_DAYS,
@@ -84,7 +87,6 @@ def _entity_id(hass: HomeAssistant, domain: str, key: str) -> str:
         ("switch", "option_auto_apply_shutdown_settings"),
         ("switch", "option_enable_scheduled_selftest"),
         ("switch", "option_turn_off_ups_after_os_shutdown"),
-        ("text", "option_command_file"),
         ("button", "button_run_battery_selftest"),
         ("button", "button_run_command_file_test"),
     ],
@@ -246,39 +248,17 @@ async def test_switch_writes_scheduled_selftest_option(
     assert entry.options[CONF_ENABLE_SCHEDULED_SELFTEST] is False
 
 
-async def test_command_file_text_writes_the_name(
-    hass: HomeAssistant, enable_custom_integrations: None, fake_status: None
-) -> None:
-    entry = await _setup(hass)
-
-    await hass.services.async_call(
-        "text",
-        "set_value",
-        {
-            "entity_id": _entity_id(hass, "text", "option_command_file"),
-            "value": "my-script.cmd",
-        },
-        blocking=True,
-    )
-    await hass.async_block_till_done()
-
-    assert entry.options[CONF_COMMAND_FILE] == "my-script.cmd"
+@pytest.mark.parametrize(
+    "name",
+    ["../evil.cmd", "dir/script.cmd", r"dir\script.cmd", "foo..bar"],
+)
+def test_validate_command_file_name_rejects_paths(name: str) -> None:
+    with pytest.raises(ServiceValidationError, match="plain file name"):
+        validate_command_file_name(name)
 
 
-async def test_command_file_text_refuses_an_empty_name(
-    hass: HomeAssistant, enable_custom_integrations: None, fake_status: None
-) -> None:
-    entry = await _setup(hass)
-
-    with pytest.raises(ServiceValidationError, match="length"):
-        await hass.services.async_call(
-            "text",
-            "set_value",
-            {"entity_id": _entity_id(hass, "text", "option_command_file"), "value": ""},
-            blocking=True,
-        )
-
-    assert CONF_COMMAND_FILE not in entry.options
+def test_validate_command_file_name_accepts_plain_name() -> None:
+    assert validate_command_file_name(" host-shutdown.cmd ") == "host-shutdown.cmd"
 
 
 async def test_selftest_button_runs_the_battery_self_test(

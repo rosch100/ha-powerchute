@@ -417,6 +417,27 @@ async def test_options_reject_empty_command_file(
         )
 
 
+async def test_options_reject_path_like_command_file(
+    hass: HomeAssistant, readings: dict[str, str]
+) -> None:
+    entry = await _loaded_entry(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {
+                CONF_AUTO_APPLY_SHUTDOWN_SETTINGS: False,
+                CONF_SAFETY_MARGIN: 180,
+                CONF_ASSUMED_OS_SHUTDOWN: "180",
+                CONF_TURN_OFF_UPS: True,
+                CONF_COMMAND_FILE: "../evil.cmd",
+                CONF_ENABLE_SCHEDULED_SELFTEST: False,
+                CONF_SELFTEST_INTERVAL_DAYS: 30,
+            },
+        )
+
+
 async def test_recommended_limit_sensor_is_unknown_when_it_cannot_be_written(
     hass: HomeAssistant, readings: dict[str, str]
 ) -> None:

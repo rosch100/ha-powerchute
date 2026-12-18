@@ -207,14 +207,6 @@
       "turn_off_ups": {
         "name": "USV nach dem Herunterfahren des Betriebssystems abschalten"
       }
-    },
-    "text": {
-      "command_file": {
-        "name": "Befehlsdatei"
-      },
-      "os_shutdown_ping_target": {
-        "name": "Ping-Ziel für Betriebssystem-Abschaltzeit-Messung"
-      }
     }
   },
   "exceptions": {

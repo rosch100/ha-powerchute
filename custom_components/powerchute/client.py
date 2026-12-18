@@ -13,12 +13,13 @@ import ipaddress
 import logging
 import re
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from html.parser import HTMLParser
 from typing import Concatenate, Final
 from urllib.parse import urlparse
 
 import aiohttp
+from homeassistant.exceptions import ServiceValidationError
 
 from .pages import (
     BATTERYMANAGEMENT_PATH,
@@ -85,6 +86,22 @@ class PowerChuteBusyError(PowerChuteError):
 
 class PowerChuteSelftestFailed(PowerChuteError):
     """The self-test ran and the device reported a failed battery result."""
+
+
+def validate_command_file_name(command_file: str) -> str:
+    """Return a plain command file name, or raise ServiceValidationError.
+
+    Rejects empty values, path separators, and parent-directory references so the
+    name cannot escape PowerChute's command-file directory.
+    """
+    cleaned = command_file.strip() if isinstance(command_file, str) else ""
+    if not cleaned:
+        raise ServiceValidationError("Command file name must not be empty")
+    if "/" in cleaned or "\\" in cleaned or ".." in cleaned:
+        raise ServiceValidationError(
+            "Command file must be a plain file name without path separators or '..'"
+        )
+    return cleaned
 
 
 @dataclass(frozen=True)
@@ -339,6 +356,7 @@ class PowerChuteClient:
             selected = dict(fields).get(COMMAND_FILE)
             if selected is None or selected == "NONE":
                 raise PowerChuteError("no command file is selected in PowerChute")
+            selected = validate_command_file_name(str(selected))
             token = dict(fields).get("formtoken")
             token_id = dict(fields).get("formtokenid")
             if token is None or token_id is None:
@@ -440,6 +458,9 @@ class PowerChuteClient:
         submits it. The page is read again afterwards; a value that differs from the
         request raises PowerChuteError.
         """
+        values = replace(
+            values, command_file=validate_command_file_name(values.command_file)
+        )
         try:
             html = await self._fetch_page(SHUTDOWNSETTINGS_PATH)
             payload = build_form_payload(parse_form_fields(html), values)

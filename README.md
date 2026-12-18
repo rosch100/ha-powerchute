@@ -53,6 +53,18 @@ Terms:
 
 The integration writes only the shutdown settings: optionally on each poll when automatic apply is enabled (off by default), and on the service call `apply_recommended_shutdown_settings`. Admin services also cover the command file test, battery self test, and OS shutdown measurement. See [Automatic shutdown settings](#automatic-shutdown-settings).
 
+## Actions
+
+All actions take the config entry (`entry_id`). Call them under **Developer tools → Actions** or from automations. Except where noted, only administrators can call these services. Matching buttons on the device are available to anyone who may control the PowerChute entities.
+
+| Action | Effect |
+|---|---|
+| `powerchute.apply_recommended_shutdown_settings` | Writes the calculated shutdown settings (run limit mode, runtime limit, OS shutdown time, command file, UPS switch-off). Refuses when the OS shutdown time would be a guess. |
+| `powerchute.start_os_shutdown_measurement` | Starts a guided OS shutdown measurement, or pings the configured target until unreachable. On Home Assistant OS, previous-boot host logs are used when available. Button: **Start OS shutdown measurement**. |
+| `powerchute.run_command_file_test` | Runs the command file selected on the PowerChute page once. The file can shut the host down. Button: **Run command file test**. |
+| `powerchute.run_battery_selftest` | Runs the UPS battery self-test now. Button: **Run battery self test**. Scheduled runs are opt-in (see [Battery self test](#battery-self-test)). |
+| `powerchute.report_tested_device` | Creates a notification with a prefilled GitHub issue form for the supported-devices list. Nothing is uploaded automatically. Button: **Report tested device**. |
+
 ## Battery self test
 
 Scheduled battery self tests are **off by default**. Enable **Run scheduled battery self tests** in the options (or the matching switch) to run the UPS self test (PowerChute diagnostics page) once per interval. The option **Battery self test interval (days)** accepts 1 to 365 days (default 30) and only applies when scheduled tests are enabled.

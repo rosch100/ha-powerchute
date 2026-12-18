@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
@@ -11,36 +9,18 @@ from homeassistant.components import persistent_notification
 from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.loader import async_get_integration
 
+from .const import DOMAIN
 from .device import text_or_none
 
-_MANIFEST_PATH = Path(__file__).with_name("manifest.json")
 _TEMPLATE = "tested_device.yml"
 _RESULT_DEFAULT = "works"
 
 
-def _manifest() -> dict[str, Any]:
-    return json.loads(_MANIFEST_PATH.read_text(encoding="utf-8"))
-
-
-def integration_version() -> str:
-    """Return the integration version from manifest.json."""
-    version = _manifest().get("version")
-    if not isinstance(version, str) or not version.strip():
-        raise RuntimeError("manifest.json is missing a non-empty version")
-    return version.strip()
-
-
-def issues_new_url() -> str:
-    """Return the GitHub new-issue URL derived from the issue tracker."""
-    tracker = _manifest().get("issue_tracker")
-    if not isinstance(tracker, str) or not tracker.strip():
-        raise RuntimeError("manifest.json is missing issue_tracker")
-    return f"{tracker.rstrip('/')}/new"
-
-
 def build_issue_url(
     *,
+    issues_new_url: str,
     manufacturer: str,
     model: str,
     ha_version: str,
@@ -71,7 +51,7 @@ def build_issue_url(
     for key, value in optional.items():
         if value:
             fields[key] = value
-    return f"{issues_new_url()}?{urlencode(fields)}"
+    return f"{issues_new_url}?{urlencode(fields)}"
 
 
 def notification_message(url: str, model: str) -> str:
@@ -84,7 +64,12 @@ def notification_message(url: str, model: str) -> str:
     )
 
 
-def build_report_url(data: dict[str, Any]) -> tuple[str, str]:
+def build_report_url(
+    data: dict[str, Any],
+    *,
+    integration_version_value: str,
+    issues_new_url: str,
+) -> tuple[str, str]:
     """Return (issue_url, model) from the last PowerChute readings."""
     model = text_or_none(data.get("ups_model"))
     if model is None:
@@ -92,21 +77,40 @@ def build_report_url(data: dict[str, Any]) -> tuple[str, str]:
             "UPS model is not available yet; wait for a successful update"
         )
     url = build_issue_url(
+        issues_new_url=issues_new_url,
         manufacturer="APC",
         model=model,
         software_version=text_or_none(data.get("agent_version")),
         firmware=text_or_none(data.get("firmware")),
         ha_version=HA_VERSION,
-        integration_version_value=integration_version(),
+        integration_version_value=integration_version_value,
     )
     return url, model
+
+
+def _issues_new_url_from_integration(integration: Any) -> str:
+    """Derive the GitHub new-issue URL from a loaded Home Assistant integration."""
+    tracker = getattr(integration, "issue_tracker", None)
+    if not isinstance(tracker, str) or not tracker.strip():
+        tracker = integration.manifest.get("issue_tracker")
+    if not isinstance(tracker, str) or not tracker.strip():
+        raise RuntimeError("integration manifest is missing issue_tracker")
+    return f"{tracker.rstrip('/')}/new"
 
 
 async def publish_tested_device_report(
     hass: HomeAssistant, entry_id: str, data: dict[str, Any]
 ) -> str:
     """Create a persistent notification with the prefilled GitHub link; return the URL."""
-    url, model = build_report_url(data)
+    integration = await async_get_integration(hass, DOMAIN)
+    version = integration.version
+    if version is None or not str(version).strip():
+        raise RuntimeError("integration is missing a non-empty version")
+    url, model = build_report_url(
+        data,
+        integration_version_value=str(version).strip(),
+        issues_new_url=_issues_new_url_from_integration(integration),
+    )
     persistent_notification.async_create(
         hass,
         notification_message(url, model),

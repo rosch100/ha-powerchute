@@ -17,6 +17,7 @@ from custom_components.powerchute.client import (
     SelfTestResult,
 )
 from custom_components.powerchute.const import (
+    CONF_ENABLE_SCHEDULED_SELFTEST,
     CONF_SELFTEST_INTERVAL_DAYS,
     CONF_VERIFY_SSL,
     DOMAIN,
@@ -54,6 +55,7 @@ READINGS: dict[str, str] = {
 }
 START = "2026-12-01T10:00:00+00:00"
 DAY = 24 * 3600
+SCHEDULED_ON = {CONF_ENABLE_SCHEDULED_SELFTEST: True}
 
 
 class _Device:
@@ -115,12 +117,26 @@ async def test_first_interval_starts_at_setup_not_at_installation(
     assert "selftest_last_test" not in entry.runtime_data.data
 
 
-async def test_test_runs_after_the_interval_and_records_the_runtime(
+async def test_default_setup_does_not_run_scheduled_selftest(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, freezer: FrozenDateTimeFactory
 ) -> None:
     freezer.move_to(START)
     device = _Device(monkeypatch)
     entry = await _setup(hass)
+
+    freezer.tick(30 * DAY + 60)
+    await entry.runtime_data.async_refresh()
+
+    assert device.selftests == 0
+    assert "selftest_last_test" not in entry.runtime_data.data
+
+
+async def test_test_runs_after_the_interval_and_records_the_runtime(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(START)
+    device = _Device(monkeypatch)
+    entry = await _setup(hass, SCHEDULED_ON)
 
     freezer.tick(30 * DAY + 60)
     await entry.runtime_data.async_refresh()
@@ -137,7 +153,7 @@ async def test_interval_option_changes_the_schedule(
 ) -> None:
     freezer.move_to(START)
     device = _Device(monkeypatch)
-    entry = await _setup(hass, {CONF_SELFTEST_INTERVAL_DAYS: 7})
+    entry = await _setup(hass, {**SCHEDULED_ON, CONF_SELFTEST_INTERVAL_DAYS: 7})
 
     freezer.tick(8 * DAY)
     await entry.runtime_data.async_refresh()
@@ -153,7 +169,7 @@ async def test_no_test_without_mains_power(
 ) -> None:
     freezer.move_to(START)
     device = _Device(monkeypatch)
-    entry = await _setup(hass)
+    entry = await _setup(hass, SCHEDULED_ON)
     device.readings["InputVoltage"] = "0"
 
     freezer.tick(31 * DAY)
@@ -172,7 +188,7 @@ async def test_failed_scheduled_test_is_retried_after_the_retry_time(
 ) -> None:
     freezer.move_to(START)
     device = _Device(monkeypatch)
-    entry = await _setup(hass)
+    entry = await _setup(hass, SCHEDULED_ON)
     coordinator = entry.runtime_data
     device.selftest_error = PowerChuteUnverifiedError("not confirmed")
 
@@ -234,7 +250,7 @@ async def test_invalid_stored_time_is_an_error(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _Device(monkeypatch)
-    entry = await _setup(hass)
+    entry = await _setup(hass, SCHEDULED_ON)
     coordinator = entry.runtime_data
     state = await coordinator._async_load_selftest_state()
     state["last_test"] = "not a time"
@@ -356,7 +372,7 @@ async def test_service_and_scheduled_test_never_run_twice(
     """A scheduled poll that waits for the lock finds the test already done and skips it."""
     freezer.move_to(START)
     device = _Device(monkeypatch)
-    entry = await _setup(hass)
+    entry = await _setup(hass, SCHEDULED_ON)
     coordinator = entry.runtime_data
     freezer.tick(31 * DAY)
 

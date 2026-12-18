@@ -139,9 +139,13 @@ Weitere funktionierende Modelle bitte über das Issue-Formular **Tested device**
 
 ## Installation
 
-1. Füge dieses Repository in HACS als benutzerdefiniertes Repository hinzu (Kategorie: Integration).
-2. Installiere **PowerChute** und starte Home Assistant neu.
-3. Richte die Integration über die Oberfläche ein, wie oben beschrieben.
+1. In HACS nach **PowerChute** suchen und aus dem Standardkatalog installieren.
+2. Home Assistant neu starten.
+3. Die Integration unter **Einstellungen → Geräte & Dienste** einrichten, wie unter Einrichtung beschrieben.
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=powerchute)
+
+Falls die Integration noch nicht gelistet ist (oder du dieses Repo bevorzugst), füge dieses Repository in HACS als benutzerdefiniertes Repository hinzu (Kategorie: Integration), installiere dann **PowerChute** und starte neu.
 
 ## Diagnose
 

@@ -32,6 +32,7 @@ from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
     CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
     CONF_COMMAND_FILE,
+    CONF_ENABLE_SCHEDULED_SELFTEST,
     CONF_PING_TARGET,
     CONF_SAFETY_MARGIN,
     CONF_SELFTEST_INTERVAL_DAYS,
@@ -115,6 +116,7 @@ OPTIONS_SCHEMA = vol.Schema(
         ),
         vol.Required(CONF_TURN_OFF_UPS): cv.boolean,
         vol.Required(CONF_COMMAND_FILE): vol.All(cv.string, vol.Length(min=1)),
+        vol.Required(CONF_ENABLE_SCHEDULED_SELFTEST): cv.boolean,
         vol.Required(CONF_SELFTEST_INTERVAL_DAYS): vol.All(
             vol.Coerce(int),
             vol.Range(min=MIN_SELFTEST_INTERVAL_DAYS, max=MAX_SELFTEST_INTERVAL_DAYS),

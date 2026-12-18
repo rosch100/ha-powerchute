@@ -33,7 +33,7 @@ permissions: {}
 
 jobs:
   ci:
-    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@ecbe06596feb9d97e12c217a424b36ee4a953cf6 # cursor/fix-marketplace-workflow-sha-0956
+    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@74791ea6846a77ee4e2680641d3a1f1e792786f5 # cursor/marketplace-checkout-main-0956
     permissions:
       contents: read
       pull-requests: write

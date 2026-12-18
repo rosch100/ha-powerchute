@@ -207,14 +207,6 @@
       "turn_off_ups": {
         "name": "Switch off the UPS after the OS shutdown"
       }
-    },
-    "text": {
-      "command_file": {
-        "name": "Command file"
-      },
-      "os_shutdown_ping_target": {
-        "name": "Ping target for OS shutdown measurement"
-      }
     }
   },
   "exceptions": {

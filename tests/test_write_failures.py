@@ -24,6 +24,7 @@ from custom_components.powerchute.shutdown_recommendation import (
     recommended_runtime_limit,
 )
 from custom_components.powerchute.shutdown_settings_form import ShutdownValues
+from homeassistant.exceptions import ServiceValidationError
 
 FIXTURES = Path(__file__).parent / "fixtures"
 LOGON_HTML = (
@@ -178,6 +179,51 @@ class _ApplySession(_CommandSession):
 
 def _client(session: Any) -> PowerChuteClient:
     return PowerChuteClient(session, "https://pc.example:6547/", "user", "pass")
+
+
+async def test_apply_rejects_path_like_command_file() -> None:
+    session = _ApplySession()
+    values = ShutdownValues(
+        mode="run_limit",
+        time_on_battery=300,
+        runtime_limit=360,
+        shutdown_type="0",
+        turn_off_ups=True,
+        os_shutdown_seconds=180,
+        command_file="../evil.cmd",
+        application_delay_seconds=0,
+    )
+
+    with pytest.raises(ServiceValidationError, match="plain file name"):
+        await _client(session).async_apply_shutdown_settings(values)
+    assert session._submitted is None
+
+
+async def test_command_test_rejects_path_like_selected_file() -> None:
+    page = (
+        '<form id="formpageform">'
+        '<input type="hidden" name="formtoken" value="T1"/>'
+        '<input type="hidden" name="formtokenid" value="I1"/>'
+        '<select name="cmdfile_select">'
+        '<option value="../evil.cmd" selected="selected">evil</option>'
+        "</select></form>"
+    )
+
+    class _PathSession(_CommandSession):
+        def get(self, url: str, **kwargs: Any) -> _Response:
+            if url.endswith("/shutdownsettings"):
+                return _Response(200, page)
+            return super().get(url, **kwargs)
+
+        def post(self, url: str, data: Any = None, **kwargs: Any) -> _Response:
+            if url.endswith("ajaxsdcmdfiletest"):
+                raise AssertionError("command file test must not be posted")
+            return super().post(url, data=data, **kwargs)
+
+    session = _PathSession(post_error=None)
+
+    with pytest.raises(ServiceValidationError, match="plain file name"):
+        await _client(session).async_run_command_file_test()
 
 
 async def test_command_test_connection_error_says_the_command_may_have_run() -> None:

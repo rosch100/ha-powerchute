@@ -4,10 +4,16 @@
   "after_dependencies": [
     "hassio"
   ],
+  "categories": [
+    "energy.backup_power"
+  ],
   "codeowners": [
     "@rosch100"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "dependencies": [],
   "documentation": "https://github.com/rosch100/ha-powerchute",
   "integration_type": "device",

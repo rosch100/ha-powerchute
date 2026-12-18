@@ -94,7 +94,9 @@ async def test_publish_tested_device_report_uses_loaded_integration(
         assert domain == "powerchute"
         return SimpleNamespace(
             version=INTEGRATION_VERSION,
-            manifest={"issue_tracker": "https://github.com/rosch100/ha-powerchute/issues"},
+            manifest={
+                "issue_tracker": "https://github.com/rosch100/ha-powerchute/issues"
+            },
             issue_tracker=None,
         )
 

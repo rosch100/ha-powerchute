@@ -153,9 +153,7 @@ async def test_interval_option_changes_the_schedule(
 ) -> None:
     freezer.move_to(START)
     device = _Device(monkeypatch)
-    entry = await _setup(
-        hass, {**SCHEDULED_ON, CONF_SELFTEST_INTERVAL_DAYS: 7}
-    )
+    entry = await _setup(hass, {**SCHEDULED_ON, CONF_SELFTEST_INTERVAL_DAYS: 7})
 
     freezer.tick(8 * DAY)
     await entry.runtime_data.async_refresh()

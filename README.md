@@ -55,7 +55,7 @@ The integration writes only the shutdown settings: optionally on each poll when 
 
 ## Battery self test
 
-The integration runs the battery self test of the UPS (diagnostics page of PowerChute) once per interval. Default: every 30 days. The option **Battery self test interval (days)** accepts 1 to 365 days.
+Scheduled battery self tests are **off by default**. Enable **Run scheduled battery self tests** in the options (or the matching switch) to run the UPS self test (PowerChute diagnostics page) once per interval. The option **Battery self test interval (days)** accepts 1 to 365 days (default 30) and only applies when scheduled tests are enabled.
 
 - The first interval starts at the setup, so no test runs right after the installation.
 - The test runs only while mains power is present (input voltage above 0). Otherwise it is postponed to a later poll.

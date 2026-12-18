@@ -138,26 +138,40 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowerChuteConfigEntry) -
     coordinator = PowerChuteCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    _remove_legacy_buttons(
+    _remove_legacy_entities(
         hass, entry, hosts={original_host, str(entry.data[CONF_HOST])}
     )
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
 
-def _remove_legacy_buttons(
+def _remove_legacy_entities(
     hass: HomeAssistant,
     entry: PowerChuteConfigEntry,
     *,
     hosts: set[str],
 ) -> None:
-    """Remove the command button of earlier versions; the current buttons keep their IDs."""
-    legacy_ids = {f"powerchute_{host}_command_file_test" for host in hosts if host} | {
-        f"powerchute_{host}_run_command_file_test" for host in hosts if host
+    """Remove retired button/text entities; current platforms keep their IDs."""
+    legacy_buttons = {
+        f"powerchute_{host}_command_file_test" for host in hosts if host
+    } | {f"powerchute_{host}_run_command_file_test" for host in hosts if host}
+    legacy_texts = {
+        f"powerchute_{host}_{suffix}"
+        for host in hosts
+        if host
+        for suffix in (
+            "option_command_file",
+            "option_os_shutdown_ping_target",
+        )
     }
     registry = er.async_get(hass)
     for registry_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if registry_entry.domain == "button" and registry_entry.unique_id in legacy_ids:
+        if (
+            registry_entry.domain == "button"
+            and registry_entry.unique_id in legacy_buttons
+        ) or (
+            registry_entry.domain == "text" and registry_entry.unique_id in legacy_texts
+        ):
             registry.async_remove(registry_entry.entity_id)
 
 

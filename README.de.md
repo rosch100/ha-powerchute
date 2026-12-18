@@ -52,6 +52,18 @@ Begriffe:
 
 Die Integration schreibt nur die Herunterfahr-Einstellungen: optional bei jeder Abfrage, wenn automatisches Schreiben aktiviert ist (standardmäßig aus), und beim Dienstaufruf `apply_recommended_shutdown_settings`. Admin-Dienste decken außerdem den Befehlsdatei-Test, den Batterie-Selbsttest und die Betriebssystem-Abschaltzeit-Messung ab. Siehe [Automatische Herunterfahr-Einstellungen](#automatische-herunterfahr-einstellungen).
 
+## Aktionen
+
+Alle Aktionen erwarten den Konfigurationseintrag (`entry_id`). Aufruf unter **Entwicklerwerkzeuge → Aktionen** oder aus Automationen. Sofern nicht anders vermerkt, dürfen nur Administratoren diese Dienste aufrufen. Die zugehörigen Buttons am Gerät stehen jedem zur Verfügung, der die PowerChute-Entitäten steuern darf.
+
+| Aktion | Wirkung |
+|---|---|
+| `powerchute.apply_recommended_shutdown_settings` | Schreibt die berechneten Herunterfahr-Einstellungen (Laufzeitgrenzen-Modus, Laufzeitgrenze, OS-Herunterfahrzeit, Befehlsdatei, USV-Abschaltung). Verweigert das Schreiben, wenn die OS-Herunterfahrzeit geraten wäre. |
+| `powerchute.start_os_shutdown_measurement` | Startet eine geführte Betriebssystem-Abschaltzeit-Messung oder pinged das konfigurierte Ziel bis unerreichbar. Unter Home Assistant OS werden Host-Logs des vorherigen Boots genutzt, wenn verfügbar. Button: **Betriebssystem-Abschaltzeit messen**. |
+| `powerchute.run_command_file_test` | Führt die auf der PowerChute-Seite ausgewählte Befehlsdatei einmal aus. Die Datei kann den Host herunterfahren. Button: **Befehlsdatei-Test starten**. |
+| `powerchute.run_battery_selftest` | Führt den Batterie-Selbsttest sofort aus. Button: **Batterie-Selbsttest starten**. Geplante Läufe sind opt-in (siehe [Batterie-Selbsttest](#batterie-selbsttest)). |
+| `powerchute.report_tested_device` | Erzeugt eine Benachrichtigung mit vorausgefülltem GitHub-Issue-Formular für die Geräteliste. Es wird nichts automatisch hochgeladen. Button: **Getestetes Gerät melden**. |
+
 ## Batterie-Selbsttest
 
 Geplante Batterie-Selbsttests sind **standardmäßig aus**. Aktiviere **Geplante Batterie-Selbsttests ausführen** in den Optionen (oder den passenden Schalter), damit der USV-Selbsttest (Seite Diagnose von PowerChute) einmal pro Intervall läuft. Die Option **Intervall des Batterie-Selbsttests (Tage)** akzeptiert 1 bis 365 Tage (Standard 30) und gilt nur, wenn geplante Tests aktiviert sind.

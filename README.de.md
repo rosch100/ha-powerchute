@@ -54,7 +54,7 @@ Die Integration schreibt nur die Herunterfahr-Einstellungen: optional bei jeder 
 
 ## Batterie-Selbsttest
 
-Die Integration führt den Batterie-Selbsttest der USV (Seite Diagnose von PowerChute) einmal pro Intervall aus. Standard: alle 30 Tage. Die Option **Intervall des Batterie-Selbsttests (Tage)** akzeptiert 1 bis 365 Tage.
+Geplante Batterie-Selbsttests sind **standardmäßig aus**. Aktiviere **Geplante Batterie-Selbsttests ausführen** in den Optionen (oder den passenden Schalter), damit der USV-Selbsttest (Seite Diagnose von PowerChute) einmal pro Intervall läuft. Die Option **Intervall des Batterie-Selbsttests (Tage)** akzeptiert 1 bis 365 Tage (Standard 30) und gilt nur, wenn geplante Tests aktiviert sind.
 
 - Das erste Intervall beginnt mit der Einrichtung, daher läuft direkt nach der Installation kein Test.
 - Der Test läuft nur bei Netzspannung (Eingangsspannung größer als 0). Sonst wird er auf eine spätere Abfrage verschoben.

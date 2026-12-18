@@ -49,6 +49,7 @@ from .const import (
     OS_SHUTDOWN_MEASURED,
     options_with_defaults,
 )
+from .os_shutdown_measurement import is_valid_ping_target
 from .shutdown_recommendation import (
     MAX_RUNTIME_LIMIT,
     MIN_RUNTIME_LIMIT,
@@ -109,6 +110,14 @@ def _command_file_option(value: str) -> str:
         raise vol.Invalid(str(err)) from err
 
 
+def _ping_target_option(value: str) -> str:
+    """Accept empty or a host/IP that the ping observer can use."""
+    cleaned = value.strip() if isinstance(value, str) else ""
+    if cleaned and not is_valid_ping_target(cleaned):
+        raise vol.Invalid(f"Invalid ping target for OS shutdown measurement: {cleaned}")
+    return cleaned
+
+
 OPTIONS_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_AUTO_APPLY_SHUTDOWN_SETTINGS): cv.boolean,
@@ -132,7 +141,9 @@ OPTIONS_SCHEMA = vol.Schema(
             vol.Coerce(int),
             vol.Range(min=MIN_SELFTEST_INTERVAL_DAYS, max=MAX_SELFTEST_INTERVAL_DAYS),
         ),
-        vol.Optional(CONF_PING_TARGET, default=""): cv.string,
+        vol.Optional(CONF_PING_TARGET, default=""): vol.All(
+            cv.string, _ping_target_option
+        ),
     }
 )
 

@@ -11,7 +11,7 @@ from typing import Any, Final
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, ServiceValidationError
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -378,7 +378,7 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Apply calculated shutdown settings; failures only delay the next attempt."""
         try:
             await self.client.async_apply_shutdown_settings(desired)
-        except PowerChuteError as err:
+        except (PowerChuteError, ServiceValidationError) as err:
             delay = self._write_backoff.record_failure()
             self._problems.report(
                 "write",

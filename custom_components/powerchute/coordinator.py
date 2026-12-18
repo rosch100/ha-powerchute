@@ -25,6 +25,7 @@ from .client import (
 )
 from .const import (
     CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
+    CONF_ENABLE_SCHEDULED_SELFTEST,
     CONF_SELFTEST_INTERVAL_DAYS,
     DOMAIN,
     SCAN_INTERVAL,
@@ -313,9 +314,13 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Run the self test when the interval has passed, with mains power present.
 
         A failed test is tried again after SELFTEST_RETRY_SECONDS, and reported once.
+        Scheduled runs are opt-in (enable_scheduled_selftest); manual service/button
+        still call async_run_selftest directly.
         """
-        state = await self._async_load_selftest_state()
         options = options_with_defaults(self.config_entry.options)
+        if not options[CONF_ENABLE_SCHEDULED_SELFTEST]:
+            return
+        state = await self._async_load_selftest_state()
         interval = timedelta(days=options[CONF_SELFTEST_INTERVAL_DAYS])
         if not _selftest_due(state, interval):
             return

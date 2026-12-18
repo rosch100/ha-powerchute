@@ -9,6 +9,7 @@
           "assumed_os_shutdown_seconds": "OS shutdown time",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown",
           "command_file": "Command file",
+          "enable_scheduled_selftest": "Run scheduled battery self tests",
           "selftest_interval_days": "Battery self test interval (days)",
           "os_shutdown_ping_target": "Ping target for OS shutdown measurement"
         },
@@ -18,7 +19,8 @@
           "assumed_os_shutdown_seconds": "Default: the value set on the PowerChute page. Choose From measurement to use a measured value, or a fixed value. If no usable value exists, calculated values may still show but are not written.",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown. Same setting as on the PowerChute page.",
           "command_file": "Command file that PowerChute runs before the OS shutdown. Default: host-shutdown.cmd.",
-          "selftest_interval_days": "Default: 30 days, between 1 and 365. The test runs only while mains power is present. The runtime shown after the test is recorded.",
+          "enable_scheduled_selftest": "Off by default. When enabled, the battery self test runs automatically on the interval below. You can always run it with the button or the admin service run_battery_selftest.",
+          "selftest_interval_days": "Used only when scheduled self tests are enabled. Default: 30 days, between 1 and 365. The test runs only while mains power is present. The runtime shown after the test is recorded.",
           "os_shutdown_ping_target": "Optional. When set, Start OS shutdown measurement pings this host until it is unreachable (external observer). Leave empty for a guided/HassOS journal measurement."
         }
       }
@@ -198,6 +200,9 @@
     "switch": {
       "auto_apply_shutdown_settings": {
         "name": "Write calculated shutdown settings automatically"
+      },
+      "enable_scheduled_selftest": {
+        "name": "Run scheduled battery self tests"
       },
       "turn_off_ups": {
         "name": "Switch off the UPS after the OS shutdown"

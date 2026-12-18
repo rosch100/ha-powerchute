@@ -81,23 +81,22 @@ async def async_fetch_previous_boot_host_logs(
         return None
     # Imported lazily: importing homeassistant.components.hassio loads the full
     # integration package and is not safe at module import time in all environments.
-    from homeassistant.components.hassio.const import DATA_COMPONENT
-    from homeassistant.components.hassio.handler import HassioAPIError
+    from aiohasupervisor import SupervisorError
+    from homeassistant.components.hassio import get_supervisor_client
 
-    hassio = hass.data.get(DATA_COMPONENT)
-    if hassio is None:
-        return None
+    # `source` remains in the signature for callers; the public client sets its own
+    # X-Hass-Source header.
+    _ = source
     try:
-        return await hassio.send_command(
-            "/host/logs/boots/-1",
-            method="get",
-            return_text=True,
-            timeout=60,
-            source=source,
-        )
-    except HassioAPIError as err:
+        client = get_supervisor_client(hass)
+        stream = await client.host.logs(boot=-1)
+        lines = [line async for line in stream]
+    except (SupervisorError, RuntimeError, AttributeError, OSError) as err:
         _LOGGER.debug("Supervisor host logs unavailable: %s", err)
         return None
+    if not lines:
+        return None
+    return "\n".join(lines)
 
 
 async def async_try_record_from_host_logs(

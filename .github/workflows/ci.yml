@@ -12,7 +12,7 @@ on:
       - main
   pull_request:
   schedule:
-    # Nightly full CI (Ruff, pytest, HACS, hassfest) even without code changes
+    # Nightly full CI only when main changed since the last successful run
     - cron: "0 0 * * *"
   workflow_dispatch:
     inputs:
@@ -33,8 +33,9 @@ permissions: {}
 
 jobs:
   ci:
-    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@c670a269c19f995b8210ef2e55c6759166ce2654 # main
+    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@361312ed5cb071078d842e948910f499a655e2d6 # main
     permissions:
+      actions: read
       contents: read
       pull-requests: write
     with:

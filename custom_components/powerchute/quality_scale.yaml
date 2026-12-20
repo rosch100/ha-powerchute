@@ -3,8 +3,8 @@
 rules:
   # Bronze
   action-setup:
-    status: exempt
-    comment: The integration provides no actions.
+    status: done
+    comment: Services are registered once in async_setup via async_register_services (not per entry).
   appropriate-polling:
     status: done
     comment: Polls every 60 seconds (const.py SCAN_INTERVAL, coordinator.py).
@@ -12,8 +12,8 @@ rules:
     status: done
     comment: Square brand icon in brand/icon.png (256 px) and brand/icon@2x.png (512 px), used by HACS validation. Logo accepted by the maintainer.
   common-modules:
-    status: exempt
-    comment: Only one entity class exists, so no shared entity.py is needed. The coordinator lives in coordinator.py.
+    status: done
+    comment: Coordinator in coordinator.py. Shared option entities live in controls.py. Platform modules own their entity classes.
   config-flow:
     status: done
     comment: config_flow.py with user, reauth, and reconfigure steps.
@@ -24,8 +24,8 @@ rules:
     status: done
     comment: No third-party requirements; aiohttp and the stdlib HTML parser are used.
   docs-actions:
-    status: exempt
-    comment: No actions.
+    status: done
+    comment: README Actions / Aktionen lists every service, target field and who may call it.
   docs-conditions:
     status: exempt
     comment: No conditions.
@@ -71,8 +71,8 @@ rules:
 
   # Silver
   action-exceptions:
-    status: exempt
-    comment: No actions.
+    status: done
+    comment: Services raise ServiceValidationError for bad entry/recommendation and HomeAssistantError for PowerChute/read failures.
   config-entry-unloading:
     status: done
     comment: async_unload_entry unloads the platforms; a failure is reported with a translated reason.

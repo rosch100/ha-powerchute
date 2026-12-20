@@ -12,7 +12,7 @@ on:
       - main
   pull_request:
   schedule:
-    # Nightly HACS/hassfest even without code changes
+    # Nightly full CI (Ruff, pytest, HACS, hassfest) even without code changes
     - cron: "0 0 * * *"
   workflow_dispatch:
     inputs:
@@ -33,7 +33,7 @@ permissions: {}
 
 jobs:
   ci:
-    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@74791ea6846a77ee4e2680641d3a1f1e792786f5 # cursor/marketplace-checkout-main-0956
+    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@c670a269c19f995b8210ef2e55c6759166ce2654 # main
     permissions:
       contents: read
       pull-requests: write

@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import timedelta
+from types import ModuleType, SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from custom_components.powerchute.os_shutdown_measure import (
+    HOST_LOG_LINES,
     async_complete_guided_if_pending,
+    async_fetch_previous_boot_host_logs,
     async_mark_guided_pending,
     async_progress_ping_measurement,
     async_start_ping_measurement,
+    ensure_guided_measurement_available,
 )
 from custom_components.powerchute.os_shutdown_measurement import (
     METHOD_GUIDED,
@@ -131,6 +136,10 @@ async def test_complete_guided_uses_host_logs(
         "custom_components.powerchute.os_shutdown_measure.async_fetch_previous_boot_host_logs",
         _logs,
     )
+    monkeypatch.setattr(
+        "custom_components.powerchute.os_shutdown_measure.is_hassio",
+        lambda _hass: True,
+    )
     updated = await async_complete_guided_if_pending(
         MagicMock(), store, state, source="powerchute"
     )
@@ -154,3 +163,96 @@ async def test_progress_ping_clears_unparseable_started_at() -> None:
     assert updated["pending"] is False
     assert updated["ping_target"] is None
     store.async_save.assert_awaited()
+
+
+def test_ensure_guided_requires_supervisor(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "custom_components.powerchute.os_shutdown_measure.is_hassio",
+        lambda _hass: False,
+    )
+    with pytest.raises(ValueError, match="ping target"):
+        ensure_guided_measurement_available(MagicMock())
+
+
+@pytest.mark.asyncio
+async def test_complete_guided_clears_pending_without_supervisor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store = MagicMock()
+    store.async_save = AsyncMock()
+    state = {**empty_measurement_state(), "pending": True}
+    monkeypatch.setattr(
+        "custom_components.powerchute.os_shutdown_measure.is_hassio",
+        lambda _hass: False,
+    )
+    updated = await async_complete_guided_if_pending(
+        MagicMock(), store, state, source="powerchute"
+    )
+    assert updated["pending"] is False
+    assert updated["seconds"] is None
+    store.async_save.assert_awaited()
+
+
+@pytest.mark.asyncio
+async def test_fetch_host_logs_requests_timestamped_lines(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+
+    class _Stream:
+        def __init__(self) -> None:
+            self._done = False
+
+        def __aiter__(self) -> _Stream:
+            return self
+
+        async def __anext__(self) -> str:
+            if self._done:
+                raise StopAsyncIteration
+            self._done = True
+            return "2026-03-08 10:05:00 Stopping services"
+
+    class _Host:
+        async def logs(self, options: object, *, boot: int) -> _Stream:
+            captured["options"] = options
+            captured["boot"] = boot
+            return _Stream()
+
+    class _Client:
+        host = _Host()
+
+    class _LogsOptions:
+        def __init__(
+            self,
+            *,
+            format: str | None = None,
+            lines: int | None = None,
+            no_colors: bool = False,
+        ) -> None:
+            self.format = format
+            self.lines = lines
+            self.no_colors = no_colors
+
+    hassio = ModuleType("homeassistant.components.hassio")
+    hassio.get_supervisor_client = lambda _hass: _Client()
+    aio = ModuleType("aiohasupervisor")
+    aio.SupervisorError = type("SupervisorError", (Exception,), {})
+    models = ModuleType("aiohasupervisor.models")
+    models.LogFormat = SimpleNamespace(TIMESTAMP="timestamp")
+    models.LogsOptions = _LogsOptions
+
+    monkeypatch.setattr(
+        "custom_components.powerchute.os_shutdown_measure.is_hassio",
+        lambda _hass: True,
+    )
+    monkeypatch.setitem(sys.modules, "homeassistant.components.hassio", hassio)
+    monkeypatch.setitem(sys.modules, "aiohasupervisor", aio)
+    monkeypatch.setitem(sys.modules, "aiohasupervisor.models", models)
+    text = await async_fetch_previous_boot_host_logs(MagicMock(), source="powerchute")
+    assert text == "2026-03-08 10:05:00 Stopping services"
+    assert captured["boot"] == -1
+    options = captured["options"]
+    assert options is not None
+    assert options.format == "timestamp"
+    assert options.lines == HOST_LOG_LINES
+    assert options.no_colors is True

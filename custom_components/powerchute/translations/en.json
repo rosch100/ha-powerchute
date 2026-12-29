@@ -21,7 +21,7 @@
           "command_file": "Command file that PowerChute runs before the OS shutdown. Default: host-shutdown.cmd.",
           "enable_scheduled_selftest": "Off by default. When enabled, the battery self test runs automatically on the interval below. You can always run it with the button or the admin service run_battery_selftest.",
           "selftest_interval_days": "Used only when scheduled self tests are enabled. Default: 30 days, between 1 and 365. The test runs only while mains power is present. The runtime shown after the test is recorded.",
-          "os_shutdown_ping_target": "Optional. When set, Start OS shutdown measurement pings this host until it is unreachable (external observer). Leave empty for a guided/HassOS journal measurement."
+          "os_shutdown_ping_target": "Optional. When set, Start OS shutdown measurement pings this host until it is unreachable (external observer). Leave empty on Home Assistant OS to use a guided measurement from timestamped Supervisor host logs. Without Supervisor, a ping target is required."
         }
       }
     }
@@ -247,7 +247,7 @@
     },
     "start_os_shutdown_measurement": {
       "name": "Start OS shutdown measurement",
-      "description": "On HassOS, host logs of the previous boot are used when available. Otherwise starts a guided measurement, or pings the configured target until unreachable.",
+      "description": "On Home Assistant OS, timestamped host logs of the previous boot are used. A guided measurement needs Supervisor. Without Supervisor, set a ping target; ping measures until the target is unreachable.",
       "fields": {
         "entry_id": {
           "name": "Config entry",

@@ -21,7 +21,7 @@
           "command_file": "Befehlsdatei, die PowerChute vor dem Herunterfahren des Betriebssystems ausführt. Standard: host-shutdown.cmd.",
           "enable_scheduled_selftest": "Standardmäßig aus. Wenn aktiv, läuft der Batterie-Selbsttest automatisch im Intervall unten. Du kannst ihn jederzeit mit der Schaltfläche oder dem Admin-Dienst run_battery_selftest starten.",
           "selftest_interval_days": "Nur wirksam, wenn geplante Selbsttests aktiviert sind. Standard: 30 Tage, zwischen 1 und 365. Der Test läuft nur bei Netzspannung. Die Laufzeit, die danach angezeigt wird, wird gespeichert.",
-          "os_shutdown_ping_target": "Optional. Wenn gesetzt, pinged „Betriebssystem-Abschaltzeit messen“ dieses Ziel, bis es unerreichbar ist (externer Beobachter). Leer lassen für geführte/HassOS-Messung."
+          "os_shutdown_ping_target": "Optional. Wenn gesetzt, pinged „Betriebssystem-Abschaltzeit messen“ dieses Ziel, bis es unerreichbar ist (externer Beobachter). Auf Home Assistant OS leer lassen für eine geführte Messung aus zeitgestempelten Supervisor-Host-Logs. Ohne Supervisor ist ein Ping-Ziel erforderlich."
         }
       }
     }
@@ -247,7 +247,7 @@
     },
     "start_os_shutdown_measurement": {
       "name": "Betriebssystem-Abschaltzeit-Messung starten",
-      "description": "Unter HassOS werden Host-Logs des vorherigen Boots genutzt, wenn verfügbar. Sonst geführte Messung oder Ping bis das konfigurierte Ziel unerreichbar ist.",
+      "description": "Unter Home Assistant OS werden zeitgestempelte Host-Logs des vorherigen Boots genutzt. Eine geführte Messung braucht den Supervisor. Ohne Supervisor ein Ping-Ziel setzen; der Ping misst, bis das Ziel unerreichbar ist.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",

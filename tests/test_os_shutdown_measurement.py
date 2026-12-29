@@ -94,6 +94,22 @@ def test_parse_rejects_unreasonable_duration() -> None:
     assert parse_host_log_shutdown_seconds(log) is None
 
 
+def test_parse_accepts_timestamp_only_supervisor_lines() -> None:
+    log = (
+        "2026-03-08 10:05:00 Stopping User Manager...\n"
+        "2026-03-08 10:05:12 Reached target Shutdown.\n"
+        "2026-03-08 10:05:18 Powering off.\n"
+    )
+    result = parse_host_log_shutdown_seconds(log)
+    assert result is not None
+    assert result.seconds == 18
+
+
+def test_parse_rejects_plain_lines_without_timestamps() -> None:
+    log = "Stopping User Manager...\nReached target Shutdown.\nPowering off.\n"
+    assert parse_host_log_shutdown_seconds(log) is None
+
+
 def test_parse_skips_invalid_timestamp_text() -> None:
     log = (
         "2026-13-40 10:00:00 host systemd[1]: Stopping services\n"

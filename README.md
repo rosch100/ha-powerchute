@@ -60,7 +60,7 @@ All actions take the config entry (`entry_id`). Call them under **Developer tool
 | Action | Effect |
 |---|---|
 | `powerchute.apply_recommended_shutdown_settings` | Writes the calculated shutdown settings (run limit mode, runtime limit, OS shutdown time, command file, UPS switch-off). Refuses when the OS shutdown time would be a guess. |
-| `powerchute.start_os_shutdown_measurement` | Starts a guided OS shutdown measurement, or pings the configured target until unreachable. On Home Assistant OS, previous-boot host logs are used when available. Button: **Start OS shutdown measurement**. |
+| `powerchute.start_os_shutdown_measurement` | On Home Assistant OS, starts a guided measurement from timestamped previous-boot host logs. Without Supervisor, set a ping target; the ping runs until the target is unreachable. Button: **Start OS shutdown measurement**. |
 | `powerchute.run_command_file_test` | Runs the command file selected on the PowerChute page once. The file can shut the host down. Button: **Run command file test**. |
 | `powerchute.run_battery_selftest` | Runs the UPS battery self-test now. Button: **Run battery self test**. Scheduled runs are opt-in (see [Battery self test](#battery-self-test)). |
 | `powerchute.report_tested_device` | Creates a notification with a prefilled GitHub issue form for the supported-devices list. Nothing is uploaded automatically. Button: **Report tested device**. |
@@ -86,7 +86,7 @@ The integration calculates the runtime limit from the application delay that Pow
 - **Automatic writing**: off by default. Enable **Write calculated shutdown settings automatically** in the options if you want the integration to write when the device differs. Then every poll can apply changes, and changes made on the PowerChute page are overwritten by the next automatic write. The values are checked after each write.
 - **Failed writes**: with automatic writing enabled, the integration retries at the first poll after the wait (at least 30 seconds, then doubling up to 10 minutes). Every retry is calculated again from the values that are current at that time. A limit outside 120 to 480 seconds is never written.
 - **Measurement of the OS shutdown time**: on Home Assistant OS the previous boot’s host logs are parsed via the Supervisor when possible. On other setups use **Start OS shutdown measurement** (guided run after reboot, or optional ping of an external target until unreachable — a lower bound only). The diagnostic sensor **Measured OS shutdown time** shows the stored value. Choose **From measurement** in the OS shutdown time option to use it for recommendations and automatic writing.
-- Service `start_os_shutdown_measurement` (admin only): starts a guided measurement, or pings the configured target until unreachable. The button **Start OS shutdown measurement** does the same for users who may control the entities.
+- Service `start_os_shutdown_measurement` (admin only): starts a guided measurement on Home Assistant OS, or pings the configured target until unreachable. Without Supervisor a ping target is required. The button **Start OS shutdown measurement** does the same for users who may control the entities.
 - Service `apply_recommended_shutdown_settings`: writes the run limit mode, the runtime limit, the OS shutdown time, the command file and the UPS switch-off option right away, without enabling automatic writing. It refuses to write when the OS shutdown time would be a guess. It reads the device first, reads the page again after the write and checks the stored values. Only administrators can call it.
 - Service `run_command_file_test` (admin only): runs the command file that is selected on the PowerChute page, once. A host shutdown in that file really shuts the host down. The button **Run command file test** does the same. The sensors **Last command file test** and **Last command file test result** show the last successful run. Every user who may control the entities can press that button, so only grant control of the PowerChute entities to users you trust with a host shutdown.
 - Options (open the entry and choose **Configure**): automatic writing (default off), safety margin (default 180 s, 60 to 240 s), OS shutdown time (default: from the device; or **From measurement**; or a fixed value 60, 120, 180 or 240 s), switch off the UPS after the OS shutdown (default on), command file (default `host-shutdown.cmd`), optional ping target for OS shutdown measurement, battery self test interval (default 30 days, 1 to 365).
@@ -147,7 +147,7 @@ Please report other working models with the **Tested device** issue template. Ne
 
 ## Requirements
 
-- Home Assistant 2026.11.0 or newer
+- Home Assistant 2026.12.0 or newer
 - PowerChute Serial Shutdown reachable from Home Assistant (default port `6547`)
 - A PowerChute user account
 

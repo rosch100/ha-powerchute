@@ -51,6 +51,7 @@ from .os_shutdown_measure import (
     async_progress_ping_measurement,
     async_start_ping_measurement,
     async_try_record_from_host_logs,
+    ensure_guided_measurement_available,
     measurement_sensor_values,
     os_shutdown_store,
 )
@@ -221,6 +222,7 @@ class PowerChuteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self._os_shutdown_store, state, ping_target
                 )
                 return
+            ensure_guided_measurement_available(self.hass)
             self._os_shutdown_state = await async_mark_guided_pending(
                 self._os_shutdown_store, state
             )

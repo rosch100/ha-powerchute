@@ -34,6 +34,14 @@ from .os_shutdown_measurement import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# Supervisor defaults to the last 100 plain lines, which have no timestamps.
+# Request a longer timestamped tail of the previous boot so shutdown can be parsed.
+HOST_LOG_LINES = 1000
+GUIDED_REQUIRES_SUPERVISOR = (
+    "Guided OS shutdown measurement requires Home Assistant OS. "
+    "Set a ping target to measure on other installs."
+)
+
 
 def os_shutdown_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
     """Persistent measurement record for one config entry."""
@@ -76,12 +84,13 @@ def _clear_ping(state: dict[str, Any]) -> dict[str, Any]:
 async def async_fetch_previous_boot_host_logs(
     hass: HomeAssistant, *, source: str
 ) -> str | None:
-    """Return host logs of the previous boot via Supervisor, or None if unavailable."""
+    """Return timestamped host logs of the previous boot via Supervisor, or None."""
     if not is_hassio(hass):
         return None
     # Imported lazily: importing homeassistant.components.hassio loads the full
     # integration package and is not safe at module import time in all environments.
     from aiohasupervisor import SupervisorError
+    from aiohasupervisor.models import LogFormat, LogsOptions
     from homeassistant.components.hassio import get_supervisor_client
 
     # `source` remains in the signature for callers; the public client sets its own
@@ -89,10 +98,17 @@ async def async_fetch_previous_boot_host_logs(
     _ = source
     try:
         client = get_supervisor_client(hass)
-        stream = await client.host.logs(boot=-1)
+        stream = await client.host.logs(
+            LogsOptions(
+                format=LogFormat.TIMESTAMP,
+                lines=HOST_LOG_LINES,
+                no_colors=True,
+            ),
+            boot=-1,
+        )
         lines = [line async for line in stream]
-    except (SupervisorError, RuntimeError, AttributeError, OSError) as err:
-        _LOGGER.debug("Supervisor host logs unavailable: %s", err)
+    except (SupervisorError, RuntimeError, OSError) as err:
+        _LOGGER.warning("Supervisor host logs unavailable: %s", err)
         return None
     if not lines:
         return None
@@ -117,6 +133,12 @@ async def async_try_record_from_host_logs(
     updated = apply_measurement(state, result, dt_util.utcnow().isoformat())
     await store.async_save(updated)
     return updated
+
+
+def ensure_guided_measurement_available(hass: HomeAssistant) -> None:
+    """Raise when a guided run cannot finish because Supervisor is missing."""
+    if not is_hassio(hass):
+        raise ValueError(GUIDED_REQUIRES_SUPERVISOR)
 
 
 async def async_mark_guided_pending(
@@ -214,6 +236,14 @@ async def async_complete_guided_if_pending(
     """After reboot, finish a guided run via host logs when pending."""
     if not state.get("pending") or state.get("ping_target"):
         return state
+    if not is_hassio(hass):
+        cleared = _clear_ping(state)
+        await store.async_save(cleared)
+        _LOGGER.warning(
+            "Cleared a pending guided OS shutdown measurement because "
+            "Supervisor host logs are unavailable"
+        )
+        return cleared
     return await async_try_record_from_host_logs(
         hass, store, state, source=source, method=METHOD_GUIDED
     )

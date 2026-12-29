@@ -190,7 +190,9 @@ def normalize_report(raw: dict[str, Any], *, issue: int | None) -> dict[str, Any
     }
 
 
-def merge_device_row(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
+def merge_device_row(
+    existing: dict[str, Any], incoming: dict[str, Any]
+) -> dict[str, Any]:
     """Merge an incoming report into an existing device row."""
     merged = dict(existing)
     merged["manufacturer"] = incoming["manufacturer"]
@@ -286,7 +288,9 @@ def _snapshot(data: dict[str, Any]) -> str:
     return json.dumps(data, sort_keys=True, ensure_ascii=False)
 
 
-def apply_report(raw: dict[str, Any], *, issue: int | None) -> tuple[str, dict[str, Any]]:
+def apply_report(
+    raw: dict[str, Any], *, issue: int | None
+) -> tuple[str, dict[str, Any]]:
     """Apply one tested-device report and refresh README sections."""
     data = load_devices()
     before = _snapshot(data)

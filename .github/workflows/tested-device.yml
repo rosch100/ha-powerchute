@@ -26,7 +26,7 @@ jobs:
       issues: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Ensure publish labels exist
         env:
@@ -42,7 +42,7 @@ jobs:
 
       - name: Parse issue form
         id: parse
-        uses: issue-ops/parser@v4
+        uses: issue-ops/parser@cb7e2e4e5da701aad0e23e718bc4c91d442ca8ba # v5.0.0
         with:
           body: ${{ github.event.issue.body }}
           issue-form-template: tested_device.yml
@@ -54,9 +54,9 @@ jobs:
           printf '%s\n' "${DEVICE_JSON}" > "${RUNNER_TEMP}/device.json"
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Apply device report
         id: apply
@@ -110,7 +110,7 @@ jobs:
       - name: Create pull request
         id: cpr
         if: steps.apply.outputs.mode != 'noop'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           commit-message: >-
             ${{ steps.meta.outputs.title_mode }} tested device:

@@ -48,8 +48,20 @@ def test_parse_host_log_shutdown_seconds() -> None:
 """
     result = parse_host_log_shutdown_seconds(log)
     assert result is not None
-    assert result.seconds == 15
+    assert result.seconds == 3
     assert result.method == METHOD_HASSOS_JOURNAL
+
+
+def test_parse_prefers_shutdown_target_over_earlier_stopping() -> None:
+    """An unrelated earlier service stop must not inflate the measurement."""
+    log = (
+        "2026-03-08 10:00:00 host systemd[1]: Stopping Some Service...\n"
+        "2026-03-08 10:05:12 host systemd[1]: Reached target Shutdown.\n"
+        "2026-03-08 10:05:15 host systemd[1]: Powering off.\n"
+    )
+    result = parse_host_log_shutdown_seconds(log)
+    assert result is not None
+    assert result.seconds == 3
 
 
 def test_parse_host_log_rejects_empty_and_missing_shutdown() -> None:
@@ -102,7 +114,7 @@ def test_parse_accepts_timestamp_only_supervisor_lines() -> None:
     )
     result = parse_host_log_shutdown_seconds(log)
     assert result is not None
-    assert result.seconds == 18
+    assert result.seconds == 6
 
 
 def test_parse_rejects_plain_lines_without_timestamps() -> None:

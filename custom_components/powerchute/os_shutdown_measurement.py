@@ -36,6 +36,14 @@ _SHUTDOWN_START_RE = re.compile(
     r"poweroff|umount)",
     re.IGNORECASE,
 )
+# Definitive systemd shutdown signals. When present, the first such line
+# starts the measurement; an unrelated early "stopping ..." line from some
+# service must not inflate the measured shutdown duration.
+_SHUTDOWN_TARGET_RE = re.compile(
+    r"reached target (?:shutdown|final power off|power-?off|halt)"
+    r"|\b(?:poweroff|halt|shutdown)\.target\b",
+    re.IGNORECASE,
+)
 
 _PING_TARGET_RE = re.compile(
     r"^(?:"
@@ -102,34 +110,35 @@ def parse_host_log_shutdown_seconds(
 ) -> MeasurementResult | None:
     """Derive shutdown duration from a previous-boot host log.
 
-    Finds the first line that looks like the start of shutdown, then uses the last
-    timestamp at or after that line as the end. Returns None when the span cannot be
-    determined or is outside a reasonable range.
+    The first systemd shutdown-target line starts the measurement when one
+    is present; otherwise the first broadly shutdown-looking line does.
+    The end is the last timestamp at or after the start. Returns None when
+    the span cannot be determined or is outside a reasonable range.
     """
     if not log_text or not log_text.strip():
         return None
 
-    start: datetime | None = None
-    end: datetime | None = None
-    start_line: str | None = None
-    end_line: str | None = None
-
+    entries: list[tuple[datetime, str]] = []
     for line in log_text.splitlines():
         ts = _parse_timestamp(line)
-        if ts is None:
-            continue
-        if start is None and _SHUTDOWN_START_RE.search(line):
-            start = ts
-            start_line = line.strip()
-            end = ts
-            end_line = start_line
-            continue
-        if start is not None and ts >= start:
-            end = ts
-            end_line = line.strip()
+        if ts is not None:
+            entries.append((ts, line.strip()))
 
-    if start is None or end is None:
+    start_entry = next(
+        (entry for entry in entries if _SHUTDOWN_TARGET_RE.search(entry[1])),
+        None,
+    )
+    if start_entry is None:
+        start_entry = next(
+            (entry for entry in entries if _SHUTDOWN_START_RE.search(entry[1])),
+            None,
+        )
+    if start_entry is None:
         return None
+
+    start, start_line = start_entry
+    end_entries = [entry for entry in entries if entry[0] >= start]
+    end, end_line = end_entries[-1]
 
     seconds = max(1, math.ceil((end - start).total_seconds()))
     if not (
